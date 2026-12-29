@@ -98,6 +98,7 @@ namespace Afterfall.Domain.World
         /// <summary>The districts fall one after another from here on, and their streets empty with them.</summary>
         public void BeginOutbreak(OutbreakTimeline timeline)
         {
+            _service = timeline;
             if (_fall == null) return;
             _timeline = timeline;
             RestoreDuty();

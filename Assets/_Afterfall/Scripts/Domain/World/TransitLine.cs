@@ -6,25 +6,29 @@ using Afterfall.Domain.Vehicles;
 namespace Afterfall.Domain.World
 {
     /// <summary>A scheduled shuttle. Its pose is a function of saved time, even outside loaded chunks.</summary>
-    public sealed class TransitLine
+    public sealed partial class TransitLine
     {
         public TransitStop From { get; }
         public TransitStop To { get; }
         public string Key { get; }
-        public int HalfPeriod { get; }
+        /// <summary>Seconds from one departure to the next at the other end.</summary>
+        public int HalfPeriod => IsBus ? Run.Half : Period;
+
+        /// <summary>The same as it was planned: a bus may need longer.</summary>
+        internal int Period { get; }
         public int Phase { get; }
         public float Length => _metres[_metres.Length - 1];
         private readonly BasinWorld _basin;
         private readonly Vec3[] _path;
         private readonly float[] _metres;
 
-        internal TransitLine(BasinWorld basin, int a, int b, int seconds, int phase, Vec3[] path)
+        internal TransitLine(BasinWorld basin, int a, int b, int seconds, int phase, Vec3[] path, int[] widths = null)
         {
             _basin = basin;
             From = basin.Stops[a];
             To = basin.Stops[b];
             Key = "service:" + From.Key + ":" + To.Name;
-            HalfPeriod = seconds;
+            Period = seconds;
             Phase = phase;
             // Northbridge buses turn at the approach, clear of the controlled crossing.
             // Keep the terminal key and timetable for existing passengers and cargo.
@@ -38,6 +42,7 @@ namespace Afterfall.Domain.World
             }
             if (From.Mode == "Rail") path = basin.ShortOfTheBuffers(path);
             _path = path;
+            Widths = widths;
             _metres = new float[path.Length];
             for (int i = 1; i < path.Length; i++)
                 _metres[i] = _metres[i - 1] + Vec3.DistanceXZ(path[i - 1], path[i]);
@@ -84,14 +89,16 @@ namespace Afterfall.Domain.World
         /// <summary>How fast it goes at a time, from 0 (at a stop) to 1 (its cruising speed).</summary>
         public float Pace(double elapsed)
         {
+            if (IsBus) return Math.Min(1f, Math.Abs(Pose(elapsed).Speed) / BusRun.Cruise);
             float t = (float)((elapsed + Phase) % (HalfPeriod * 2) % HalfPeriod);
             return Math.Clamp(Math.Min(t - 8, HalfPeriod - t) / 4, 0, 1);
         }
 
         // Keep the eight-second layover and the four-second speed ramps in sync
-        // with the departure spacing check in tools/geography/coast/routes.py.
+        // with the departure spacing check in tools/geography/coast/routes.py. Buses follow a plan of their own (BusRun).
         public Vec3 Locate(double elapsed, VehicleState vehicle)
         {
+            if (IsBus) return Stand(Pose(elapsed), vehicle);
             double clock = (elapsed + Phase) % (HalfPeriod * 2);
             bool back = clock >= HalfPeriod;
             float t = (float)(clock % HalfPeriod);
@@ -120,6 +127,7 @@ namespace Afterfall.Domain.World
             void Connect(int i, int j, int seconds, int phase, int[] edges)
             {
                 var path = new Vec3[edges.Length + 1];
+                var widths = new int[edges.Length];
                 for (int k = 0; k < edges.Length; k++)
                 {
                     var edge = _coast.Roads[Math.Abs(edges[k]) - 1];
@@ -127,8 +135,9 @@ namespace Afterfall.Domain.World
                     if (k > 0 && !path[k].Equals(a)) throw new InvalidOperationException("Disconnected service " + i + "/" + j);
                     path[k] = a;
                     path[k + 1] = b;
+                    widths[k] = edge.Width;
                 }
-                _lines.Add(new TransitLine(this, i, j, seconds, phase, path));
+                _lines.Add(new TransitLine(this, i, j, seconds, phase, path, widths));
             }
             if (HasHillside) HillsideLines(Connect);
             else if (HasNorthbridge) NorthbridgeLines(Connect);

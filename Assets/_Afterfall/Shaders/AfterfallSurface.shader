@@ -113,6 +113,8 @@ Shader "Afterfall/Surface"
                         output.mapPos.z = AfterfallMains(restWS);
                         // _OcclusionStrength is the share of a lamp's light that needs the mains (none for a car's).
                         if (_ObjectSpace > 7.5) output.mapPos = float3(0.0, 0.0, 0.0);
+                        // What burns by itself (7.25) shows at any hour.
+                        else if (_ObjectSpace > 7.1) output.mapPos = float3(input.color.a, 0.0, 0.0);
                         else if (_ObjectSpace > 6.5) output.mapPos = float3(AfterfallLampLight(input.color.a, lerp(1.0h, output.mapPos.z, _OcclusionStrength)), 0.0, 0.0);
                     }
                 }

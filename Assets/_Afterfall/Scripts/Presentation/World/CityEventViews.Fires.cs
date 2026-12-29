@@ -69,6 +69,23 @@ namespace Afterfall.Presentation
         /// </summary>
         private const float FrontReach = 12f, FrontLight = 34f;
 
+        /// <summary>Where the windows of the upper storeys begin and end above their floor (AfterfallFacade.hlsl), half as wide as they are, and from how far their inside is seen (m).</summary>
+        internal const float WindowSill = 1.05f, WindowHead = 2.45f, WindowHalf = .8f, InsideSeen = 320f;
+
+        private static Material _embers;
+
+        /// <summary>The burning room: its own light in every hour, unlike a lamp's (AfterfallSurface.shader).</summary>
+        private static Material Embers
+        {
+            get
+            {
+                if (_embers != null) return _embers;
+                _embers = new Material(CityLights.CarLamp) { name = "burning room" };
+                _embers.SetFloat("_ObjectSpace", 7.25f);
+                return _embers;
+            }
+        }
+
         public readonly CityFire Fire;
 
         /// <summary>Its street was not loaded when it was made: it burns in the middle of the front until it is made again.</summary>
@@ -78,6 +95,8 @@ namespace Afterfall.Presentation
         private Light _light;
         private readonly Glint _glint = new Glint();
         private BlazeField.Blaze _blaze;
+        private GameObject _openings;
+        private Mesh _ownOpenings;
         private Vector3 _front, _over;
         private float _nextSparks;
 
@@ -92,7 +111,9 @@ namespace Afterfall.Presentation
             var blaze = new CityBlaze(fire, unplaced);
             Vector3 size = fire.Size.ToOffset();
             var b = new MeshFactory.SmokeBuilder((int)(fire.At.X * 7f) ^ (int)(fire.At.Z * 13f));
-            float front = size.z * .5f + .3f, storey = BuildingPlans.CityFloorHeight;
+            // The flames stand on the sills and lick out of the openings; the smoke rolls out over them.
+            float wall = size.z * .5f, front = wall + .3f, storey = BuildingPlans.CityFloorHeight;
+            var openings = new MeshBuilder();
             int floors = Mathf.Max(1, Mathf.RoundToInt((size.y - .6f) / storey));
             // Three windows beside each other.
             int bays = windows != null && windows.Count > 0 ? windows.Count : 1;
@@ -104,10 +125,11 @@ namespace Afterfall.Presentation
                 for (int floor = Mathf.Max(0, floors - 2); floor < floors; floor++)
                 {
                     if (floor < floors - 1 && k == 1) continue;
-                    float y = .15f + floor * storey + 1.55f;
-                    b.Flames(new Vector3(x, y - .35f, front), 5, 1f, 1.05f);
-                    b.Smoke(new Vector3(x, y + 1f, front), 7, 1.1f, .5f, .75f);
-                    b.Glow(new Vector3(x, y, front), 4.2f, .5f);
+                    float sill = floor * storey + WindowSill, head = floor * storey + WindowHead;
+                    BurntOut(openings, x, sill, head, wall + .02f, k * 7 + floor);
+                    b.Flames(new Vector3(x, sill, wall + .1f), 6, 1.05f, 1.05f);
+                    b.Smoke(new Vector3(x, head - .1f, front), 7, 1.1f, .5f, .75f);
+                    b.Glow(new Vector3(x, (sill + head) * .5f, front), 4.2f, .5f);
                 }
             }
             float middle = Bay(from + 1);
@@ -117,6 +139,9 @@ namespace Afterfall.Presentation
             b.Glow(new Vector3(middle, size.y + 2f, 0f), 15f, .55f);
             blaze._smoke = CitySmoke.Create(parent, b.Build("Burning house"), true);
             if (blaze._smoke == null) return null;
+            blaze._ownOpenings = openings.Build("Burning windows");
+            blaze._openings = Shapes.Mesh(parent, "Burning windows", blaze._ownOpenings, Embers, Vector3.zero, Quaternion.Euler(0f, fire.Yaw, 0f), false);
+            blaze._openings.SetActive(false);
             blaze._smoke.World = new Vector3(fire.At.X, fire.At.Y, fire.At.Z);
             blaze._smoke.Yaw = fire.Yaw;
             Quaternion turn = Quaternion.Euler(0f, fire.Yaw, 0f);
@@ -136,6 +161,30 @@ namespace Afterfall.Presentation
             return blaze;
         }
 
+        /// <summary>
+        /// The room behind a window whose glass and curtains have burnt: embers and fire low down, black under the ceiling, no two
+        /// panes of it alike.
+        /// </summary>
+        private static void BurntOut(MeshBuilder m, float x, float sill, float head, float z, int salt)
+        {
+            const int across = 5, up = 4;
+            for (int r = 0; r < up; r++)
+                for (int c = 0; c < across; c++)
+                {
+                    int first = m.VertexCount;
+                    for (int i = 0; i < 4; i++)
+                    {
+                        int column = c + (i == 1 || i == 2 ? 1 : 0), row = r + (i > 1 ? 1 : 0);
+                        float high = row / (float)up, wild = MeshFactory.Hash(salt, new Vector3(column, row, 3f));
+                        float hot = Mathf.Clamp01(1.15f - high * 1.25f) * (.45f + .8f * wild);
+                        m.Vertex(new Vector3(x + WindowHalf * (2f * column / across - 1f), Mathf.Lerp(sill, head, high), z), Vector3.forward,
+                            new Color(.02f + .85f * hot, .012f + .3f * hot * hot, .008f + .05f * hot * hot, .9f));
+                    }
+                    m.Triangle(first, first + 1, first + 2);
+                    m.Triangle(first, first + 2, first + 3);
+                }
+        }
+
         /// <summary>How strongly it burns now, 0 to 1.</summary>
         public static float Strength(CityFire fire, double now) =>
             Mathf.Clamp01((float)((now - fire.Start) / Takes) + .12f) * Mathf.Clamp01((float)((fire.Until - now) / Dies));
@@ -148,6 +197,10 @@ namespace Afterfall.Presentation
             if (_blaze != null) _blaze.Strength = strength * flicker;
             Vector3 at = Conversions.FromWorld(_front);
             float d = Vector3.Distance(at, eye);
+            // Once it has burnt through the glass; the hole stays black and red until the last of it is out.
+            bool open = d < InsideSeen && strength > .2f;
+            if (_openings.activeSelf != open) _openings.SetActive(open);
+            if (open) _openings.transform.position = Conversions.FromWorld(_smoke.World);
             bool lit = d < LightReach;
             if (_light.enabled != lit) _light.enabled = lit;
             _glint.Light = Color.clear;
@@ -168,6 +221,8 @@ namespace Afterfall.Presentation
             WetMirrors.Others.Remove(_glint);
             if (_blaze != null) BlazeField.Out(_blaze);
             if (_light != null) Object.Destroy(_light.gameObject);
+            if (_openings != null) Object.Destroy(_openings);
+            if (_ownOpenings != null) Object.Destroy(_ownOpenings);
         }
     }
 }

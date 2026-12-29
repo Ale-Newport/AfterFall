@@ -14,11 +14,11 @@ namespace Afterfall.Presentation
         private static readonly Vector2[] GlareRays = { Vector2.zero, new Vector2(-0.12f, 0f), new Vector2(0.12f, 0f) };
 
         private Light[] _beams;
-        private readonly VehicleView.Commuter[] _lit = new VehicleView.Commuter[Beams];
+        private readonly IHeadlamps[] _lit = new IHeadlamps[Beams];
         private readonly float[] _litAt = new float[Beams];
         private int _beamLevel = -1;
 
-        /// <summary>Real headlights for the nearest few cars of the traffic; all of them have lit lenses (Commuter).</summary>
+        /// <summary>Real headlights for the nearest few of the traffic; all of them have lit lenses (Commuter, BusLights).</summary>
         private void HeadlampSpots(Vector3 eye)
         {
             int count = 0, level = QualitySettings.GetQualityLevel();
@@ -31,6 +31,8 @@ namespace Afterfall.Presentation
             {
                 foreach (VehicleView.Commuter car in _local) Offer(car, eye, ref count);
                 foreach (var pair in _drivers) Offer(pair.Value, eye, ref count);
+                foreach (BusLights bus in _busLights)
+                    if (bus != null && bus.Lit) Offer(bus, eye, ref count);
             }
             if (_beams == null)
             {
@@ -67,10 +69,11 @@ namespace Afterfall.Presentation
             }
         }
 
-        private void Offer(VehicleView.Commuter car, Vector3 eye, ref int count)
+        private void Offer(IHeadlamps car, Vector3 eye, ref int count)
         {
-            if (car == null || car.Root == null || !car.Root.gameObject.activeSelf) return;
-            float d = Vector3.Distance(car.Root.position, eye);
+            Transform root = car?.Root;
+            if (root == null || !root.gameObject.activeSelf) return;
+            float d = Vector3.Distance(root.position, eye);
             if (d > HeadlampReach || count == Beams && d >= _litAt[Beams - 1]) return;
             int at = count < Beams ? count++ : Beams - 1;
             for (; at > 0 && _litAt[at - 1] > d; at--)
@@ -81,5 +84,17 @@ namespace Afterfall.Presentation
             _litAt[at] = d;
             _lit[at] = car;
         }
+    }
+
+    /// <summary>Something of the traffic whose headlights are real ones near the camera.</summary>
+    internal interface IHeadlamps
+    {
+        Transform Root { get; }
+
+        /// <summary>Between its two lamps, in its own space.</summary>
+        Vector3 Headlight { get; }
+
+        /// <summary>How much of their light they give, less right behind another car or before a wall (<see cref="LampGlare"/>).</summary>
+        float Glare { get; set; }
     }
 }

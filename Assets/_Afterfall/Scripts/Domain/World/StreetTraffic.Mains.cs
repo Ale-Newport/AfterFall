@@ -56,11 +56,12 @@ namespace Afterfall.Domain.World
                 !(area.OnStreet && NorthbridgeJunction.Walk(t)) && !SurvivorDrivesUp(area);
         }
 
-        private Vec3 _eyeBefore, _pace; // how fast the survivor gets about, from one step to the next
+        private Vec3 _eyeBefore, _pace, _going; // how fast the survivor gets about, from one step to the next and over some of them
 
         private void FollowSurvivor(Vec3 eye, float dt)
         {
             _pace = _ready && Vec3.DistanceXZ(eye, _eyeBefore) < 60 * dt ? (eye - _eyeBefore) * (1 / dt) : Vec3.Zero;
+            _going = Vec3.Lerp(_going, _pace, Math.Min(1f, dt * 5f));
             _eyeBefore = eye;
         }
 

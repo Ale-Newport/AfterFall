@@ -66,6 +66,27 @@ for mode in ["Bus", "Rail"]:
             refs.append(k if edges[k - 1][1:3] == a else -k)
         lines.append((i, j, path, refs))
 
+# A bus drives in its lane, waits at the lights and turns round at each end (BusRun.cs), which the spacing below knows nothing
+# of. These departures were tried with the plan of the game itself: the lights delay each line least, and no two buses are
+# ever in one place (BusTests). Change a road, a stop or a light and they have to be found again.
+departures = {
+    "Coast": {
+        (0, 12): 0, (0, 1): 47, (1, 13): 94, (2, 7): 141, (2, 3): 188, (2, 12): 423,
+        (3, 8): 282, (3, 11): 521, (3, 10): 520, (4, 14): 423, (4, 11): 670, (5, 11): 37,
+        (6, 9): 564, (9, 11): 611,
+    },
+    "Northbridge": {
+        (0, 12): 0, (0, 1): 47, (1, 13): 94, (2, 7): 141, (2, 3): 188, (2, 12): 423,
+        (3, 8): 282, (3, 11): 521, (3, 10): 520, (4, 14): 423, (4, 11): 670, (5, 11): 37,
+        (6, 9): 564, (9, 11): 611, (12, 25): 658, (24, 26): 225, (24, 25): 32,
+    },
+    "Hillside": {
+        (0, 12): 3, (0, 1): 62, (1, 13): 44, (2, 7): 96, (2, 3): 162, (2, 12): 410,
+        (3, 8): 253, (3, 11): 738, (3, 10): 462, (4, 14): 411, (4, 11): 652, (5, 11): 41,
+        (6, 9): 645, (7, 24): 576, (9, 11): 1296, (24, 25): 181, (24, 26): 34,
+    },
+}[prefix]
+
 # Spread departures where several services use the same stretch of road.
 # Each round trip divides 48 real minutes. Sample both directions and layovers.
 fleet = []
@@ -89,6 +110,7 @@ for i, j, path, refs in lines:
     else:
         raise ValueError(f"no free slot for {i}–{j}")
     fleet.append(trial)
+    phase = departures.get((i, j), phase)
     output.append(f"            road({i}, {j}, {seconds}, {phase}, new[]\n            {{")
     for k in range(0, len(refs), 16):
         output.append("                " + ", ".join(map(str, refs[k:k+16])) + ",")

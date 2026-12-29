@@ -439,6 +439,13 @@ namespace Afterfall.Tests.EditMode
             {
                 double start = Math.Ceiling(line.Phase / (line.HalfPeriod * 2.0)) * line.HalfPeriod * 2 - line.Phase;
                 Assert.AreEqual(0f, line.Pace(start + 4), 1e-3f, line.Key + " waits at its stop");
+                if (line.IsBus)
+                {
+                    // It turns round first, and stands at lights: when it cruises depends on the way.
+                    Assert.Greater(Enumerable.Range(0, line.HalfPeriod).Max(t => line.Pace(start + t)), .9f, line.Key + " cruises");
+                    Assert.AreEqual(0f, line.Pace(start + line.HalfPeriod - 1), 1e-3f, line.Key + " is there in time");
+                    continue;
+                }
                 Assert.AreEqual(0.5f, line.Pace(start + 10), 1e-3f, line.Key + " sets off");
                 Assert.AreEqual(1f, line.Pace(start + line.HalfPeriod * 0.5), 1e-3f, line.Key + " cruises");
                 Assert.AreEqual(0.25f, line.Pace(start + line.HalfPeriod - 1), 1e-3f, line.Key + " brakes");

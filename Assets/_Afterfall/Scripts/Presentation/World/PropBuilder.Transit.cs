@@ -12,7 +12,7 @@ namespace Afterfall.Presentation
             body.isKinematic = true;
             body.useGravity = false;
             var box = root.gameObject.AddComponent<BoxCollider>();
-            bool train = mode == "Rail", ferry = mode == "Ferry", air = mode == "Air";
+            bool train = mode == "Rail", ferry = mode == "Ferry", air = mode == "Air", bus = !train && !ferry && !air;
             box.size = train ? new Vector3(2.75f, 3.2f, 13) : ferry ? new Vector3(5, 3.1f, 13) :
                 air ? new Vector3(2.1f, 2.5f, 5) : new Vector3(2.25f, 2.85f, 7.3f);
             box.center = Vector3.up * (box.size.y * .5f + (ferry ? -.65f : .1f));
@@ -20,8 +20,16 @@ namespace Afterfall.Presentation
             {
                 if (ferry) Ferry(kit);
                 else if (air) Helicopter(kit);
-                else Coach(kit, train);
+                else if (bus) Bus(kit);
+                else Railcar(kit);
             }));
+            for (int axle = 1; bus && axle >= -1; axle -= 2)
+            {
+                Transform wheels = new GameObject(axle > 0 ? "Front axle" : "Back axle").transform;
+                wheels.SetParent(root, false);
+                wheels.localPosition = new Vector3(0, BusWheel, BusAxle * axle);
+                PropKit.Spawn(wheels, PropKit.Cached("transit:axle", BusWheels));
+            }
             if (!air) return null;
             Transform rotor = new GameObject("Rotor").transform;
             rotor.SetParent(root, false);
@@ -38,13 +46,13 @@ namespace Afterfall.Presentation
             return rotor;
         }
 
-        private static void Coach(PropKit kit, bool rail)
+        private static void Railcar(PropKit kit)
         {
-            var paint = kit[rail ? RedPaint : YellowPaint];
+            var paint = kit[RedPaint];
             var trim = kit[WhitePaint];
             var black = kit[DarkMetal];
-            var window = kit[Glass];
-            float w = rail ? 2.75f : 2.26f, l = rail ? 13 : 7.3f, end = l / 2;
+            var window = kit[ServiceGlass];
+            const float w = 2.75f, l = 13, end = l / 2;
             paint.Box(new Vector3(0, .92f, 0), new Vector3(w, 1, l), null, .12f);
             trim.Box(new Vector3(0, 2.08f, 0), new Vector3(w - .03f, 1.45f, l - .08f), null, .14f);
             paint.Box(new Vector3(0, 2.77f, 0), new Vector3(w, .29f, l), null, .1f);
@@ -59,25 +67,23 @@ namespace Afterfall.Presentation
                 window.Box(new Vector3(0, 2.04f, side * (end - .036f)), new Vector3(w - .22f, 1.05f, .08f), null, .04f);
                 black.Box(new Vector3(0, 2.7f, side * end), new Vector3(w - .52f, .28f, .05f));
                 trim.Box(new Vector3(0, 2.7f, side * (end + .03f)), new Vector3(.86f, .08f, .02f));
-                int count = rail ? 10 : 6;
-                float spacing = (l - .34f) / count;
+                const int count = 10;
+                const float spacing = (l - .34f) / count;
                 for (int i = 0; i < count; i++)
                 {
                     float z = -end + .17f + spacing * (i + .5f);
-                    bool door = rail ? i == 1 || i == count - 2 : side < 0 && i == count - 2;
+                    bool door = i == 1 || i == count - 2;
                     if (door) black.Box(new Vector3(x, 1.52f, z), new Vector3(.08f, 2.15f, spacing));
                     window.Box(new Vector3(x, door ? 1.64f : 2.07f, z), new Vector3(door ? .105f : .055f, door ? 1.52f : .95f, spacing - .1f), null, .025f);
                     if (door) trim.Box(new Vector3(x, 1.54f, z), new Vector3(.12f, 2.12f, .04f));
                 }
                 for (int axle = -1; axle <= 1; axle += 2)
                 {
-                    float z = axle * end * .65f;
-                    float outer = rail ? side * .81f : x + side * .05f;
-                    kit[rail ? DarkMetal : Rubber].Cylinder(new Vector3(outer - side * .32f, .4f, z), new Vector3(outer, .4f, z), .41f, .41f, 16);
+                    float z = axle * end * .65f, outer = side * .81f;
+                    black.Cylinder(new Vector3(outer - side * .32f, .4f, z), new Vector3(outer, .4f, z), .41f, .41f, 16);
                     kit[Steel].Cylinder(new Vector3(outer, .4f, z), new Vector3(outer + side * .02f, .4f, z), .21f, .21f, 12);
-                    kit[axle == 1 || rail ? WhitePaint : RedPaint].Box(new Vector3(.75f * side, .96f, axle * end), new Vector3(.37f, .18f, .08f), null, .03f);
+                    trim.Box(new Vector3(.75f * side, .96f, axle * end), new Vector3(.37f, .18f, .08f), null, .03f);
                 }
-                if (!rail) black.Box(new Vector3(x * 1.13f, 2.15f, end - .18f), new Vector3(.15f, .42f, .18f), null, .06f);
             }
         }
 
@@ -90,7 +96,7 @@ namespace Afterfall.Presentation
             trim.Box(new Vector3(0, 1.18f, 0), new Vector3(5.2f, .24f, 13), null, .1f);
             trim.Box(new Vector3(0, 2.14f, .25f), new Vector3(4, 1.85f, 8.3f), null, .22f);
             paint.Box(new Vector3(0, 3.11f, .25f), new Vector3(4.5f, .25f, 8.6f), null, .12f);
-            kit[Glass].Box(new Vector3(0, 3.79f, 2), new Vector3(3.8f, 1.18f, 3.4f), null, .28f);
+            kit[ServiceGlass].Box(new Vector3(0, 3.79f, 2), new Vector3(3.8f, 1.18f, 3.4f), null, .28f);
             trim.Box(new Vector3(0, 4.45f, 2), new Vector3(4.1f, .17f, 3.7f), null, .08f);
             steel.Cylinder(Vector3.up * 3, Vector3.up * 6.2f, .12f, .07f, 10);
             trim.Box(Vector3.up * 5.9f, new Vector3(1.75f, .12f, .23f));
@@ -101,7 +107,7 @@ namespace Afterfall.Presentation
                 for (int j = -5; j <= 5; j++)
                 {
                     steel.Box(new Vector3(2.45f * i, 1.68f, j * 1.22f), new Vector3(.05f, .88f, .05f));
-                    if (Mathf.Abs(j) < 4) kit[Glass].Box(new Vector3(i * 2, 2.28f, j * 1.08f + .25f), new Vector3(.07f, .8f, .87f), null, .03f);
+                    if (Mathf.Abs(j) < 4) kit[ServiceGlass].Box(new Vector3(i * 2, 2.28f, j * 1.08f + .25f), new Vector3(.07f, .8f, .87f), null, .03f);
                     if (j % 2 == 0) kit[Rubber].Cylinder(new Vector3(i * 2.55f, .81f, j), new Vector3(i * 2.72f, .81f, j), .3f, .3f, 12);
                 }
             }
@@ -113,7 +119,7 @@ namespace Afterfall.Presentation
             var trim = kit[WhitePaint];
             var frame = kit[DarkMetal];
             paint.Sphere(HullAt, Hull, 2);
-            kit[Glass].Sphere(new Vector3(0, 1.79f, 1.2f), new Vector3(1.06f, .96f, 1.54f), 2);
+            kit[ServiceGlass].Sphere(new Vector3(0, 1.79f, 1.2f), new Vector3(1.06f, .96f, 1.54f), 2);
             trim.Box(new Vector3(0, 2.6f, -.4f), new Vector3(1.38f, .58f, 2.45f), null, .27f);
             frame.Cylinder(new Vector3(0, 2.75f, -.3f), new Vector3(0, 3.3f, -.3f), .11f, .11f, 12);
             paint.Cylinder(new Vector3(0, 1.53f, -1.1f), new Vector3(0, 2.02f, -6), .68f, .14f, 12);
@@ -125,7 +131,7 @@ namespace Afterfall.Presentation
                 for (int j = -1; j <= 1; j += 2)
                     frame.Capsule(new Vector3(i, .09f, j), new Vector3(i * .66f, .95f, j), .052f);
                 HullPanel(trim, i, .98f, 2.12f, -.95f, .5f, .02f);
-                HullPanel(kit[Glass], i, 1.62f, 2.03f, -.85f, .4f, .03f);
+                HullPanel(kit[ServiceGlass], i, 1.62f, 2.03f, -.85f, .4f, .03f);
             }
         }
 

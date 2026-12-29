@@ -130,12 +130,18 @@ namespace Afterfall.Domain.World
         internal readonly struct Standing
         {
             internal readonly Vec3 At;
-            internal readonly float Overhang;
+            internal readonly float Overhang, Yaw, HalfWidth, HalfLength;
 
-            internal Standing(Vec3 at, float overhang)
+            internal Standing(VehicleState v) : this(v, FleetRules.HalfWidth(v.DefId), FleetRules.HalfLength(v.DefId)) { }
+
+            /// <summary>One that is no vehicle of the fleet, so large to each side of its middle.</summary>
+            internal Standing(VehicleState v, float halfWidth, float halfLength)
             {
-                At = at;
-                Overhang = overhang;
+                At = v.Position;
+                Yaw = v.Yaw;
+                Overhang = Math.Max(0f, halfLength - FleetRules.HalfLength(FleetRules.Sedan));
+                HalfWidth = halfWidth;
+                HalfLength = halfLength;
             }
         }
 

@@ -4,35 +4,17 @@ namespace Afterfall.Presentation
 {
     public static partial class MeshFactory
     {
-        // The body of the bus as PropBuilder.Coach builds it: half its width and length, and its row of side windows.
-        private const float BusSide = 1.13f, BusEnd = 3.65f, BusPane = 1.16f, BusSill = 1.6f, BusHead = 2.54f;
-        private const int BusPanes = 6, BusDoor = 4;
+        // The body of the bus as PropBuilder.Bus builds it: half its width and length, and its row of side windows.
+        private const float BusSide = 1.13f, BusEnd = 3.65f, BusPane = 1.16f, BusSill = 1.6f;
+        private const int BusPanes = 6;
 
         private static float BusPaneAt(int pane) => -BusEnd + .17f + BusPane * (pane + .5f);
 
-        /// <summary>The plates over both windscreens that say where it goes.</summary>
-        internal static Mesh BusSign() => Cached("bus:sign", () =>
-        {
-            var b = new MeshBuilder { Color = Sculpt.Lin(.05f, .05f, .05f) };
-            for (int end = -1; end <= 1; end += 2) b.Box(new Vector3(0f, 2.7f, end * (BusEnd + .035f)), new Vector3(1.78f, .27f, .05f), null, .01f);
-            return b.Build("bus sign");
-        });
-
-        internal static Mesh BusSignLetters() => Cached("bus:letters", () =>
+        /// <summary>The lit lenses of its headlamps by day.</summary>
+        internal static Mesh BusLenses() => Cached("bus:lens", () =>
         {
             var b = new MeshBuilder();
-            const string word = "EVACUATION";
-            for (int end = -1; end <= 1; end += 2)
-                PlanBuilder.Lettering(b, word, new Vector3(0f, 2.7f, end * (BusEnd + .064f)), Vector3.forward * end, Art.SignLetters.Fit(word, 1.6f, .17f), Color.white);
-            return b.Build("bus letters");
-        });
-
-        /// <summary>The lit lenses of its lamps: the two at the front or the two at the back.</summary>
-        internal static Mesh BusLenses(bool front) => Cached("bus:lens:" + front, () =>
-        {
-            var b = new MeshBuilder();
-            float z = front ? BusEnd + .045f : -BusEnd - .045f;
-            for (int side = -1; side <= 1; side += 2) b.Box(new Vector3(side * .75f, .96f, z), new Vector3(.31f, .13f, .02f), null, .008f);
+            for (int side = -1; side <= 1; side += 2) b.Box(new Vector3(side * .75f, .96f, BusEnd + .045f), new Vector3(.31f, .13f, .02f), null, .008f);
             return b.Build("bus lenses");
         });
 
@@ -44,59 +26,18 @@ namespace Afterfall.Presentation
             return b.Build("bus blinkers");
         });
 
-        /// <summary>The glare of its lamps and their light on the street, as for the cars of the traffic.</summary>
-        internal static Mesh BusGlow() => Cached("bus:glow", () =>
-        {
-            var b = new MeshBuilder();
-            for (int side = -1; side <= 1; side += 2)
-            {
-                b.Color = new Color(1f, .92f, .78f, .9f);
-                b.Halo(new Vector3(side * .75f, .96f, BusEnd + .1f), Vector3.forward, .55f);
-                b.Color = new Color(1f, .06f, .03f, .42f);
-                b.Halo(new Vector3(side * .75f, .96f, -BusEnd - .1f), Vector3.back, .32f);
-            }
-            b.Color = new Color(1f, .92f, .78f, .9f);
-            b.LightPool(new Vector3(0f, .06f, BusEnd + 8f), Vector3.forward * 8.5f, Vector3.right * 3.1f);
-            return b.Build("bus glow");
-        });
-
-        /// <summary>The side windows with the lamps on inside, laid over the dark panes.</summary>
-        internal static Mesh BusCabin(int door) => Cached("bus:cabin:" + door, () =>
-        {
-            var b = new MeshBuilder();
-            for (int side = -1; side <= 1; side += 2)
-                for (int i = 0; i < BusPanes; i++)
-                {
-                    bool leaf = side == door && i == BusDoor;
-                    float low = leaf ? .92f : BusSill, x = side * (leaf ? 1.186f : BusSide + .03f), half = BusPane * .5f - (leaf ? .09f : .08f), z = BusPaneAt(i);
-                    var normal = new Vector3(side, 0f, 0f);
-                    int first = b.VertexCount;
-                    // Brighter under the lamps along the ceiling.
-                    var dim = new Color(.11f, .1f, .07f);
-                    var lit = new Color(.27f, .24f, .18f);
-                    b.Vertex(new Vector3(x, low, z - half), normal, dim);
-                    b.Vertex(new Vector3(x, low, z + half), normal, dim);
-                    b.Vertex(new Vector3(x, BusHead, z + half), normal, lit);
-                    b.Vertex(new Vector3(x, BusHead, z - half), normal, lit);
-                    Facing(b, first, first + 1, first + 2, side < 0);
-                    Facing(b, first, first + 2, first + 3, side < 0);
-                }
-            return b.Build("bus cabin");
-        });
-
         /// <summary>
-        /// Those who got on, as they are seen through the panes: head and shoulders at the windows, four on either side, and the
-        /// driver at the wheel on the left.
+        /// Those who got on, as they are seen through the panes: head and shoulders at the windows, and the driver at the wheel on the
+        /// left. On the right the door and the pane before it take the place of two.
         /// </summary>
-        internal static Mesh BusPassengers(int door) => Cached("bus:people:" + door, () =>
+        internal static Mesh BusPassengers() => Cached("bus:people", () =>
         {
             var b = new MeshBuilder();
             for (int side = -1; side <= 1; side += 2)
                 for (int i = 0; i < BusPanes; i++)
                 {
-                    if (i == BusDoor && side == door) continue;
                     bool wheel = i == BusPanes - 1;
-                    if (wheel && side > 0) continue;
+                    if (side > 0 && i > 2) continue;
                     int look = i * 2 + (side > 0 ? 1 : 0);
                     if (look % 5 == 3) continue; // an empty seat
                     float z = BusPaneAt(i) + (wheel ? .1f : (Art.TextureSynth.Hash01(look, 1, 7) - .5f) * .3f), size = .94f + .1f * Art.TextureSynth.Hash01(look, 2, 7);
@@ -113,7 +54,8 @@ namespace Afterfall.Presentation
         private static void Passenger(MeshBuilder b, int side, float z, float size, int look)
         {
             Color coat = PassengerCoats[look % PassengerCoats.Length], skin = look % 3 == 0 ? Sculpt.Lin(.26f, .17f, .12f) : Sculpt.Lin(.44f, .32f, .25f), hair = Sculpt.Lin(.09f, .07f, .06f);
-            float x = side * (BusSide + .034f);
+            // Before the lit saloon with the backs of its seats (PropBuilder.BusLit).
+            float x = side * (BusSide + .052f);
             Vector3 At(float along, float up, float off) => new Vector3(x + side * off, BusSill + .02f + up * size, z + along * size);
             // The shoulders: from the sill up to the neck.
             Fan(b, side, coat, At(0f, .1f, 0f), new[]

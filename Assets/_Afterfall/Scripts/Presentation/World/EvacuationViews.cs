@@ -213,7 +213,8 @@ namespace Afterfall.Presentation
 
             _bus = EvacuationBus.Waiting(_root).Root;
             _bus.localPosition = new Vector3(0f, Ground(0f, -5.4f), -5.4f);
-            _bus.localRotation = Quaternion.Euler(0f, 90f, 0f);
+            // Its door is on the right: towards the post.
+            _bus.localRotation = Quaternion.Euler(0f, -90f, 0f);
             _bus.gameObject.SetActive(false);
         }
 

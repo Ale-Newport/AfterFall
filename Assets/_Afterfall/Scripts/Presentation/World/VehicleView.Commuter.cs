@@ -11,7 +11,7 @@ namespace Afterfall.Presentation
         /// A car of the traffic: the same bodies as the parked ones, moved along its route. When somebody takes it over, the
         /// normal VehicleView with its wheel colliders replaces it.
         /// </summary>
-        internal sealed class Commuter
+        internal sealed class Commuter : IHeadlamps
         {
             /// <summary>Metres within which its wheels turn, somebody sits in it, and its brake lights burn.</summary>
             private const float Rolls = 46f, Manned = 40f, Brakes = 100f;
@@ -19,7 +19,7 @@ namespace Afterfall.Presentation
             /// <summary>Metres over which its bend is measured; after a longer leap it has been put somewhere else.</summary>
             private const float Bend = 0.4f, Leap = 3f;
 
-            internal readonly Transform Root;
+            public Transform Root { get; }
             private readonly Bodywork _body;
             private readonly GameObject _glow;
             private readonly VehicleDefinition _def;
@@ -29,10 +29,10 @@ namespace Afterfall.Presentation
             private Vector3 _from;
 
             /// <summary>Where its headlights shine from, in its own frame.</summary>
-            internal readonly Vector3 Headlight;
+            public Vector3 Headlight { get; }
 
             /// <summary>How much of their light they give, less right behind another car or before a wall (<see cref="LampGlare"/>).</summary>
-            internal float Glare = 1f;
+            public float Glare { get; set; } = 1f;
 
             /// <summary>The middle of its roof, where a light bar stands, in its own frame.</summary>
             internal Vector3 Roof => _body.Kit.Figures.RoofMount.Local();

@@ -4,46 +4,45 @@ using UnityEngine;
 namespace Afterfall.Presentation
 {
     /// <summary>
-    /// The bus that takes people out of the region: the coach of the city's lines with its new destination over the windscreens.
-    /// Behind the tents of a post it only stands. On its last way it has its lamps on, people behind its panes, and an engine.
+    /// The bus that takes people out of the region: one of the city's lines with its new destination on the boards. Behind the tents
+    /// of a post it only stands. On its last way it has its lamps on, people behind its panes, and an engine.
     /// </summary>
     internal sealed class EvacuationBus
     {
         private const float BlinkSeconds = .38f;
 
+        /// <summary>What the boards say where it goes.</summary>
+        private const string Goes = "Evacuation";
+
         internal readonly Transform Root;
         private readonly Transform _body;
-        private GameObject _glow, _cabin, _blinker;
+        private BusLights _lights;
+        private GameObject _lenses, _blinker;
         private Light _beam, _red;
         private SoundVoice _engine;
-        private float _nextSmoke, _blink, _sway, _pitch, _speed;
+        private float _nextSmoke, _blink, _sway, _pitch, _speed, _metres;
 
         private EvacuationBus(Transform parent, bool leaving)
         {
             Root = new GameObject("Evacuation bus").transform;
             Root.SetParent(parent, false);
             _body = Root;
-            Transform coach = Root;
             if (leaving)
             {
                 _body = new GameObject("Body").transform;
                 _body.SetParent(Root, false);
-                coach = new GameObject("Coach").transform;
-                coach.SetParent(_body, false);
             }
-            PropBuilder.ServiceVehicle(coach, "Bus");
-            if (leaving)
+            PropBuilder.ServiceVehicle(_body, "Bus");
+            if (!leaving)
             {
-                // Nothing bumps into it: it only goes where there is nobody. Its door is on the side of the kerb, for the coach is
-                // built with it on the other.
-                Object.Destroy(coach.GetComponent<Rigidbody>());
-                BoxCollider hull = coach.GetComponent<BoxCollider>();
-                hull.enabled = false;
-                Object.Destroy(hull);
-                coach.localScale = new Vector3(-1f, 1f, 1f);
+                Shapes.Mesh(_body, "Sign", PropBuilder.BusSign(Goes), CityLights.CarLamp, Vector3.zero, null, false);
+                return;
             }
-            Shapes.Mesh(_body, "Sign", MeshFactory.BusSign(), MaterialLibrary.Surface(Art.Surface.PaintedMetal, Color.white, .3f, .1f), Vector3.zero, null, false);
-            Shapes.Mesh(_body, "Letters", MeshFactory.BusSignLetters(), MaterialLibrary.Emissive(new Color(.9f, .8f, .5f), new Color(1f, .72f, .25f) * 1.1f), Vector3.zero, null, false);
+            // Nothing bumps into it: it only goes where there is nobody.
+            Object.Destroy(_body.GetComponent<Rigidbody>());
+            BoxCollider hull = _body.GetComponent<BoxCollider>();
+            hull.enabled = false;
+            Object.Destroy(hull);
         }
 
         private EvacuationBus(Transform root)
@@ -68,14 +67,15 @@ namespace Afterfall.Presentation
         private void Board()
         {
             GameObject Lit(string name, Mesh mesh, Color color, Color light) => Shapes.Mesh(_body, name, mesh, MaterialLibrary.Emissive(color, light), Vector3.zero, null, false);
-            Lit("Headlamps", MeshFactory.BusLenses(true), new Color(1f, .97f, .9f), new Color(1f, .93f, .8f) * 3.2f);
-            Lit("Tail lamps", MeshFactory.BusLenses(false), new Color(.9f, .1f, .06f), new Color(1f, .09f, .04f) * 1.7f);
+            _lights = new BusLights(_body);
+            // By day only its lenses are lit and nothing more would be seen; after dark the lamps of every bus burn.
+            _lenses = Lit("Headlamps", MeshFactory.BusLenses(), new Color(1f, .97f, .9f), new Color(1f, .93f, .8f) * 3.2f);
             _blinker = Lit("Indicators", MeshFactory.BusBlinkers(-1), new Color(1f, .55f, .1f), new Color(1f, .45f, .05f) * 2.4f);
             _blinker.SetActive(false);
-            _cabin = Shapes.Mesh(_body, "Cabin", MeshFactory.BusCabin(1), CityLights.CarLamp, Vector3.zero, null, false);
-            Shapes.Mesh(_body, "Passengers", MeshFactory.BusPassengers(1), MaterialLibrary.Surface(Art.Surface.Fabric, Color.white), Vector3.zero, null, false);
-            _glow = Shapes.Mesh(_body, "Glow", MeshFactory.BusGlow(), CityLights.CarGlow, Vector3.zero, null, false);
-            _beam = Spot("Headlights", new Vector3(0f, .96f, 3.75f), Quaternion.Euler(5f, 0f, 0f), 30f, 74f, 30f, new Color(1f, .93f, .8f));
+            Shapes.Mesh(_body, "Passengers", MeshFactory.BusPassengers(), MaterialLibrary.Surface(Art.Surface.Fabric, Color.white), Vector3.zero, null, false);
+            // The beam of the cars of the traffic: one lamp for both.
+            _beam = Spot("Headlights", PropBuilder.BusHeadlight + Vector3.up * Art.CarBeam.Raise, Quaternion.Euler(Art.CarBeam.Dip, 0f, 0f), Art.CarBeam.TrafficRange, Art.CarBeam.Angle, Art.CarBeam.Inner, new Color(1f, .93f, .8f));
+            _beam.cookie = VehicleView.BeamCookie();
             // Downwards, on the street behind it.
             _red = Spot("Taillights", new Vector3(0f, 1.05f, -4.1f), Quaternion.Euler(90f, 0f, 0f), 5f, 172f, 130f, new Color(1f, .1f, .06f));
             _red.intensity = 1.7f;
@@ -97,15 +97,13 @@ namespace Afterfall.Presentation
             return l;
         }
 
-        // By day its lenses are lit and nothing more would be seen.
         private void Dark()
         {
             float night = CityLights.Night;
             bool dark = night > .02f, real = dark && QualitySettings.GetQualityLevel() > 0;
-            if (_glow.activeSelf != dark) _glow.SetActive(dark);
-            if (_cabin.activeSelf != dark) _cabin.SetActive(dark);
+            if (_lenses.activeSelf == dark) _lenses.SetActive(!dark);
             _beam.enabled = _red.enabled = real;
-            _beam.intensity = 14f * night;
+            _beam.intensity = Art.CarBeam.TrafficStrength * night;
         }
 
         /// <summary>Puts it on the street and lets it live: its body leans, an indicator blinks while it pulls out, and it smokes.</summary>
@@ -121,6 +119,8 @@ namespace Afterfall.Presentation
             _blink += dt;
             bool blinks = metres < 15f && Mathf.Repeat(_blink, BlinkSeconds * 2f) < BlinkSeconds;
             if (_blinker.activeSelf != blinks) _blinker.SetActive(blinks);
+            _lights.Show(true, push < -.4f || speed < .3f && !pulls, Goes, metres - _metres);
+            _metres = metres;
             Dark();
             if (Time.time < _nextSmoke) return;
             _nextSmoke = Time.time + (pulls ? .3f : .6f);
