@@ -195,6 +195,39 @@ namespace Afterfall.Tests.PlayMode
         }
 
         [Test]
+        public void NoNarrowSideOfAWindowStandsWhereTheStreetSeesIt()
+        {
+            // Of a frame before its painted pane, or between two folds of a curtain: a pixel wide at most, in another light, a row of dots.
+            int frames = 0, hems = 0;
+            for (int n = 0; n < 6; n++)
+            {
+                var block = new PropPlacement { Kind = "city_midrise", Position = new Vec3(1000f + n * 40f, 0f, 2000f), Size = new Vec3(21.6f, 14f, 14.4f), InteriorRevision = 5, MetreKey = true };
+                BuildingPlan plan = BuildingPlans.Get(BuildingPlans.CityBlockPlanId(block));
+                Vector3[] all = PlanBuilder.PrepareFloor(plan, 1).Kit.Bake("Floor").SelectMany(piece => piece.Mesh.vertices).ToArray();
+                foreach (PlanWindow w in PlanWindows.On(plan, 1))
+                {
+                    float sill = plan.FloorY(1) + w.Opening.Bottom, head = plan.FloorY(1) + w.Opening.Top;
+                    foreach (Vector3 v in all)
+                    {
+                        // Metres along the wall from the middle of the window, and out from the middle of the wall.
+                        float along = (v.x - w.X) * w.OutZ - (v.z - w.Z) * w.OutX, off = (v.x - w.X) * w.OutX + (v.z - w.Z) * w.OutZ;
+                        if (Mathf.Abs(along) < w.Width * .5f - .02f && v.y > sill + .02f && v.y < head - .02f && off > 0f && off < w.Wall.Thickness * .5f - .01f)
+                        {
+                            Assert.Less(off, .0215f, $"{w.Key}: {v} stands before the pane");
+                            frames++;
+                        }
+                        float room = -off - w.Wall.Thickness * .5f;
+                        if (Mathf.Abs(along) > w.Width * .5f + .08f || Mathf.Abs(v.y - sill + .12f) > .0005f && Mathf.Abs(v.y - sill + .108f) > .0005f || room < .03f || room > .065f) continue;
+                        Assert.Less(room, .035f, $"{w.Key}: a fold at {v} stands back behind the next");
+                        hems++;
+                    }
+                }
+            }
+            Assert.Greater(frames, 100);
+            Assert.Greater(hems, 100);
+        }
+
+        [Test]
         public void AnUpperBandOfASideEndsAtItsCorner([Values(1, 2)] int form, [Values(0, 1)] int post)
         {
             // Beside the post of the corner it reaches as far before the front as that; without one it would hang there as a cut block.
