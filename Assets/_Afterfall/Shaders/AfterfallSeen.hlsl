@@ -102,8 +102,10 @@ half4 AfterfallSeenAlong(float3 positionWS, float3 ray)
 // The same for a coat of paint, which is not quite as smooth and curves away: thirteen places around the end of the ray together, on a
 // spiral, so that they pass the outline of a leaf one by one: with fewer the mirror gets thinner in steps one can count. Where only
 // some of them show what stands there, at the outline of a tree and among its leaves, the mirror is thin, and gone where half of them miss:
-// a ray that ends nowhere shows the sky beside it without an edge. spread: 1 for paint, less for what is flatter.
-half4 AfterfallSeenSoftly(float3 positionWS, float3 ray, float spread)
+// a ray that ends nowhere shows the sky beside it without an edge. spread: 1 for paint, less for what is flatter. most: nothing there
+// counts for more than this, or the few places that meet a burning letter would stand side by side as so many copies of it. blended:
+// between the pixels of the picture, for what bends it so much that one could count them; only the colour, as half of two distances is none.
+half4 AfterfallSeenSoftly(float3 positionWS, float3 ray, float spread, half most, bool blended)
 {
     float found;
     float3 hit = AfterfallSeenHit(positionWS, ray, found);
@@ -118,17 +120,19 @@ half4 AfterfallSeenSoftly(float3 positionWS, float3 ray, float spread)
         float2 way;
         sincos(i * 2.399963, way.y, way.x);
         way *= wide * sqrt(i / 12.0);
-        float4 there = LOAD_TEXTURE2D(_AfterfallSeen, int2(clamp(hit.xy + way, 0.0, 0.9999) * _AfterfallSeenSize.xy));
+        float2 at = clamp(hit.xy + way, 0.0, 0.9999);
+        float4 there = LOAD_TEXTURE2D(_AfterfallSeen, int2(at * _AfterfallSeenSize.xy));
+        if (blended) there.rgb = SAMPLE_TEXTURE2D_LOD(_AfterfallSeen, sampler_LinearClamp, at, 0.0).rgb;
         float runs = min(abs(way.y) * slope, 0.5);
         float same = there.a > 0.0 ? saturate(2.0 - abs(hit.z - there.a) / (deep + hit.z * runs / (1.0 - runs))) : 0.0;
-        sum += float4(min(there.rgb, 8.0) * same, same);
+        sum += float4(min(there.rgb, most) * same, same);
     }
     return half4(half3(sum.rgb / max(sum.a, 1e-3)), AfterfallSeenKnown(hit, found) * half(smoothstep(0.5, 1.0, sum.a / 13.0)));
 }
 
-half4 AfterfallSeenSoftly(float3 positionWS, float3 ray)
+half4 AfterfallSeenSoftly(float3 positionWS, float3 ray, float spread)
 {
-    return AfterfallSeenSoftly(positionWS, ray, 1.0);
+    return AfterfallSeenSoftly(positionWS, ray, spread, 8.0h, false);
 }
 
 // What is behind an upright rod finer than a pixel: the picture four pixels to its left (side -1) or to its right (1), before the air was

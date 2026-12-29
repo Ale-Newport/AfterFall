@@ -16,6 +16,7 @@ namespace Afterfall.Presentation
             box.size = train ? new Vector3(2.75f, 3.2f, 13) : ferry ? new Vector3(5, 3.1f, 13) :
                 air ? new Vector3(2.1f, 2.5f, 5) : new Vector3(2.25f, 2.85f, 7.3f);
             box.center = Vector3.up * (box.size.y * .5f + (ferry ? -.65f : .1f));
+            if (bus || train) TallVehicles.Add(root, box.size.x * .5f, box.size.z * .5f, box.size.z * -.5f, 3.1f);
             PropKit.Spawn(root, PropKit.Cached("transit:" + mode, kit =>
             {
                 if (ferry) Ferry(kit);

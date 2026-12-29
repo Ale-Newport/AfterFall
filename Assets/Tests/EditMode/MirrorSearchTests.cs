@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
+using Afterfall.Tests.EditMode;
 using NUnit.Framework;
 
 namespace Afterfall.Tests
@@ -142,6 +143,27 @@ namespace Afterfall.Tests
             // One row of the picture is 3 cm of the pane; the panes blend over more than that.
             Assert.Less(jump, 0.035f);
             Assert.Less(climb, 0.035f);
+        }
+
+        [Test]
+        public void OnPaintALitSignIsNoHeapOfBlocks()
+        {
+            // The mean of thirteen places: one more of them on a letter of a sign must not be a step one sees. As CarMirror calls it.
+            string car = File.ReadAllText(Path.Combine(TestSupport.ScriptsDirectory(), "..", "Shaders", "AfterfallCarLight.hlsl"));
+            Match m = Regex.Match(car, @"AfterfallSeenSoftly\(positionWS \+ normalWS \* 0\.04, ray, 1\.0, lerp\(([\d.]+)h, ([\d.]+)h, \(half\)_AfterfallCity\.x\), true\);");
+            Assert.IsTrue(m.Success);
+            float Step(float most)
+            {
+                // Paint at night, and the share of its mirror at a flat angle.
+                const float share = 0.3f * 0.7f;
+                float more = Math.Min(3f, most) / 13f * share;
+                return PictureModel.Shown(0.045 + more, 0.035 + more, 0.015 + more, PictureModel.Street).X - PictureModel.Shown(0.045, 0.035, 0.015, PictureModel.Street).X;
+            }
+            float day = float.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture), night = float.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture);
+            TestContext.WriteLine($"One place more: {Step(day):0.0} levels of 255 as by day, {Step(night):0.0} at night");
+            Assert.Greater(Step(day), 25f, "the blocks this is about");
+            Assert.Less(Step(night), 12f);
+            Assert.Greater(night, 0.4f, "a lit window still shows as it is");
         }
 
         [Test]

@@ -37,13 +37,19 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>The light a lamp throws on level ground: an ellipse with the given half axes.</summary>
-        public void LightPool(Vector3 centre, Vector3 along, Vector3 across)
+        public void LightPool(Vector3 centre, Vector3 along, Vector3 across) => Pool(centre, along, across, 1f);
+
+        /// <summary>The light a row of windows throws beside it: a band as long as they are, with soft ends and edges.</summary>
+        public void LightBand(Vector3 centre, Vector3 along, Vector3 across) => Pool(centre, along, across, 2f);
+
+        // The shader takes the corner from the signs and what kind of light it is from the size (CityGlow.shader).
+        private void Pool(Vector3 centre, Vector3 along, Vector3 across, float kind)
         {
             int first = VertexCount;
-            Corner(centre - along - across, Vector3.up, -1f, -1f);
-            Corner(centre + along - across, Vector3.up, 1f, -1f);
-            Corner(centre + along + across, Vector3.up, 1f, 1f);
-            Corner(centre - along + across, Vector3.up, -1f, 1f);
+            Corner(centre - along - across, Vector3.up, -kind, -kind);
+            Corner(centre + along - across, Vector3.up, kind, -kind);
+            Corner(centre + along + across, Vector3.up, kind, kind);
+            Corner(centre - along + across, Vector3.up, -kind, kind);
             QuadIndices(first, false);
         }
     }

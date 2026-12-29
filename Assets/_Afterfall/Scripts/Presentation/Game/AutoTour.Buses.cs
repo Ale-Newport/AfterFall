@@ -52,6 +52,7 @@ namespace Afterfall.Presentation
                 Check(dark == (sky != "day"), $"The pictures of the {sky} are taken by {(sky == "day" ? "day" : "night")} ({game.World.Clock.FormatHour()})");
                 Check(bus.Pose.AtStop && bus.Pose.Braking && gc.Fleet.LightsOf(i).Braking, "It waits there with its foot on the brake");
                 Check(gc.Fleet.LightsOf(i).Lit == dark, $"Its lamps are {(dark ? "lit" : "off")} (dark {CityLights.Night:0.00})");
+                Check(gc.Fleet.LightsOf(i).Manned, "Somebody sits at its wheel");
                 yield return Chase(gc, body, new Vector3(6.5f, 1.9f, 8f), new Vector3(0f, 1.5f, 1f), .6f);
                 yield return Capture("bus_stop_" + sky);
                 yield return Chase(gc, body, new Vector3(-3.5f, 1.8f, -10f), new Vector3(0f, 1.4f, 0f), .3f);
@@ -101,6 +102,7 @@ namespace Afterfall.Presentation
                     touched += Touching(game, bus);
                     yield return Capture($"bus_{name}_{sky}");
                 }
+                if (sky == "rain") yield return StreaksPastABus(gc, body);
                 yield return MeasureFrames("behind a bus, " + sky, 4, () =>
                 {
                     Hang(gc, body, new Vector3(-2.6f, 2.4f, -13f), new Vector3(.6f, 1.2f, 6f));
@@ -119,6 +121,33 @@ namespace Afterfall.Presentation
             }
         }
 
+        /// <summary>Behind it on the wet road: no signal that it hides is mirrored in the road before it, once the streak has had time to fade.</summary>
+        private IEnumerator StreaksPastABus(GameController gc, Transform body)
+        {
+            var since = new Dictionary<Glint, float>();
+            var tall = new StreakShade.Box[TallVehicles.Most];
+            float strongest = 0f, until = Time.realtimeSinceStartup + P(5f);
+            int hidden = 0;
+            while (body != null && Time.realtimeSinceStartup < until)
+            {
+                Hang(gc, body, new Vector3(-2.6f, 2.4f, -13f), new Vector3(.6f, 1.2f, 6f));
+                yield return null;
+                Vector3 eye = gc.CameraRig.Camera.transform.position, world = eye.ToWorld();
+                int standing = TallVehicles.Around(eye, tall);
+                foreach (Glint g in WetMirrors.Others)
+                {
+                    if (g.Light.maxColorComponent <= .01f || StreakShade.Left(world.x, world.y, world.z, g.World.x, g.World.y, g.World.z, tall, standing) > 0f) since.Remove(g);
+                    else if (!since.TryGetValue(g, out float at)) since[g] = Time.time;
+                    else if (Time.time - at > 1.4f)
+                    {
+                        hidden++;
+                        strongest = Mathf.Max(strongest, g.Seen);
+                    }
+                }
+            }
+            Check(strongest < .1f, $"The wet road mirrors no signal through the bus ({since.Count} behind it at the end, {hidden} times looked at, the strongest shows {strongest:0.00})");
+        }
+
         /// <summary>Somebody stands in its lane: it is heard in time, and it does not end with them under it.</summary>
         private IEnumerator InTheWayOfABus(GameController gc, TransitLine line, StreetTraffic.Bus bus)
         {
@@ -133,6 +162,7 @@ namespace Afterfall.Presentation
             System.IDisposable words = game.Events.Subscribe<Notification>(n => told.Add(n.Message)), sounds = game.Events.Subscribe<StreetSound>(s => horns += s.Clip == StreetSound.Horn ? 1 : 0);
             float nearest = float.MaxValue, warned = -1f, until = Time.realtimeSinceStartup + P(60);
             bool shot = false;
+            string heard = "";
             gc.Session.Player.Vitals.Health = 100f;
             while (Time.realtimeSinceStartup < until)
             {
@@ -142,6 +172,7 @@ namespace Afterfall.Presentation
                 if (!shot && d < 14f)
                 {
                     shot = true;
+                    heard = gc.Audio.Caption;
                     yield return Capture("bus_in_the_way_hud");
                 }
                 if (nearest < 6f && d > 12f) break;
@@ -151,6 +182,7 @@ namespace Afterfall.Presentation
             sounds.Dispose();
             yield return Capture("bus_in_the_way_after_hud");
             Check(warned > 2f && told.Exists(t => t.Contains("bus")), $"The horn and the message come {warned:0.0} s before the bus");
+            Check(heard == GameController.HornCaption, $"Its horn is written out as one that a bus may have: \"{heard}\"");
             Check(nearest < 6f, $"It came as near as {nearest:0.0} m");
             float health = game.Player.Vitals.Health;
             Check(health > 0f && health < 100f && !gc.IsDead, $"Whoever stays is hurt ({health:0} left), but lives");

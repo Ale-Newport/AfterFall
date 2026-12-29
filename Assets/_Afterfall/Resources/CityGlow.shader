@@ -1,6 +1,7 @@
 // The light around the city's lamps, added to the picture: a halo at each lens (four corners at one point,
 // spread here to face the camera) and the pool a lamp throws on the ground where no real light does.
-// The corner is in the UVs, a halo's in metres; the normal says which way the lamp shines (up: a pool).
+// The corner is in the UVs, a halo's in metres; the normal says which way the lamp shines (up: a pool; with corners at 2 instead of 1
+// the band of light beside a row of windows).
 // The second pass draws the halos' lamps on the sea (CityLights.Sea switches it on near the shore only).
 Shader "Afterfall/CityGlow"
 {
@@ -59,7 +60,7 @@ Shader "Afterfall/CityGlow"
                 float away = max(length(toEye), 0.01);
                 toEye /= away;
                 half light = AfterfallLampLight(input.color.a, lerp(1.0h, AfterfallMains(at), _Mains));
-                output.pool = towards.y > 0.5 ? 1.0h : 0.0h;
+                output.pool = towards.y > 0.5 ? (abs(input.uv.x) > 1.5 ? 2.0h : 1.0h) : 0.0h;
                 output.corner = sign(input.uv);
                 UNITY_BRANCH
                 if (output.pool > 0.5h)
@@ -95,7 +96,13 @@ Shader "Afterfall/CityGlow"
                 half wide = exp(-sqrt(r2) * 5.5h) * edge * (0.42h + 0.75h * (half)_AfterfallNightAir.x);
                 half halo = wide + exp(-r2 * 85.0h) * 1.9h;
                 half shape = halo;
-                if (input.pool > 0.5h)
+                if (input.pool > 1.5h)
+                {
+                    // As bright at one end of the row as at the other, softer to the sides.
+                    half across = 1.0h - input.corner.y * input.corner.y;
+                    shape = smoothstep(0.0h, 0.4h, 1.0h - abs(input.corner.x)) * across * across * 0.12h;
+                }
+                else if (input.pool > 0.5h)
                 {
                     shape = edge * edge * edge * 0.2h;
                     if (_Near.y > 0.0)

@@ -126,6 +126,9 @@ namespace Afterfall.Presentation
             return v.z > -2f && v.x > -.15f && v.x < 1.15f && v.y > -.3f && v.y < 1.3f;
         }
 
+        /// <summary>Cars and buses sound alike, and both sound theirs.</summary>
+        internal const string HornCaption = "[A horn honks]";
+
         private void OnStreetSound(StreetSound s)
         {
             if (Audio == null || Player == null) return;
@@ -135,7 +138,7 @@ namespace Afterfall.Presentation
             Audio.PlayAt(s.Clip, at, 1f, .1f);
             if (s.Clip == StreetSound.Scream) Audio.SetCaption($"[Someone screams {Audio.Direction(at)}]");
             else if (s.Clip == StreetSound.Crowd) Audio.SetCaption("[People shouting and running]", goesOn: "crowd");
-            else if (s.Clip == StreetSound.Horn && distance < 60f) Audio.SetCaption("[A car horn]", goesOn: "horns");
+            else if (s.Clip == StreetSound.Horn && distance < 60f) Audio.SetCaption(HornCaption, goesOn: "horns");
         }
     }
 }

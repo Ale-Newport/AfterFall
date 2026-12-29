@@ -10,6 +10,9 @@ namespace Afterfall.Presentation
         private const float BusSide = 1.13f, BusEnd = 3.65f, BusLamps = .96f, BusAxle = 2.37f;
         internal const float BusWheel = .41f;
 
+        /// <summary>The height of its third brake lamp, on the flat panel below the rear window.</summary>
+        private const float BusThird = 1.235f;
+
         /// <summary>The door is on the right, where the kerb is: its middle and half its width along the bus.</summary>
         internal const float BusDoor = 1.25f, BusDoorHalf = .56f;
 
@@ -52,8 +55,10 @@ namespace Afterfall.Presentation
                 black.Box(new Vector3(0, .52f, end), new Vector3(w - .1f, .26f, .12f), null, .04f);
                 for (int s = -1; s <= 1; s += 2)
                     kit[side > 0 ? WhitePaint : RedPaint].Box(new Vector3(.75f * s, BusLamps, end), new Vector3(.37f, .18f, .08f), null, .03f);
-                // A mirror on each side of the windscreen, and the wheel arches.
+                // A mirror on each side of the windscreen, on two arms from the body, and the wheel arches.
                 black.Box(new Vector3(x * 1.13f, 2.15f, BusEnd - .18f), new Vector3(.15f, .42f, .18f), null, .06f);
+                for (int s = -1; s <= 1; s += 2)
+                    black.Box(new Vector3(x * 1.06f, 2.15f + .14f * s, BusEnd - .2f), new Vector3(.2f, .035f, .035f));
                 for (int axle = -1; axle <= 1; axle += 2)
                     black.Cylinder(new Vector3(x - .3f * side, BusWheel, BusAxle * axle), new Vector3(x + .012f * side, BusWheel, BusAxle * axle), .5f, .5f, 18);
             }
@@ -65,8 +70,10 @@ namespace Afterfall.Presentation
                 trim.Box(new Vector3(BusSide + .06f, 1.5f, BusDoor + s * .07f), new Vector3(.03f, .5f, .025f));
             }
             trim.Box(new Vector3(BusSide - .02f, .47f, BusDoor), new Vector3(.1f, .05f, BusDoorHalf * 2));
-            // The board over the door says where it goes, too.
-            black.Box(new Vector3(BusSide, 2.7f, BusDoor), new Vector3(.05f, .22f, 1.1f));
+            // The board over the door says where it goes, too, as large as those at the ends.
+            black.Box(new Vector3(BusSide, 2.7f, BusDoor), new Vector3(.05f, .28f, BusSaloon.DoorSign + .1f));
+            // The third brake lamp, dark until it burns (BusBrakes).
+            kit[RedPaint].Box(new Vector3(0, BusThird, -BusEnd), new Vector3(.42f, .07f, .02f));
         }
 
         /// <summary>Both wheels of one axle, around the middle of the axle: they turn as it rolls.</summary>
@@ -116,6 +123,7 @@ namespace Afterfall.Presentation
         {
             var m = new MeshBuilder();
             Color wall = Shine(BusSaloon.Wall), ceiling = Shine(BusSaloon.Ceiling), seat = Shine(BusSaloon.SeatLow), head = Shine(BusSaloon.SeatHigh), edge = Shine(BusSaloon.SeatEdge);
+            Color tail = Shine(BusSaloon.Tail), marker = Shine(BusSaloon.Marker);
             for (int side = -1; side <= 1; side += 2)
                 foreach (Vector2 pane in side < 0 ? BusLeft : BusRight)
                     foreach (BusSaloon.Sheet s in BusSaloon.Window(pane.x + .035f, pane.y - .035f))
@@ -130,10 +138,10 @@ namespace Afterfall.Presentation
                 float x = BusSide + .06f;
                 Sheet(m, Vector3.right, new Vector3(x, .86f, z - half), new Vector3(x, .86f, z + half), new Vector3(x, 2.4f, z + half), new Vector3(x, 2.4f, z - half), step, ceiling);
             }
-            // Through the windscreen the driver keeps it darker; he sits on the left.
+            // The driver keeps it darker behind the windscreen, and is seen through it before the back of the seat.
             EndSheet(m, 1, -.98f, .98f, 1.56f, 2.5f, 0f, Shine(BusSaloon.FrontLow), Shine(BusSaloon.FrontHigh));
-            EndSheet(m, 1, -.79f, -.33f, 1.56f, 1.86f, .004f, seat, seat);
-            EndSheet(m, 1, -.66f, -.46f, 1.86f, 2.12f, .004f, seat, seat);
+            EndSheet(m, 1, -BusSaloon.Driver - .23f, -BusSaloon.Driver + .23f, 1.56f, 1.9f, .004f, seat, seat);
+            MeshFactory.BusDriver(m, true);
             EndSheet(m, -1, -.98f, .98f, 1.56f, 2.5f, 0f, wall, ceiling);
             for (int i = 0; i < 4; i++)
             {
@@ -142,11 +150,11 @@ namespace Afterfall.Presentation
             }
             for (int s = -1; s <= 1; s += 2)
             {
-                Color lens = Shine(1f, .92f, .78f), tail = Shine(.5f, .03f, .015f);
+                Color lens = Shine(1f, .92f, .78f);
                 EndSheet(m, 1, .75f * s - .16f, .75f * s + .16f, BusLamps - .07f, BusLamps + .07f, .04f, lens, lens);
                 EndSheet(m, -1, .75f * s - .16f, .75f * s + .16f, BusLamps - .07f, BusLamps + .07f, .04f, tail, tail);
                 // Marker lamps at the corners of the roof.
-                EndSheet(m, 1, .98f * s - .05f, .98f * s + .05f, 2.8f, 2.84f, .004f, Shine(1f, .5f, .1f), Shine(1f, .5f, .1f));
+                EndSheet(m, 1, .98f * s - .05f, .98f * s + .05f, 2.8f, 2.84f, .004f, marker, marker);
                 EndSheet(m, -1, .98f * s - .05f, .98f * s + .05f, 2.8f, 2.84f, .004f, tail, tail);
             }
             return m.Build("bus lit");
@@ -171,7 +179,7 @@ namespace Afterfall.Presentation
                 m.Color = new Color(1f, .06f, .03f, .42f);
                 m.Halo(new Vector3(.75f * s, BusLamps, -BusEnd - .1f), Vector3.back, .34f);
                 m.Color = new Color(.3f, .23f, .14f, .8f);
-                m.LightPool(new Vector3((BusSide + 1.1f) * s, .06f, -.2f), Vector3.forward * 4.4f, Vector3.right * 1.7f);
+                m.LightBand(new Vector3(BusSaloon.SpillAside * s, .06f, 0f), Vector3.forward * BusSaloon.SpillHalf, Vector3.right * BusSaloon.SpillWide);
             }
             return m.Build("bus glow");
         });
@@ -182,7 +190,7 @@ namespace Afterfall.Presentation
             var m = new MeshBuilder();
             for (int s = -1; s <= 1; s += 2)
                 EndSheet(m, -1, .75f * s - .17f, .75f * s + .17f, BusLamps - .08f, BusLamps + .08f, .044f, Color.white, Color.white);
-            EndSheet(m, -1, -.2f, .2f, 2.55f, 2.59f, .044f, Color.white, Color.white);
+            EndSheet(m, -1, -.2f, .2f, BusThird - .025f, BusThird + .025f, .004f, Color.white, Color.white);
             return m.Build("bus brakes");
         });
 
@@ -199,9 +207,9 @@ namespace Afterfall.Presentation
         {
             var m = new MeshBuilder { Color = new Color(1f, .62f, .12f, .9f) };
             string name = to.ToUpperInvariant();
-            Lettering(m, name, new Vector3(0, 2.7f, BusEnd + .03f), Vector3.forward, .17f, 1.6f);
-            Lettering(m, name, new Vector3(0, 2.7f, -BusEnd - .03f), Vector3.back, .17f, 1.6f);
-            Lettering(m, name, new Vector3(BusSide + .03f, 2.7f, BusDoor), Vector3.right, .12f, 1f);
+            Lettering(m, name, new Vector3(0, 2.7f, BusEnd + .03f), Vector3.forward, BusSaloon.SignCap, 1.6f);
+            Lettering(m, name, new Vector3(0, 2.7f, -BusEnd - .03f), Vector3.back, BusSaloon.SignCap, 1.6f);
+            Lettering(m, name, new Vector3(BusSide + .03f, 2.7f, BusDoor), Vector3.right, BusSaloon.SignCap, BusSaloon.DoorSign);
             return m.Build("bus sign");
         });
 
@@ -212,9 +220,7 @@ namespace Afterfall.Presentation
     /// <summary>What a service bus shows while it runs: its lamps, the lit saloon, the brake lamps, where it goes, and wheels that turn.</summary>
     internal sealed class BusLights : IHeadlamps
     {
-        private static Material _brake, _spill;
-
-        private static Material Brake => _brake != null ? _brake : _brake = MaterialLibrary.Emissive(new Color(.5f, .03f, .02f), new Color(3.4f, .14f, .07f));
+        private static Material _spill;
 
         /// <summary>Glare and light on the road that no real lamp takes over near the camera, unlike a headlight's.</summary>
         private static Material Spill
@@ -232,7 +238,7 @@ namespace Afterfall.Presentation
 
         private readonly Transform _root;
         private readonly Transform[] _axles = new Transform[2];
-        private readonly GameObject _lit, _beam, _glow, _brakes, _brakeGlow, _sign;
+        private readonly GameObject _lit, _beam, _glow, _brakes, _brakeGlow, _sign, _driver;
         private readonly MeshFilter _name;
         private string _to;
         private float _turned;
@@ -250,10 +256,12 @@ namespace Afterfall.Presentation
             _lit = Part("Lit", PropBuilder.BusLit(), CityLights.CarLamp);
             _beam = Part("Beam", PropBuilder.BusBeam(), CityLights.CarGlow);
             _glow = Part("Glow", PropBuilder.BusGlow(), Spill);
-            _brakes = Part("Brakes", PropBuilder.BusBrakes(), Brake);
+            _brakes = Part("Brakes", PropBuilder.BusBrakes(), SignalLenses.Of(SignalColours.Brake));
             _brakeGlow = Part("Brake glow", PropBuilder.BusBrakeGlow(), Spill);
             _sign = Part("Sign", null, CityLights.CarLamp);
             _name = _sign.GetComponent<MeshFilter>();
+            // After dark they are drawn with the saloon.
+            _driver = Part("Driver", MeshFactory.BusDriver(), MaterialLibrary.Surface(Surface.Fabric, Color.white));
             for (int i = 0; i < 2; i++) _axles[i] = root.Find(i == 0 ? "Front axle" : "Back axle");
         }
 
@@ -269,7 +277,10 @@ namespace Afterfall.Presentation
         /// <summary>Whether its brake lamps burn (the tour).</summary>
         internal bool Braking => _brakes.activeSelf;
 
-        /// <param name="runs">False once its line has ended: everything is off.</param>
+        /// <summary>Whether somebody is seen at its wheel (the tour).</summary>
+        internal bool Manned => _lit.activeSelf || _driver.activeSelf;
+
+        /// <param name="runs">False once its line has ended: everything is off, and nobody sits in it.</param>
         /// <param name="to">The stop it goes to.</param>
         /// <param name="metres">How far it has rolled since the last frame, backwards below 0.</param>
         internal void Show(bool runs, bool braking, string to, float metres)
@@ -281,6 +292,7 @@ namespace Afterfall.Presentation
             Set(_brakes, runs && braking);
             Set(_brakeGlow, Lit && braking);
             Set(_sign, runs);
+            Set(_driver, runs && !Lit);
             if (runs && _to != to)
             {
                 _to = to;

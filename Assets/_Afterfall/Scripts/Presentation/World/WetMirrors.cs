@@ -21,8 +21,8 @@ namespace Afterfall.Presentation
 
     /// <summary>
     /// The lamps, shop fronts, signals and fires that wet ground mirrors as long streaks (AfterfallWetStreaks): the strongest of those in
-    /// the picture, seen past the buildings. The last ones fade before others take their place. None by day, on dry ground or on the
-    /// lowest quality.
+    /// the picture, seen past the buildings and the tall vehicles of the street (<see cref="TallVehicles"/>). The last ones fade before
+    /// others take their place. None by day, on dry ground or on the lowest quality.
     /// </summary>
     internal sealed class WetMirrors
     {
@@ -55,6 +55,8 @@ namespace Afterfall.Presentation
         private readonly Near[] _best = new Near[Most + 1];
         private readonly Vector4[] _at = new Vector4[Most], _along = new Vector4[Most], _light = new Vector4[Most], _sides = new Vector4[MirrorSides.Sides / 2];
         private readonly MirrorSides _where = new MirrorSides();
+        private readonly StreakShade.Box[] _tall = new StreakShade.Box[TallVehicles.Most];
+        private int _standing;
         private Vector3 _origin;
         private float _wait, _choose;
 
@@ -120,9 +122,10 @@ namespace Afterfall.Presentation
             const float chunk = WorldLayout.ChunkSize;
             _near.Clear();
             Vector3 world = eye.ToWorld();
+            _standing = TallVehicles.Around(eye, _tall);
             // Signals and fires stand behind the buildings like the lamps.
             foreach (Glint g in Others)
-                if (g.Light.maxColorComponent > 0.01f) g.Seen = Mathf.MoveTowards(g.Seen, _streets.Sees(world, g.World + g.Facing * 0.8f) ? 1f : 0f, 0.34f);
+                if (g.Light.maxColorComponent > 0.01f) g.Seen = Mathf.MoveTowards(g.Seen, _streets.Sees(world, g.World + g.Facing * 0.8f) ? Past(world, g.World) : 0f, 0.34f);
             foreach (LampField field in LampField.Loaded)
             {
                 if (field.Lamps == null) continue;
@@ -140,18 +143,29 @@ namespace Afterfall.Presentation
                     int kind = (int)lamp.Kind;
                     // Its lamp hangs 2.3 m behind the glass, 2.95 m up.
                     if (lamp.Kind == LampKind.Shop) at += lamp.Towards * 2.3f - Vector3.up * (2.95f - WetStreak.WindowMiddle);
+                    Vector3 along = Vector3.Cross(Vector3.up, lamp.Towards) * (lamp.Kind == LampKind.Shop ? lamp.Half : Half[kind]);
                     // A lamp comes out from behind a corner within a moment, not at once.
-                    seen[n] = Mathf.MoveTowards(seen[n], _streets.Sees(world, at + lamp.Towards * 0.8f) ? 1f : 0f, 0.34f);
+                    seen[n] = Mathf.MoveTowards(seen[n], _streets.Sees(world, at + lamp.Towards * 0.8f) ? Past(world, at, along) : 0f, 0.34f);
                     strength *= seen[n] * CityLights.Power(at);
                     if (strength <= 0.001f) continue;
                     Color colour = lamp.Colour.linear;
                     _near.Add(new Near
                     {
-                        World = at, Along = Vector3.Cross(Vector3.up, lamp.Towards) * (lamp.Kind == LampKind.Shop ? lamp.Half : Half[kind]), Tall = Tall[kind],
+                        World = at, Along = along, Tall = Tall[kind],
                         Light = colour * (strength * Shines[kind]), Worth = colour.maxColorComponent * strength * Worth[kind]
                     });
                 }
             }
+        }
+
+        // How much of its streak the tall vehicles leave over; of a front that of its middle and of its two halves.
+        private float Past(Vector3 eye, Vector3 at, Vector3 along = default)
+        {
+            if (_standing == 0) return 1f;
+            float middle = StreakShade.Left(eye.x, eye.y, eye.z, at.x, at.y, at.z, _tall, _standing);
+            if (along == Vector3.zero) return middle;
+            Vector3 a = at - along * 0.7f, b = at + along * 0.7f;
+            return (middle + StreakShade.Left(eye.x, eye.y, eye.z, a.x, a.y, a.z, _tall, _standing) + StreakShade.Left(eye.x, eye.y, eye.z, b.x, b.y, b.z, _tall, _standing)) / 3f;
         }
 
         private void Choose(Vector3 eye, Camera view, int most)
