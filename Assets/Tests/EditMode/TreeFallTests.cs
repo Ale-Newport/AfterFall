@@ -27,12 +27,13 @@ namespace Afterfall.Tests
                 string what = $"{kind} {variant}";
                 TreeMesh whole = TreeForge.Grow(kind, variant, 0).Bark, wood = TreeForge.CutTrunk(kind, variant, whole).Bark, stump = TreeForge.CutStump(kind, variant).Bark;
                 TreeCut cut = TreeForge.CutOf(kind, variant, whole);
-                Assert.AreEqual(cut.Middle.Y - 0.004f, wood.Points.Min(p => p.Y), 1e-4f, what + ": nothing of the foot hangs from it");
+                Assert.AreEqual(cut.Middle.Y - 0.004f, Trunk(wood).Min(p => p.Y), 1e-4f, what + ": nothing of the foot hangs from it");
+                Assert.AreEqual(whole.Points.Count - Trunk(whole).Count(), wood.Points.Count - Trunk(wood).Count(), what + ": every bough comes along, down to the lowest");
                 Assert.AreEqual(whole.Points.Max(p => p.Y), wood.Points.Max(p => p.Y), 1e-4f, what + ": it is as tall as it stood");
                 Assert.IsTrue(wood.Triangles.All(i => i >= 0 && i < wood.Points.Count), what);
                 Assert.Less(wood.Points.Count, 65000, what);
                 // The rims are the same line, so that no gap shows before it moves.
-                float rim = stump.Points.Where(p => Math.Abs(p.Y - cut.Middle.Y) < 1e-4f).Max(p => Level(p, cut)), other = wood.Points.Where(p => Math.Abs(p.Y - cut.Middle.Y) < 1e-4f).Max(p => Level(p, cut));
+                float rim = stump.Points.Where(p => Math.Abs(p.Y - cut.Middle.Y) < 1e-4f).Max(p => Level(p, cut)), other = Trunk(wood).Where(p => Math.Abs(p.Y - cut.Middle.Y) < 1e-4f).Max(p => Level(p, cut));
                 Assert.AreEqual(rim, other, 1e-4f, what);
                 Assert.AreEqual(rim, cut.Radius, 1e-4f, what);
 
@@ -41,7 +42,7 @@ namespace Afterfall.Tests
                 for (int i = 0; i < wood.Triangles.Count; i += 3)
                 {
                     Vector3 a = wood.Points[wood.Triangles[i]], b = wood.Points[wood.Triangles[i + 1]], c = wood.Points[wood.Triangles[i + 2]];
-                    if (Math.Max(a.Y, Math.Max(b.Y, c.Y)) > cut.Middle.Y - 0.003f) continue;
+                    if (wood.Sway[wood.Triangles[i]].X > 0f || Math.Max(a.Y, Math.Max(b.Y, c.Y)) > cut.Middle.Y - 0.003f) continue;
                     Vector3 n = Vector3.Cross(b - a, c - a);
                     Assert.LessOrEqual(n.Y, 0f, what + ": it looks down");
                     face -= n.Y * 0.5f;
@@ -49,6 +50,9 @@ namespace Afterfall.Tests
                 Assert.Greater(face, 3.1416f * cut.Radius * cut.Radius * 0.6f, what + ": closed");
             }
         }
+
+        // Boughs sway, the trunk does not.
+        private static IEnumerable<Vector3> Trunk(TreeMesh m) => m.Points.Where((p, i) => m.Sway[i].X <= 0f);
 
         private static float Level(Vector3 p, in TreeCut cut) => new Vector2(p.X - cut.Middle.X, p.Z - cut.Middle.Z).Length();
 
@@ -81,7 +85,7 @@ namespace Afterfall.Tests
                 var size = new Vector3(wide, tall, wide);
                 List<Vector3> stump = TreeForge.CutStump(kind, variant).Bark.Points.Where(p => p.Y <= cut.Middle.Y + 0.001f).Select(p => Vector3.Transform(p * size, stood)).ToList();
                 Vector3 middle = Vector3.Transform(cut.Middle * size, stood);
-                List<Vector3> butt = TreeForge.CutTrunk(kind, variant, whole).Bark.Points.Where(p => p.Y < cut.Middle.Y + 1.2f && Level(p, cut) < cut.Radius * 1.5f).ToList();
+                List<Vector3> butt = Trunk(TreeForge.CutTrunk(kind, variant, whole).Bark).Where(p => p.Y < cut.Middle.Y + 1.2f && Level(p, cut) < cut.Radius * 1.5f).ToList();
 
                 Vector3 last = Vector3.Zero;
                 for (float t = 0f; t <= TreeFall.Falls + 1f; t += 0.03f)

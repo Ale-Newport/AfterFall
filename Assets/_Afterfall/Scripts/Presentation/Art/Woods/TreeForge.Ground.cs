@@ -185,10 +185,11 @@ namespace Afterfall.Presentation.Art
             int row = cut.Row, first = cut.Rows * row;
             for (int k = 0; k < row; k++)
                 t.Bark.Add(cut.Rim(whole, k), whole.Normals[first + k], whole.Colours[first + k], Vector3.Lerp(whole.Uvs[first - row + k], whole.Uvs[first + k], cut.Share), whole.Sway[first + k]);
-            // Everything above it moves down in the list; of the foot, and of roots beside it, nothing is left.
+            // Everything after the foot moves down in the list: the trunk above the cut, and every bough, also one that hangs down to the
+            // ground: its needles come along as well.
             var now = new int[whole.Points.Count];
             for (int i = 0; i < now.Length; i++)
-                now[i] = i < first || whole.Points[i].Y < cut.Middle.Y ? -1 : t.Bark.Add(whole.Points[i], whole.Normals[i], whole.Colours[i], whole.Uvs[i], whole.Sway[i]);
+                now[i] = i < first ? -1 : t.Bark.Add(whole.Points[i], whole.Normals[i], whole.Colours[i], whole.Uvs[i], whole.Sway[i]);
             for (int k = 1; k < row; k++)
             {
                 t.Bark.Face(k - 1, now[first + k - 1], k, whole.Normals[first + k]);
