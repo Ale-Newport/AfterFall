@@ -184,7 +184,7 @@ namespace Afterfall.Presentation
             float fuel0 = sedan.Fuel;
             Vector3 from = view.transform.position;
             var route = new[] { new Vector3(172f, 0f, 286f), new Vector3(186f, 0f, 262f), new Vector3(205f, 0f, 263f), new Vector3(262f, 0f, 257f), new Vector3(279f, 0f, 252f) };
-            yield return DriveRoute(gc, view, route, 38f, P(60f), "62_driving_on_the_road");
+            yield return DriveRoute(gc, view, route, 38f, P(60f), "62_driving_on_the_road", when: () => view.Speed * 3.6f > 20f && view.transform.position.x > route[2].x + 12f);
             float driven = Vector3.Distance(from, view.transform.position);
             Check(driven > 100f && Vector3.Distance(Flat(view.transform.position), Flat(route[route.Length - 1])) < 14f,
                 $"Drove {driven:0} m (odometer {sedan.OdometerMetres:0} m) along the road toward the gas station; fuel {fuel0:0.00} → {sedan.Fuel:0.00} L; upright {Vector3.Dot(view.transform.up, Vector3.up):0.00}");
@@ -265,6 +265,8 @@ namespace Afterfall.Presentation
             }
             Check(pickup.Hotwired, $"Hotwired the pickup after {tries} attempt(s): {wired.Message}");
             Check(s.Vehicles.ToggleEngine().Ok && pickup.EngineOn, "The hotwired pickup starts without a key");
+            // The prompt and the dials follow the engine in the next frames.
+            yield return Seconds(0.6f);
             yield return Capture("64_hotwired_pickup");
             // Run down an infected standing in the yard.
             Vector3 ahead = pv.transform.position + pv.transform.forward * 22f;
@@ -411,7 +413,7 @@ namespace Afterfall.Presentation
             gc.StartFuelAt(FuelEnd.Pump(pump.Id), FuelEnd.Can(can), pump.transform.position + Vector3.up * 0.9f);
             double pumpedAt = s.Now;
             yield return Until(() => s.Now - pumpedAt >= 3.0, 30f);
-            yield return Capture("70_pump_filling_jerrycan");
+            yield return FromBeside(gc, gc.Player.Rig.Hand.position, 2.4f, 0.8f, 1.35f, "70_pump_filling_jerrycan");
             yield return Until(() => s.Now - pumpedAt >= 7.0, 40f);
             float inCan = can >= 0 ? Afterfall.Domain.Vehicles.FuelRules.CanLitres(s.Player.Inventory.GetSlot(can)) : 0f;
             float left2 = s.Fuel.Pump(pump.Id).FuelLitres;
@@ -507,7 +509,7 @@ namespace Afterfall.Presentation
             return gap;
         }
 
-        private IEnumerator DriveRoute(GameController gc, VehicleView v, Vector3[] points, float maxKmh, float timeout, string capture, bool worldCoordinates = false, bool inTraffic = false)
+        private IEnumerator DriveRoute(GameController gc, VehicleView v, Vector3[] points, float maxKmh, float timeout, string capture, bool worldCoordinates = false, bool inTraffic = false, System.Func<bool> when = null)
         {
             var drivingFrames = new System.Collections.Generic.List<float>();
             BeginFrameSample(drivingFrames);
@@ -553,12 +555,17 @@ namespace Afterfall.Presentation
                     }
                 }
                 gc.ScriptedDriving = new Vector3(Mathf.Clamp(angle / 28f, -1f, 1f), hold ? 0 : throttle, hold ? 1f : 0f);
-                if (!captured && Time.realtimeSinceStartup - start > 1.5f)
+                if (!captured && (when != null ? when() : Time.realtimeSinceStartup - start > 1.5f))
                 {
                     captured = true;
                     yield return Capture(capture);
                 }
                 yield return null;
+            }
+            if (!captured)
+            {
+                Line($"{capture} is taken at the end of the way: the place for it was never passed");
+                yield return Capture(capture);
             }
             _wallFrames = null;
             if (aheadSamples != 0) Line($"Detailed terrain 100 m ahead at 20 km/h or faster, {aheadReady} of {aheadSamples} samples");
@@ -815,7 +822,7 @@ namespace Afterfall.Presentation
                 yield return null;
                 if (struck || bedroom.Health >= sound) continue;
                 struck = true;
-                yield return AtTheDoor(gc, bedroom, z.Position.ToUnity());
+                yield return AtTheDoor(gc, bedroom, z);
             }
             if (!DoorRules.IsBroken(bedroom, doorDef)) LogZombie(gc, z);
             bool ahead = DoorRules.InFront(bedroom, z.Position);
@@ -832,19 +839,34 @@ namespace Afterfall.Presentation
             yield return null;
         }
 
-        /// <summary>The moment an infected's blow lands on a door, from beside the two, on its side of the door.</summary>
-        private IEnumerator AtTheDoor(GameController gc, Structure door, Vector3 infected)
+        /// <summary>The moment an infected's blow lands on a door, from beside the two, on its side of the door: it stands before the leaf, and its hands stop at the wood.</summary>
+        private IEnumerator AtTheDoor(GameController gc, Structure door, Afterfall.Domain.AI.ZombieState z)
         {
-            Vector3 at = door.Position.ToUnity(), outward = Quaternion.Euler(0f, door.Yaw, 0f) * (DoorRules.InFront(door, infected.ToSim()) ? Vector3.forward : Vector3.back);
-            Line($"  it strikes the door from {Vector3.Dot(infected - at, outward):0.00} m away");
-            Vector3 eye = at + outward * 0.8f + Vector3.up * 1.5f, along = Vector3.Cross(Vector3.up, outward);
+            Vector3 at = door.Position.ToUnity(), outward = Quaternion.Euler(0f, door.Yaw, 0f) * (DoorRules.InFront(door, z.Position) ? Vector3.forward : Vector3.back);
+            Vector3 eye = at + outward * 0.8f + Vector3.up * 1.5f, along = Vector3.Cross(Vector3.up, outward), stands = z.Position.ToUnity() - at;
+            BuildingDefinition def = gc.Session.Content.Building(door.DefId);
+            float aside = Mathf.Abs(Vector3.Dot(stands, along));
+            Check(aside <= def.SizeX * 0.5f, $"The infected strikes the door from before its leaf ({Vector3.Dot(stands, outward):0.00} m off, {aside:0.00} m beside the middle)");
             float Free(Vector3 way) => Physics.Raycast(eye, way, out RaycastHit hit, 3f, Layers.SolidMask, QueryTriggerInteraction.Ignore) ? hit.distance : 3f;
             float left = Free(-along), right = Free(along);
             Camera side = SideCamera(gc);
             side.fieldOfView = 55f;
             Look(side, eye + (right >= left ? along : -along) * Mathf.Min(2.4f, Mathf.Max(left, right) - 0.25f), at + outward * 0.4f + Vector3.up * 1.1f);
             side.enabled = true;
-            yield return Still("54a_infected_at_the_door");
+            HumanoidRig rig = gc.Sync.ZombieViewOf(z.Id)?.Rig;
+            float Off(bool hand) => Vector3.Dot(rig.GripPoint(hand) - at, outward) - StructureModels.DoorLeafThickness * 0.5f;
+            float nearest = 9f;
+            bool taken = false;
+            for (float t = 0f; rig != null && t < 0.8f && !z.IsDead; t += Time.deltaTime)
+            {
+                yield return null;
+                float now = Mathf.Min(Off(false), Off(true));
+                nearest = Mathf.Min(nearest, now);
+                if (taken || (now > 0.06f && t < 0.35f)) continue;
+                taken = true;
+                yield return Still("54a_infected_at_the_door");
+            }
+            Check(taken && nearest > -0.03f && nearest < 0.12f, $"Its hands come down on the leaf and not through it (nearest {nearest * 100f:0.0} cm before the wood)");
             UnityEngine.Object.Destroy(side.gameObject);
         }
 
@@ -1095,12 +1117,7 @@ namespace Afterfall.Presentation
             float gap = Vector3.Distance(gc.Player.Rig.GripPoint(true), point);
             float palm = Vector3.Angle(gc.Player.Rig.PalmDirection(true), Vector3.down);
             float walked = Vector3.Distance(Flat(gc.Player.transform.position), Flat(point));
-            Vector3 side = Vector3.Cross(Vector3.up, Flat(point - gc.Player.transform.position).normalized);
-            gc.CameraRig.Look(Mathf.Atan2(side.x, side.z) * Mathf.Rad2Deg + 180f, 18f);
-            gc.Ui.WindowsHidden = true;
-            yield return null;
-            yield return Capture(capture);
-            gc.Ui.WindowsHidden = false;
+            yield return FromBeside(gc, point, 1.9f, 0.3f, 1.5f, capture);
             bool ok = gc.Ui.WindowOpen && gap < 0.08f && palm < 40f;
             Check(ok, $"Opened {label}: stepped from {stood:0.0} m to {walked:0.0} m, the hand on it {point.y - st.Position.ToUnity().y:0.00} m up at the contact moment ({gap * 100f:0} cm, the palm {palm:0}° from down)");
             if (!ok)

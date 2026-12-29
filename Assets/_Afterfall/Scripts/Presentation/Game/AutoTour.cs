@@ -884,9 +884,16 @@ namespace Afterfall.Presentation
             outward.Normalize();
             yield return Seconds(0.5f); // let the new parts carve the NavMesh
             Check(PathStatus(c + Vector3.up * 0.5f, door + outward * 3f) == UnityEngine.AI.NavMeshPathStatus.PathComplete, "Agents can walk into the shelter through the doorway");
-            StandAndLook(gc, door + outward * 6f + new Vector3(-3f, 0f, 0f), c);
+            Vector3 along = Vector3.Cross(Vector3.up, outward), roofed = c + Vector3.up * (s.Content.Building("wall").SizeY + 0.5f);
+            var corners = new[]
+            {
+                door + outward * 0.4f + Vector3.up, roofed + (outward + along) * 1.6f, roofed + (outward - along) * 1.6f, roofed - outward * 1.6f + along * 1.6f,
+                c + (outward + along) * 1.8f + Vector3.up * 0.8f, c + (outward - along) * 1.8f + Vector3.up * 0.8f
+            };
+            FilmAt(gc, c + Vector3.up * 1.4f, corners, 8f, 2.1f, Bearing(outward) + 30f, 50f, "The shelter");
             yield return Seconds(0.8f);
             yield return Capture("16_shelter");
+            Film(gc, false);
 
             yield return Construct(gc, "barricade", door + outward * 0.45f, x => barricade = x, 0f, 1.2f);
             if (barricade == null) yield break;
@@ -918,7 +925,8 @@ namespace Afterfall.Presentation
             Time.timeScale = 1f;
             Structure hit = shelter.FirstOrDefault(x => x.Health < s.Content.Building(x.DefId).MaxHealth);
             Check(hit != null, $"The infected battered the shelter ({(hit != null ? $"{s.Content.Building(hit.DefId).Name} {hit.Health:0}/{s.Content.Building(hit.DefId).MaxHealth:0}" : "nothing damaged")}, infected {z.Mode})");
-            yield return Capture("17_breach");
+            if (hit != null) yield return Battered(gc, z, shelter, "17_breach");
+            hit = shelter.FirstOrDefault(x => x.Health < s.Content.Building(x.DefId).MaxHealth);
 
             Grant(bag, "hammer", 1);
             Structure damaged = hit ?? barricade;
@@ -1027,6 +1035,35 @@ namespace Afterfall.Presentation
             gc.SetTactical(false);
         }
 
+        /// <summary>The next blow that lands on the shelter: whoever strikes it and the part that takes it, from beside them.</summary>
+        private IEnumerator Battered(GameController gc, ZombieState z, List<Structure> shelter, string capture)
+        {
+            GameSession s = gc.Session;
+            float Standing() => shelter.Sum(x => x.Health);
+            void FilmBlow()
+            {
+                Vector3 from = z.Position.ToUnity(), part = shelter.OrderBy(x => Vec3.DistanceXZ(x.Position, z.Position)).First().Position.ToUnity();
+                Vector3 back = Flat(from - part).normalized, chest = Vector3.up * 1.3f;
+                FilmAt(gc, Vector3.Lerp(from, part, 0.4f) + chest, new[] { from + chest, part + back * 0.6f + chest, part + back * 0.6f + Vector3.up * 0.5f }, 4.4f, 1.7f, Bearing(back) + 65f, 50f, "The infected at the shelter");
+            }
+
+            FilmBlow();
+            float stood = Standing(), until = Time.realtimeSinceStartup + P(12f), noise = 0f;
+            while (Standing() >= stood && !z.IsDead && Time.realtimeSinceStartup < until)
+            {
+                if (Time.realtimeSinceStartup >= noise)
+                {
+                    noise = Time.realtimeSinceStartup + P(2f);
+                    s.EmitNoise(s.Player.Position, 30f, "tour");
+                }
+                yield return null;
+            }
+            // It may have moved on to another part of it.
+            FilmBlow();
+            yield return Still(capture);
+            Film(gc, false);
+        }
+
         /// <summary>A generator and an electric pump on the lake shore filling bottles and irrigating a bed.</summary>
         private IEnumerator PumpOutpost(GameController gc, Settlement town)
         {
@@ -1057,11 +1094,16 @@ namespace Afterfall.Presentation
             Time.timeScale = 1f;
             Check(pump.Machine.Output.Count("water_bottle") > 0, $"The powered pump filled {pump.Machine.Output.Count("water_bottle")} bottles ({UiKit.StatusText(pump.Machine)})");
             Check(plot.Crop.Irrigated && plot.Crop.Water >= 99f, $"The pump irrigates the planter bed {Vector3.Distance(Flat(pump.Position.ToUnity()), Flat(plot.Position.ToUnity())):0.0} m away (water {plot.Crop.Water:0})");
-            StandAndLook(gc, pump.Position.ToUnity() + Flat(pump.Position.ToUnity() - lake).normalized * 8f + new Vector3(2f, 0f, 2f), pump.Position.ToUnity());
+            // All three of them, with the lake behind them if there is a clear view from the land.
+            Vector3[] outpost = { Over(gc, pump), Over(gc, gen), Over(gc, plot) };
+            Vector3 amid = (outpost[0] + outpost[1] + outpost[2]) / 3f;
+            float wide = outpost.Max(p => Flat(p - amid).magnitude);
+            FilmAt(gc, amid, outpost, 4.5f + wide * 1.5f, 2.3f, Bearing(toTown), 52f, "The pump outpost");
             yield return Seconds(1f);
             yield return Capture("19_pump_outpost");
+            Film(gc, false);
 
-            // A bottle filled at the lake from the backpack (crouched to the water), then treated with a tablet: safe
+            // A bottle filled at the lake from the backpack (kneeling at the water), then treated with a tablet: safe
             // water without a fire.
             // An empty canteen (or, without one, the first empty vessel of its size).
             string vessel = s.Content.Items.Contains("canteen") ? "canteen" : null;
@@ -1079,20 +1121,10 @@ namespace Afterfall.Presentation
                     break;
                 }
             Vector3 edge = Ground(gc, lake + side * (waterEnds + 0.8f));
-            StandAndLook(gc, edge, lake);
-            yield return Seconds(0.5f);
             Grant(bag, vessel, 1);
             Grant(bag, "water_purification_tablets", 1);
             int bottle = SlotOf(bag, vessel);
-            s.Player.NextActionTime = 0;
-            OpResult fill = gc.FillAtWater(bottle);
-            yield return null;
-            bool crouched = gc.Player.Rig.Action == BodyAction.Harvest;
-            yield return Seconds(0.5f);
-            yield return Capture("19b_a_bottle_filled_at_the_lake");
-            yield return Seconds(1f);
-            Check(fill.Ok && crouched && FluidRules.FluidOf(bag.GetSlot(bottle)) == "water_untreated",
-                $"Filled a {s.Content.Items.NameOf(vessel)} at the lake from the backpack, crouched to the water{(fill.Ok ? "" : " (" + fill.Message + ")")}");
+            yield return AtTheShore(gc, edge, lake, vessel);
             s.Player.NextActionTime = 0;
             OpResult treat = s.ItemUse.Purify(SlotOf(bag, "water_purification_tablets"));
             Check(treat.Ok && FluidRules.FluidOf(bag.GetSlot(bottle)) == "water", $"Tablets made the lake water safe without a fire: {treat.Message}");
@@ -1286,8 +1318,7 @@ namespace Afterfall.Presentation
                     if (first == null)
                     {
                         first = e;
-                        yield return null;
-                        yield return Capture("21b_lightning_strike");
+                        yield return FilmStroke(gc, e, "21b_lightning_strike");
                         BuildingDefinition d = s.Content.Building(target.DefId);
                         Check(target.Health >= d.MaxHealth * (1f - WeatherTuning.StrikeDamageFraction) - 0.5f,
                             $"A first strike damages the exposed {d.Name} ({target.Health:0}/{d.MaxHealth:0})");
@@ -1319,16 +1350,16 @@ namespace Afterfall.Presentation
             {
                 float radius = s.Content.Building("lightning_rod").LightningRod.Radius;
                 int toRod = 0, unprotected = 0;
+                bool filmed = false;
                 for (int i = 0; i < 25; i++)
                 {
                     LightningStruck e = weather.Strike();
                     if (e.StructureId.IsValid && e.AbsorbedByRod) toRod++;
                     else if (e.StructureId.IsValid && Vec3.DistanceXZ(s.World.Structures[e.StructureId].Position, rod.Position) <= radius) unprotected++;
-                    if (i == 3)
+                    if (e.StructureId == rod.Id && !filmed)
                     {
-                        StandAndLook(gc, rod.Position.ToUnity() + new Vector3(-12f, 0f, -9f), rod.Position.ToUnity() + Vector3.up * 4f);
-                        yield return null;
-                        yield return Capture("21c_lightning_rod");
+                        filmed = true;
+                        yield return FilmStroke(gc, e, "21c_lightning_rod");
                     }
                     yield return Seconds(0.15f);
                 }
@@ -1361,14 +1392,12 @@ namespace Afterfall.Presentation
                     if (!strike.Ok && strike.Code != "busy") Line("Lighting the campfire: " + strike.Message);
                     if (strike.Ok && !kneeled)
                     {
-                        // From the side, so the crouch and the hands at the fire are seen.
-                        Vector3 toFire = fire.Position.ToUnity() - gc.Player.transform.position;
-                        gc.CameraRig.Look(Mathf.Atan2(toFire.x, toFire.z) * Mathf.Rad2Deg - 80f, 18f);
-                        yield return UntilContact(gc, BodyAction.Kindle);
-                        yield return Capture("21c2_lighting_the_campfire");
+                        yield return HandsAtTheFire(gc, fire.Position.ToUnity(), "21c2_lighting_the_campfire");
                         kneeled = true;
                     }
-                    yield return Seconds(1.2f);
+                    // Up to the fire, down and struck: then it burns, or the match went out.
+                    yield return Until(() => gc.Player.Rig.Action == BodyAction.None, 5f);
+                    yield return Seconds(0.3f);
                 }
                 Check(fire.Enabled, $"The survivor crouched and lit the campfire with matches ({bag.Count("matchbox")} box left)");
                 // The box goes back so the backpack is as the later scenes expect.
@@ -1655,10 +1684,10 @@ namespace Afterfall.Presentation
                 $"Unity allocated {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576} MiB");
         }
 
-        /// <summary>Waits until the survivor's <paramref name="action"/> reaches its contact moment (at most 4 s).</summary>
+        /// <summary>Waits until the survivor's <paramref name="action"/> reaches its contact moment: the steps up to it take 2.5 s at most.</summary>
         private static IEnumerator UntilContact(GameController gc, BodyAction action)
         {
-            float until = Time.realtimeSinceStartup + 4f;
+            float until = Time.realtimeSinceStartup + P(6f);
             while (Time.realtimeSinceStartup < until && !(gc.Player.Rig.Action == action && gc.Player.Rig.ActionProgress >= BodyActions.Contact(action)))
                 yield return null;
         }

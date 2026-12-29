@@ -624,7 +624,7 @@ namespace Afterfall.Presentation
             if (!GameplayInputActive || Build.IsPlacing) return;
             _target = FindTarget();
             bool here = HoldsHere();
-            string prompt = _quiet ? null : _target != null ? _target.Prompt(this) : NearWater() ? WaterPrompt() : null;
+            string prompt = _quiet ? null : _target != null ? _target.Prompt(this) : WaterPrompt();
             // What only stands beside them is used, and neither named for its end nor brought to it by a key held on.
             if (_target != null && AimPoint == null && TornDownAt(_target))
             {
@@ -653,12 +653,7 @@ namespace Afterfall.Presentation
                 // Held on from something else, E opens no window.
                 _easeRefused = true;
                 if (_target != null) _target.Interact(this);
-                else if (!_quiet && NearWater())
-                {
-                    OpResult r = Session.DrinkFromWater();
-                    Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);
-                    if (r.Ok) Player.ActWith("", BodyAction.Harvest, Player.transform.position + Player.transform.forward);
-                }
+                else if (!_quiet && LooksAtWater(out _, out _)) Warn(DrinkAtWater());
             }
             else if (i.Interact.IsPressed() && _target != null && _target.HoldToInteract)
             {
@@ -804,19 +799,6 @@ namespace Afterfall.Presentation
                 return false;
             }
             return true;
-        }
-
-        private bool NearWater()
-        {
-            Vector3 p = Player.transform.position;
-            Afterfall.Domain.World.WorldLayout l = Session.World.Layout;
-            for (int i = 0; i < 8; i++)
-            {
-                float a = i * Mathf.PI / 4f;
-                Vector3 w = p.ToWorld();
-                if (l.IsWater(w.x + Mathf.Cos(a) * 2.5f, w.z + Mathf.Sin(a) * 2.5f)) return true;
-            }
-            return false;
         }
 
         /// <summary>Uses a backpack item (eat, drink, apply, equip); eating and drinking are seen.</summary>

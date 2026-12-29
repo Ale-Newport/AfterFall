@@ -30,6 +30,9 @@ namespace Afterfall.Services
         /// </summary>
         public const float LooksUp = 20f, Eyes = 1.5f;
 
+        /// <summary>How far aside of the view, in degrees, open water may be: it lies wide before whoever looks at it.</summary>
+        public const float WaterCone = 55f;
+
         /// <summary>One of the infected that is after the survivor this near makes it a fight.</summary>
         public const float FightRange = 4f;
 

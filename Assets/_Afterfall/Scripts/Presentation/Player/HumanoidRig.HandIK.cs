@@ -168,6 +168,9 @@ namespace Afterfall.Presentation
                 _ikWeightR = _railWeightR;
             }
 
+            PlacePoundingHands();
+            PlaceKindlingHands();
+            PlaceHandsInWater();
             PlaceGunHands();
             PlaceStrikingHands();
             PlaceBareHands();
@@ -198,17 +201,17 @@ namespace Afterfall.Presentation
                 // A hand close in with the elbow folded (a ladder's rungs) needs more passes to settle.
                 bool gun = _gun && _gunWeight > 0f && _held != null;
                 bool strikes = _strokeWeight > 0f;
-                int passes = AtEye ? 8 : _climbing || _act == BodyAction.OpenDoor ? 5 : gun || strikes ? 6 : 2;
+                int passes = AtEye || AtWater ? 8 : _climbing || _act == BodyAction.OpenDoor ? 5 : gun || strikes ? 6 : 2;
                 float most = _act == BodyAction.Bat ? MostMissedWithABat : MostMissed;
                 // With the arm folded right up a whole correction overshoots, from one side to the other.
-                float take = AtEye ? 0.5f : 1f;
+                float take = AtEye || _act == BodyAction.Scoop ? 0.5f : 1f, takeL = _act == BodyAction.Scoop ? 0.5f : 1f;
                 for (int i = 0; any && i < passes; i++)
                 {
                     if (_across > 0f) _ikTargetL = Vector3.Lerp(_ikTargetL, AcrossAt, _across);
                     else if (gun && _act != BodyAction.Shove) PlaceSupport();
                     else if (strikes && _strokeTwo) PlaceOtherHand();
                     // What an arm cannot reach must not add up, or the trunk is bent after it.
-                    missL = Vector3.ClampMagnitude(missL + Vector3.Lerp(freeL, _ikTargetL, _ikWeightL) - _skin.GripL.position, most);
+                    missL = Vector3.ClampMagnitude(missL + (Vector3.Lerp(freeL, _ikTargetL, _ikWeightL) - _skin.GripL.position) * takeL, most);
                     missR = Vector3.ClampMagnitude(missR + (Vector3.Lerp(freeR, _ikTargetR, _ikWeightR) - _skin.Grip.position) * take, most);
                     _chest.localRotation = _fkChest;
                     _armL.localRotation = _fkArmL;
@@ -228,8 +231,12 @@ namespace Afterfall.Presentation
         private void PoseHands(Vector3 targetL, Vector3 targetR)
         {
             // Lean in first when a hand's target is beyond the arm (a low handle, the wheel from a reclined seat).
-            if (_ikWeightL > 0.001f) LeanToward(_armL, _foreL, false, targetL, _ikWeightL);
-            if (_ikWeightR > 0.001f) LeanToward(_armR, _foreR, true, targetR, _ikWeightR);
+            if (_act == BodyAction.Scoop) BendToWater();
+            else
+            {
+                if (_ikWeightL > 0.001f) LeanToward(_armL, _foreL, false, targetL, _ikWeightL);
+                if (_ikWeightR > 0.001f) LeanToward(_armR, _foreR, true, targetR, _ikWeightR);
+            }
             if (_ikWeightL > 0.001f) SolveArm(_armL, _foreL, false, targetL, _ikWeightL);
             if (_ikWeightR > 0.001f) SolveArm(_armR, _foreR, true, targetR, _ikWeightR);
             if (!_dead)
@@ -255,6 +262,7 @@ namespace Afterfall.Presentation
             if (right && _flat && _act == BodyAction.None) return 0.42f;
             if (right && _heldItem.Length > 0) return 0.85f;
             if (_act == BodyAction.Pour) return 0.2f;
+            if (HeldOpen(right, out float open)) return open;
             float hold = right ? _ikWeightR : _ikWeightL;
             if (_act == BodyAction.Punch) return Mathf.Lerp(relaxed, 0.95f, _actWeight);
             return Mathf.Lerp(relaxed, 0.82f, hold);
@@ -351,7 +359,7 @@ namespace Afterfall.Presentation
             Quaternion full = Quaternion.FromToRotation(a, target - pivot);
             full.ToAngleAxis(out float angle, out Vector3 axis);
             if (angle < 0.01f || float.IsNaN(axis.x)) return;
-            float limit = right && (_act == BodyAction.PickUp || _act == BodyAction.OpenDoor) ? MaxPickLean : _act == BodyAction.Pour ? MaxPourLean : (right ? _railDrivesR : _railDrivesL) ? MaxRailLean : MaxReachLean;
+            float limit = AtWater || (right && (_act == BodyAction.PickUp || _act == BodyAction.OpenDoor)) ? MaxPickLean : _act == BodyAction.Pour ? MaxPourLean : (right ? _railDrivesR : _railDrivesL) ? MaxRailLean : MaxReachLean;
             float max = Mathf.Min(angle, limit);
             // The smallest bend that brings the shoulder within reach (the distance falls as the bend grows).
             float lo = 0f, hi = max;

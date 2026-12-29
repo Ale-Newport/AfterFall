@@ -18,6 +18,12 @@ namespace Afterfall.Presentation
         /// <summary>How far out from the rungs a climber's body (its feet's centre) is.</summary>
         public const float BodyOut = 0.36f;
 
+        /// <summary>
+        /// How much farther out a climber's body is over the last rungs. There the hands stay on the stiles while the shoulders
+        /// pass them: close in, the arms would have to fold up and the fists would close before the uprights.
+        /// </summary>
+        public const float TopOut = 0.06f;
+
         /// <summary>How many rungs above a foot its opposite hand holds (the left hand climbs with the right foot).</summary>
         private const int HandRungs = 5;
 
@@ -74,7 +80,10 @@ namespace Afterfall.Presentation
         public bool NearTop(Vector3 position) => transform.InverseTransformPoint(position).y > TopY - 0.6f;
 
         /// <summary>Where a climber's feet are (world) when their lower foot is <paramref name="y"/> up the ladder (local).</summary>
-        public Vector3 Stance(float y) => transform.TransformPoint(new Vector3(0f, y, BodyOut));
+        public Vector3 Stance(float y) => transform.TransformPoint(new Vector3(0f, y, BodyOut + TopOut * AtStiles(y)));
+
+        /// <summary>How far a climber whose lower foot is <paramref name="y"/> up has come from the rungs onto the stiles with the hands (0..1): they lean back from them there.</summary>
+        public float AtStiles(float y) => Mathf.SmoothStep(0f, 1f, (y - TopY + 1.3f) / 0.5f);
 
         /// <summary>Facing the rungs.</summary>
         public Quaternion Facing => Quaternion.LookRotation(Flat(-transform.forward));
@@ -136,8 +145,12 @@ namespace Afterfall.Presentation
             float h = FirstRung + rung * Spacing;
             // Above the top rung the hand takes the stile (a grab rail) instead, from the side.
             float stile = Mathf.Clamp01((h - TopY) / Spacing);
-            h = Mathf.Min(h, StileTop - 0.12f);
-            float pull = Mathf.Sin(swing * Mathf.PI) * 0.09f;
+            float highest = StileTop - 0.12f;
+            h = Mathf.Min(h, highest);
+            // A hand lifts off to move on; one that is as high up the stile as it goes stays closed round it.
+            float from = FirstRung + (parity + 2f * Mathf.Floor((s - parity) * 0.5f) + HandRungs) * Spacing;
+            float goes = Mathf.Min(from + 2f * Spacing, highest) - Mathf.Min(from, highest);
+            float pull = Mathf.Sin(swing * Mathf.PI) * 0.09f * Mathf.Clamp01(goes / Spacing);
             float lateral = Mathf.Lerp(0.15f, HalfWidth + 0.035f, stile);
             var local = new Vector3(side * lateral, h + 0.015f * (1f - stile), 0.03f + pull);
             // On a rung, an overhand grip: the fingers go on from the forearm (the reach from about where the

@@ -72,6 +72,9 @@ namespace Afterfall.Services
 
         // ------------------------------------------------------------------ open water
 
+        /// <summary>From higher over the water than this nobody reaches it: from a bridge, or the wall of a quay (m).</summary>
+        public const float HighestBank = 1.6f;
+
         /// <summary>The open water within reach: its name, and whether it is the sea. False when there is none.</summary>
         public bool WaterInReach(Vec3 p, out string name, out bool sea)
         {
@@ -83,7 +86,7 @@ namespace Afterfall.Services
             {
                 double a = i * Math.PI / 4;
                 float x = p.X + (float)Math.Cos(a) * ItemUseService.WaterReach, z = p.Z + (float)Math.Sin(a) * ItemUseService.WaterReach;
-                if (!l.WaterAt(x, z, out float level)) continue;
+                if (!l.WaterAt(x, z, out float level) || p.Y - level > HighestBank) continue;
                 // Only the basin has a sea; the valley's water line is its lake.
                 bool salt = l.IsChunked && level <= l.SeaLevel + 0.05f;
                 if (name.Length > 0 && salt) continue;
@@ -92,6 +95,31 @@ namespace Afterfall.Services
                 if (!salt) return true;
             }
             return name.Length > 0;
+        }
+
+        /// <summary>
+        /// The open water the survivor means: within reach, and before them. Whoever turns away from it, or looks into the sky, is
+        /// offered none of it.
+        /// </summary>
+        /// <param name="view">Which way the camera looks (degrees, 0 north).</param>
+        /// <param name="pitch">How far up it looks (degrees above the horizon).</param>
+        public bool WaterMeant(Vec3 p, float view, float pitch, out string name, out bool sea)
+        {
+            name = "";
+            sea = false;
+            if (pitch > ReachRules.LooksUp || !WaterInReach(p, out string found, out bool salt)) return false;
+            for (int i = 0; i < 9; i++)
+            {
+                double a = (view + (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * ReachRules.WaterCone / 4f) * Math.PI / 180.0;
+                float east = (float)Math.Sin(a), north = (float)Math.Cos(a);
+                // Water at the feet is before them too, though the ground rises again behind it.
+                if (!World.Layout.WaterAt(p.X + east * ItemUseService.WaterReach, p.Z + north * ItemUseService.WaterReach, out _) &&
+                    !World.Layout.WaterAt(p.X + east * ItemUseService.WaterReach * 0.4f, p.Z + north * ItemUseService.WaterReach * 0.4f, out _)) continue;
+                name = found;
+                sea = salt;
+                return true;
+            }
+            return false;
         }
 
         private static bool IsLake(WorldLayout l, float x, float z)
@@ -105,14 +133,24 @@ namespace Afterfall.Services
             return !l.IsChunked && l.HeightAt(x, z) < l.WaterLevel + 0.15f;
         }
 
+        /// <summary>Whether the survivor can drink from open water where they are, and why not.</summary>
+        public OpResult CanDrinkFromWater() => CanDrinkOpenWater(out _);
+
+        private OpResult CanDrinkOpenWater(out string name)
+        {
+            name = "";
+            if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
+            if (!WaterInReach(Player.Position, out name, out bool sea)) return OpResult.Fail("no_water", "Move closer to the water's edge.");
+            if (sea) return OpResult.Fail("salt", "Sea water is too salty to drink.");
+            if (Now < Player.NextActionTime) return OpResult.Fail("busy", "");
+            return Player.Vitals.Thirst >= 99f ? OpResult.Fail("not_thirsty", "You are not thirsty.") : OpResult.Success();
+        }
+
         /// <summary>A few mouthfuls of untreated water: as likely to make the survivor ill as from a bottle.</summary>
         private OpResult DrinkOpenWater()
         {
-            if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
-            if (!WaterInReach(Player.Position, out string name, out bool sea)) return OpResult.Fail("no_water", "Move closer to the water's edge.");
-            if (sea) return OpResult.Fail("salt", "Sea water is too salty to drink.");
-            if (Now < Player.NextActionTime) return OpResult.Fail("busy", "");
-            if (Player.Vitals.Thirst >= 99f) return OpResult.Fail("not_thirsty", "You are not thirsty.");
+            OpResult can = CanDrinkOpenWater(out string name);
+            if (!can.Ok) return can;
             Player.NextActionTime = Now + 1.5;
             Player.Vitals.Thirst = Math.Min(100f, Player.Vitals.Thirst + 20f);
             float risk = (Content.Fluid("water_untreated")?.Sickness ?? 0f) * Modifier(Mod.SicknessChance);

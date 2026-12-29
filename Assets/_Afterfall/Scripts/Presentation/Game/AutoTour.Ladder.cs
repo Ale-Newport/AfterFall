@@ -52,7 +52,7 @@ namespace Afterfall.Presentation
             gc.Player.SetScriptedMove(Vector2.up, false);
             float until = Time.realtimeSinceStartup + P(30f);
             float top = ladder.transform.TransformPoint(new Vector3(0f, ladder.TopY, 0f)).y;
-            float handGap = 0f, footGap = 0f, palm = 0f;
+            float handGap = 0f, footGap = 0f, palm = 0f, topGap = 0f, folded = 9f;
             string handWorst = "", palmWorst = "", footWorst = "";
             int frames = 0, settling = 0, wide = 0;
             float onSince = -1f;
@@ -80,6 +80,11 @@ namespace Afterfall.Presentation
                         float a = Vector3.Angle(p.Rig.PalmDirection(right), hold.Palm);
                         float fg = Vector3.Distance(p.Rig.AnklePosition(right), ankle);
                         string which = $"{(right ? "right" : "left")} at {up:0.00} m up";
+                        if (ladder.AtStiles(up) >= 1f)
+                        {
+                            topGap = Mathf.Max(topGap, g);
+                            folded = Mathf.Min(folded, Vector3.Distance(p.Rig.ShoulderPosition(right), hold.Point));
+                        }
                         if (g > handGap)
                         {
                             handGap = g;
@@ -117,6 +122,7 @@ namespace Afterfall.Presentation
             Line($"  worst hand {handWorst}; worst palm {palmWorst}; worst foot {footWorst} (ladder frame: x along the rungs, y up, z out)");
             Check(frames > 100 && handGap < 0.08f && footGap < 0.06f && palm < 45f,
                 $"Climbed the silo's ladder hand over hand ({frames} frames on the rungs; at worst the hands {handGap * 100f:0} cm from their rungs, palms {palm:0}° off, the ankles {footGap * 100f:0} cm from their marks; while taking hold, {wide} of {settling} frames had a hand more than 6 cm off)");
+            Check(topGap < 0.04f && folded > 0.3f, $"Over the last rungs the hands close round the uprights (at worst {topGap * 100f:0.0} cm from their holds) with room for the arms (a shoulder never nearer than {folded:0.00} m to its hold)");
             yield return Seconds(0.6f);
             Vector3 at = gc.Player.transform.position;
             Check(!gc.Player.Climbing && gc.Player.IsGrounded && Mathf.Abs(at.y - top) < 0.15f,

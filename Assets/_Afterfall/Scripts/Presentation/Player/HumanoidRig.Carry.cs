@@ -204,6 +204,7 @@ namespace Afterfall.Presentation
                     : Quaternion.LookRotation(Vector3.down, Vector3.forward) * Quaternion.Euler(0f, _carryYaw, 0f));
                 upright = Quaternion.Slerp(upright, fixedTo, Ease(_carryTurn));
             }
+            upright = Dipped(upright);
             if (_sights)
             {
                 _eyed = Mathf.MoveTowards(_eyed, AtEye && !_actStopping && !lies ? 1f : 0f, dt * 5f);

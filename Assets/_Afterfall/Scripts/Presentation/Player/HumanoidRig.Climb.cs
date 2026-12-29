@@ -13,15 +13,17 @@ namespace Afterfall.Presentation
         private const float ClimbPelvisY = 0.89f;
 
         private bool _climbOn, _climbing;
-        private float _climbWeight;
+        private float _climbWeight, _climbBack;
         private Vector3 _climbAnkleL, _climbAnkleR;
 
         /// <summary>
         /// On a ladder this frame: the ankles at <paramref name="ankleL"/> and <paramref name="ankleR"/> (world), the
-        /// hands on their holds. Call every frame while climbing; without a call the body eases back to standing.
+        /// hands on their holds, and the shoulders leaning <paramref name="back"/> from them (0..1). Call every frame while
+        /// climbing; without a call the body eases back to standing.
         /// </summary>
-        public void SetClimb(Vector3 ankleL, Vector3 ankleR, HandHold handL, HandHold handR)
+        public void SetClimb(Vector3 ankleL, Vector3 ankleR, HandHold handL, HandHold handR, float back = 0f)
         {
+            _climbBack = back;
             _climbAnkleL = ankleL;
             _climbAnkleR = ankleR;
             _climbOn = true;
@@ -49,8 +51,8 @@ namespace Afterfall.Presentation
             {
                 Pelvis = new Vector3(0f, ClimbPelvisY, 0.02f),
                 PelvisRot = new Vector3(6f, 0f, 0f),
-                ChestRot = new Vector3(3f + breath * 0.8f, 0f, 0f),
-                HeadRot = new Vector3(-14f, 0f, 0f),
+                ChestRot = new Vector3(3f - 12f * _climbBack + breath * 0.8f, 0f, 0f),
+                HeadRot = new Vector3(-14f + 9f * _climbBack, 0f, 0f),
                 // Arms up toward the rungs (the hand IK finishes them).
                 ArmL = new Vector3(-118f, 0f, -10f),
                 ArmR = new Vector3(-118f, 0f, 10f),

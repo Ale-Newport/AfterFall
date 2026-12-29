@@ -67,7 +67,11 @@ namespace Afterfall.Presentation
         /// <summary>A knee brought up and the boot stamped down on something lying there.</summary>
         Stomp,
         /// <summary>From behind: one arm round the neck, the other hand strikes, and the body is let down.</summary>
-        Takedown
+        Takedown,
+        /// <summary>Down on one knee at the water's edge, the vessel in the hand held under until it is full.</summary>
+        Dip,
+        /// <summary>Down on one knee at the water's edge, water brought to the mouth in both hands.</summary>
+        Scoop
     }
 
     /// <summary>
@@ -113,6 +117,8 @@ namespace Afterfall.Presentation
                 case BodyAction.Shove: return 0.42f;
                 case BodyAction.Stomp: return 0.7f;
                 case BodyAction.Takedown: return 1f;
+                case BodyAction.Dip: return 1.9f;
+                case BodyAction.Scoop: return 2f;
                 default: return 0.5f;
             }
         }
@@ -145,6 +151,8 @@ namespace Afterfall.Presentation
                 case BodyAction.Shove: return 0.35f;
                 case BodyAction.Stomp: return 0.5f;
                 case BodyAction.Takedown: return 0.55f;
+                case BodyAction.Dip: return 0.52f;
+                case BodyAction.Scoop: return 0.68f;
                 default: return 0.45f;
             }
         }
@@ -155,7 +163,8 @@ namespace Afterfall.Presentation
         /// <summary>Actions that bend the whole body (walking off cancels them; arm-only actions carry on while walking).</summary>
         public static bool FullBody(BodyAction a) =>
             a == BodyAction.PickUp || a == BodyAction.Search || a == BodyAction.Harvest || a == BodyAction.Repair ||
-            a == BodyAction.Pour || a == BodyAction.EnterVehicle || a == BodyAction.ExitVehicle || a == BodyAction.Kindle || a == BodyAction.Treat;
+            a == BodyAction.Pour || a == BodyAction.EnterVehicle || a == BodyAction.ExitVehicle || a == BodyAction.Kindle || a == BodyAction.Treat ||
+            a == BodyAction.Dip || a == BodyAction.Scoop;
     }
 
     public sealed partial class HumanoidRig
@@ -603,24 +612,10 @@ namespace Afterfall.Presentation
                     return Blend(b, cur, Env(t, 0.18f, 0.2f));
                 }
                 case BodyAction.Kindle:
-                {
-                    // Down on the heels at the fire: strike (the right hand flicks out along the left), then cup the flame in.
-                    Pose low = b;
-                    low.Pelvis = new Vector3(b.Pelvis.x, b.Pelvis.y - 0.4f, b.Pelvis.z - 0.04f);
-                    low.PelvisRot = new Vector3(16f, b.PelvisRot.y, 0f);
-                    low.ChestRot = new Vector3(30f, 0f, 0f);
-                    low.HeadRot = new Vector3(10f, 0f, 0f);
-                    low.FootL = new Vector3(b.FootL.x - 0.05f, CharacterLayout.AnkleY, 0.12f);
-                    low.FootR = new Vector3(b.FootR.x + 0.05f, CharacterLayout.AnkleY, -0.1f);
-                    low.FootPitchL = 0f;
-                    low.FootPitchR = 25f;
-                    Vector3 fire = _actHasTarget ? ActionTarget(0.25f, 0.5f) : new Vector3(0.05f, 0.25f, 0.5f);
-                    float lift = 1f - Ease((t - 0.55f) / 0.25f);
-                    float flick = Mathf.Clamp01(1f - Mathf.Abs(t - 0.5f) / 0.08f);
-                    AimArm(ref low, true, fire + new Vector3(0.08f + 0.12f * flick, 0.16f * lift, 0.02f * flick));
-                    AimArm(ref low, false, fire + new Vector3(-0.08f, 0.13f * lift, 0f));
-                    return Blend(b, low, Env(t, 0.25f, 0.2f));
-                }
+                    return KindlePose(b, t);
+                case BodyAction.Dip:
+                case BodyAction.Scoop:
+                    return AtWaterPose(b, t);
             }
             return FightPose(p, act, t);
         }

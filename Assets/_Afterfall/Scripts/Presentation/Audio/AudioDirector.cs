@@ -122,6 +122,12 @@ namespace Afterfall.Presentation
             switch (action)
             {
                 case BodyAction.Drink: PlayLater("drink", target, 0.7f, contact); break;
+                case BodyAction.Dip: PlayLater(FootstepRules.Clip(Ground.Water, 1), target, 0.6f, contact * 0.8f); break;
+                case BodyAction.Scoop:
+                    // The hands go in, and what they hold is drunk.
+                    PlayLater(FootstepRules.Clip(Ground.Water, 3), target, 0.45f, contact - BodyActions.Duration(action) * 0.36f);
+                    PlayLater("drink", target, 0.7f, contact);
+                    break;
                 case BodyAction.Hammer: PlayLater("build", target, 0.8f, contact); break;
                 case BodyAction.PickUp:
                 case BodyAction.Search:
