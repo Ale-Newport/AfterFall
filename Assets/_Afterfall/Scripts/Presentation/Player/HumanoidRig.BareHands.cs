@@ -57,24 +57,6 @@ namespace Afterfall.Presentation
             return p;
         }
 
-        /// <summary>How far before the body the hands of a push reach at most (metres).</summary>
-        private const float PushReach = 0.78f;
-
-        /// <summary>Both palms come down on the chest of the one that is pushed at the moment they are thrown back, and leave it again.</summary>
-        private void PlacePushingHands(float t, float contact)
-        {
-            float k = Mathf.Pow(Mathf.Clamp01((t - 0.14f) / (contact - 0.14f)), 1.4f) * (1f - Ease((t - contact - 0.1f) / 0.32f)) * _actWeight;
-            if (k <= 0f) return;
-            Vector3 at = transform.InverseTransformPoint(_actTarget), right = transform.right, ahead = transform.forward;
-            at.z = Mathf.Clamp(at.z, 0.3f, PushReach + _body.localPosition.z);
-            at = transform.TransformPoint(at) - ahead * 0.03f;
-            _ikTargetL = at - right * 0.12f;
-            _ikTargetR = at + right * 0.12f;
-            _ikWeightL = _ikWeightR = k;
-            _holdL = new HandHold(_ikTargetL, ahead, (transform.up + right * 0.25f).normalized);
-            _holdR = new HandHold(_ikTargetR, ahead, (transform.up - right * 0.25f).normalized);
-        }
-
         /// <summary>Gives the bare hands their places for this moment of a punch or of a hold from behind.</summary>
         private void PlaceBareHands()
         {
@@ -99,17 +81,6 @@ namespace Afterfall.Presentation
                     _ikTargetR = fist.Point;
                     _ikWeightR = k;
                 }
-                return;
-            }
-            if (_act == BodyAction.Shove)
-            {
-                PlacePushingHands(t, contact);
-                // What is in the fist points out to the side and up, not into the one that is pushed.
-                float aside = Ease(t / 0.24f) * (1f - Ease((t - contact - 0.25f) / 0.35f)) * _actWeight;
-                if (aside <= 0f || _held == null || _carry != Carry.Fist) return;
-                _strokeWeight = aside;
-                _strokeTwo = false;
-                _strokeLine = Quaternion.LookRotation((transform.right + Vector3.up * 0.6f - transform.forward * 0.15f).normalized, Vector3.up);
                 return;
             }
             if (_act != BodyAction.Takedown) return;

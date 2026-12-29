@@ -168,6 +168,7 @@ namespace Afterfall.Presentation
             PlaceGunHands();
             PlaceStrikingHands();
             PlaceBareHands();
+            PlacePushingHands();
             PlaceReadingHands();
             PlacePouringHand();
             PlaceLowHands();
@@ -198,7 +199,8 @@ namespace Afterfall.Presentation
                 float most = _act == BodyAction.Bat ? MostMissedWithABat : MostMissed;
                 for (int i = 0; any && i < passes; i++)
                 {
-                    if (gun) PlaceSupport();
+                    if (_across > 0f) _ikTargetL = Vector3.Lerp(_ikTargetL, AcrossAt, _across);
+                    else if (gun && _act != BodyAction.Shove) PlaceSupport();
                     else if (strikes && _strokeTwo) PlaceOtherHand();
                     // What an arm cannot reach must not add up, or the trunk is bent after it.
                     missL = Vector3.ClampMagnitude(missL + Vector3.Lerp(freeL, _ikTargetL, _ikWeightL) - _skin.GripL.position, most);
@@ -266,7 +268,8 @@ namespace Afterfall.Presentation
         private void OrientHand(bool right, HandHold hold, float weight)
         {
             Transform fore = right ? _foreR : _foreL, wrist = right ? _wristR : _wristL;
-            if (right && (TurnGun(fore, wrist) || TurnWeapon(fore, wrist))) return;
+            // Both: out of the line of aim a gun is turned into that of a shove.
+            if (right && (TurnGun(fore, wrist) | TurnWeapon(fore, wrist))) return;
             Quaternion fk = wrist.rotation;
             Quaternion relaxed = fk;
             Vector3 along = fore.TransformDirection(Vector3.down);
