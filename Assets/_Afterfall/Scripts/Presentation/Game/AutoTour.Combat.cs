@@ -57,6 +57,7 @@ namespace Afterfall.Presentation
                     BodyAction swing = gc.AttackFor(s.EquippedItem);
                     bool swung = gc.SwingHeld(false);
                     yield return UntilContact(gc, swing);
+                    if (swing == BodyAction.Punch) Check(gc.Player.Rig.WristBend(!gc.Player.Rig.Backhand) < 25f, $"The fist strikes with a straight wrist ({gc.Player.Rig.WristBend(!gc.Player.Rig.Backhand):0} degrees)");
                     yield return Still($"combat_{++shots:00}_{(weapon.Length > 0 ? weapon : "punch")}");
                     if (weapon == "metal_axe")
                     {
@@ -310,6 +311,8 @@ namespace Afterfall.Presentation
             Vector3 chest = pushed != null ? pushed.StruckAt(BodyAction.Shove, gc.Player.transform.position) : z.Position.ToUnity();
             float left = Vector3.Distance(gc.Player.Rig.GripPoint(false), chest), right = Vector3.Distance(gc.Player.Rig.GripPoint(true), chest);
             Check(left < 0.35f && right < 0.35f, $"The shotgun lies across its chest as it is pushed (hands {left:0.00} and {right:0.00} m from the middle of it)");
+            float bent = Mathf.Max(gc.Player.Rig.WristBend(false), gc.Player.Rig.WristBend(true));
+            Check(bent < 45f, $"Neither wrist is bent back for it ({bent:0} degrees at most)");
             yield return Still("combat_44_shove_with_a_shotgun");
             yield return Seconds(0.5f);
             Check(shoved && Vec3.DistanceXZ(stood, z.Position) > 0.3f, $"A shove with the shotgun throws the infected back {Vec3.DistanceXZ(stood, z.Position):0.0} m");

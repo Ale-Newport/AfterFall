@@ -1,10 +1,11 @@
+using Afterfall.Persistence;
 using Afterfall.Presentation;
 using NUnit.Framework;
 using UnityEngine;
 
 namespace Afterfall.Tests.PlayMode
 {
-    /// <summary>Hands at the water and at a fire: at the contact they are where the effect comes from, whichever way the ground lies.</summary>
+    /// <summary>Hands at the water, at a fire and on another body: at the contact they are where the effect comes from, and no wrist is bent as none can be.</summary>
     public class HandsAtWorkTests
     {
         private const float Dt = 1f / 60f;
@@ -64,6 +65,47 @@ namespace Afterfall.Tests.PlayMode
             rig.PlayAction(BodyAction.Kindle, kindling);
             Until(rig, BodyAction.Kindle, BodyActions.Contact(BodyAction.Kindle));
             foreach (bool right in new[] { false, true }) Assert.Less(Vector3.Distance(rig.GripPoint(right), kindling), 0.17f, right ? "right" : "left");
+        });
+
+        /// <summary>A long gun or a shaft lies across in a shove: held as in the aim, both hands would be bent back square to the arms.</summary>
+        [Test]
+        public void ShovingWithALongThingAcross_TheWristsAreNearlyStraight([Values("shotgun", "hunting_rifle", "shovel", "sledgehammer")] string item) => With((rig, body) =>
+        {
+            rig.SetHeldItem(ContentJson.Load(ContentJson.FromLookup(name => Resources.Load<TextAsset>("Content/" + name)?.text)).Items.Get(item));
+            for (int i = 0; i < 60; i++) rig.Animate(0f, false, true, Dt);
+            Vector3 chest = body.TransformPoint(new Vector3(0f, 1.25f, 0.7f));
+            rig.PlayAction(BodyAction.Shove, chest);
+            Until(rig, BodyAction.Shove, BodyActions.Contact(BodyAction.Shove));
+            foreach (bool right in new[] { false, true })
+            {
+                Assert.Less(rig.WristBend(right), 45f, right ? "right" : "left");
+                Assert.Less(Vector3.Distance(rig.GripPoint(right), chest), 0.4f, (right ? "right" : "left") + " before the chest that is pushed");
+            }
+        });
+
+        [Test]
+        public void AFist_StrikesWithAStraightWrist_AndStopsAtTheFace([Values(false, true)] bool left) => With((rig, body) =>
+        {
+            var other = new GameObject("Struck");
+            try
+            {
+                other.transform.SetPositionAndRotation(body.TransformPoint(new Vector3(0f, 0f, 0.95f)), body.rotation * Quaternion.Euler(0f, 180f, 0f));
+                HumanoidRig foe = HumanoidRig.Create(other.transform, new HumanoidRig.Palette { Model = "infected_m1", Turned = true, Skin = Color.gray, Shirt = Color.gray, Accent = Color.gray, Pants = Color.gray }, true);
+                for (int i = 0; i < 30; i++)
+                {
+                    rig.Animate(0f, false, true, Dt);
+                    foe.Animate(0f, false, true, Dt);
+                }
+                rig.Backhand = left;
+                rig.PlayAction(BodyAction.Punch, foe.StruckAt(BodyAction.Punch, body.position));
+                Until(rig, BodyAction.Punch, BodyActions.Contact(BodyAction.Punch));
+                Assert.Less(rig.WristBend(!left), 25f);
+                Assert.That(Vector3.Distance(rig.GripPoint(!left), foe.HeadCentre), Is.InRange(0.092f, 0.13f), "nearer to the middle of the head the knuckles are in the face, farther off they do not touch it");
+            }
+            finally
+            {
+                Object.DestroyImmediate(other);
+            }
         });
     }
 }

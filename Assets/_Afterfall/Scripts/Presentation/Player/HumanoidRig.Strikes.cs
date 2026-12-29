@@ -77,7 +77,8 @@ namespace Afterfall.Presentation
             // A long shaft held at the hip runs level into the middle of the trunk.
             if (blow == BodyAction.Thrust) at.y -= 0.13f;
             if (blow == BodyAction.Overhead) at.y += IronUnderShaft;
-            return at + towards.normalized * (head ? 0.05f : 0.08f);
+            // A fist stops at the skin of the face; what is swung goes a little into the hair.
+            return at + towards.normalized * (blow == BodyAction.Punch ? 0.07f : head ? 0.05f : 0.08f);
         }
 
         /// <summary>Notes where along the thing in the fist its far end and its butt are.</summary>
