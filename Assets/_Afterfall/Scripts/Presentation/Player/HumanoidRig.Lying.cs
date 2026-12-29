@@ -34,6 +34,9 @@ namespace Afterfall.Presentation
         /// <summary>How far the joints of the trunk run above the ground, lying on the back and on the face, and those of the limbs.</summary>
         private const float BackDepth = 0.12f, BellyDepth = 0.15f, LimbDepth = 0.05f;
 
+        /// <summary>A hand higher than this rests on the body and not on the ground; and how much thicker the body is in protective gear (metres).</summary>
+        private const float OnBody = 0.15f, GearDepth = 0.08f;
+
         private static readonly Rest[] OnBack =
         {
             // One arm thrown out, the other hand fallen on the belly, one knee dropped outward.
@@ -214,9 +217,38 @@ namespace Afterfall.Presentation
             for (int i = 0; i < 4; i++)
             {
                 Vector3 p = i == 0 ? _rest.HandR : i == 1 ? _rest.HandL : i == 2 ? _rest.AnkleR : _rest.AnkleL;
-                Vector3 at = OnGround(new Vector3(p.x, p.y, 0f), dir, 0f);
-                _lieUneven[i] = p.z > 0.15f ? 0f : Mathf.Clamp(GroundAt(at.x, at.z, at.y) - at.y, -0.12f, 0.16f);
+                if (p.z > OnBody)
+                {
+                    _lieUneven[i] = 0f;
+                    continue;
+                }
+                float above = Above(p, dir);
+                // The fingers run on past the wrist: they lie on the curb it came down before, not in it.
+                if (i < 2) above = Mathf.Max(above, Above(p + AlongForearm(p, i == 0 ? _rest.ElbowR : _rest.ElbowL, i == 0 ? 1f : -1f) * HandLength, dir));
+                _lieUneven[i] = Mathf.Clamp(above, -0.12f, 0.16f);
             }
+        }
+
+        /// <summary>From the wrist to the tips of the fingers (metres).</summary>
+        private const float HandLength = 0.15f;
+
+        /// <summary>How far the ground at a point of the lying body is above the slope it lies on.</summary>
+        private float Above(Vector3 p, float dir)
+        {
+            Vector3 at = OnGround(new Vector3(p.x, p.y, 0f), dir, 0f);
+            return GroundAt(at.x, at.z, at.y) - at.y;
+        }
+
+        /// <summary>Which way the forearm of an arm at rest runs on over the ground: sideways and along the body.</summary>
+        private static Vector3 AlongForearm(Vector3 hand, Vector3 elbow, float side)
+        {
+            var shoulder = new Vector3(0.18f * side, CharacterLayout.PelvisY + CharacterLayout.WaistY + CharacterLayout.ShoulderY, 0f);
+            var reach = new Vector3(hand.x - shoulder.x, hand.y - shoulder.y, 0f);
+            float d = Mathf.Clamp(reach.magnitude, 0.08f, CharacterLayout.UpperArm + CharacterLayout.Forearm - 0.004f), bend = Mathf.Sqrt(Mathf.Max(0f, CharacterLayout.UpperArm * CharacterLayout.UpperArm - d * d * 0.25f));
+            Vector3 out_ = Vector3.ProjectOnPlane(new Vector3(elbow.x, elbow.y, 0f), reach).normalized;
+            Vector3 fore = hand - (shoulder + reach * 0.5f + out_ * bend);
+            fore.z = 0f;
+            return fore.normalized;
         }
 
         /// <summary>The height of the ground in the parent's space, or <paramref name="expected"/> where there is none within a step of that.</summary>
@@ -381,8 +413,8 @@ namespace Afterfall.Presentation
             Vector3 Way(Vector3 v) => stage.TransformDirection(_lieTilt * new Vector3(v.x, v.z, dir * v.y));
             LayLimb(_armR, _foreR, World(_rest.HandR + new Vector3(0.05f * claw, 0.06f * slow, 0.05f * Mathf.Max(0f, quick)) * life, 0), Way(_rest.ElbowR), false);
             LayLimb(_armL, _foreL, World(_rest.HandL + new Vector3(0.05f * slow, 0.05f * claw, 0.06f * Mathf.Max(0f, -quick)) * life, 1), Way(_rest.ElbowL), false);
-            LayHand(true, Way(_rest.PalmDownR ? Vector3.back : Vector3.forward), _rest.HandR.z > 0.15f);
-            LayHand(false, Way(_rest.PalmDownL ? Vector3.back : Vector3.forward), _rest.HandL.z > 0.15f);
+            LayHand(true, Way(_rest.PalmDownR ? Vector3.back : Vector3.forward), _rest.HandR.z > OnBody);
+            LayHand(false, Way(_rest.PalmDownL ? Vector3.back : Vector3.forward), _rest.HandL.z > OnBody);
             LayLimb(_legR, _shinR, World(_rest.AnkleR + new Vector3(0f, 0.05f * Mathf.Max(0f, slow), 0f) * life, 2), Way(_rest.KneeR), true);
             LayLimb(_legL, _shinL, World(_rest.AnkleL + new Vector3(0f, 0.07f * Mathf.Max(0f, -quick), 0f) * life, 3), Way(_rest.KneeL), true);
             _footR.localRotation = Quaternion.Euler(_rest.ToeR, 0f, 0f);
@@ -409,12 +441,21 @@ namespace Afterfall.Presentation
             lower.localRotation = Quaternion.Euler(leg ? 180f - inner : inner - 180f, 0f, 0f);
         }
 
-        /// <summary>A loose hand: along the forearm, palm the way it fell (on the body: towards it).</summary>
+        /// <summary>
+        /// A loose hand: along the forearm, palm the way it fell (on the body: towards it). One with the palm on the ground lies
+        /// flat on it, however steeply the forearm comes down.
+        /// </summary>
         private void LayHand(bool right, Vector3 palm, bool onBody)
         {
             Transform fore = right ? _foreR : _foreL, wrist = right ? _wristR : _wristL;
             wrist.localRotation = Quaternion.identity;
-            if (Aim(right, -fore.up, onBody ? -Stage.TransformDirection(_lieTilt * Vector3.up) : palm, out Quaternion hand))
+            Vector3 up = Stage.TransformDirection(_lieTilt * Vector3.up), fingers = -fore.up;
+            if (!onBody && Vector3.Dot(palm, up) < -0.5f)
+            {
+                Vector3 level = Vector3.ProjectOnPlane(fingers, up);
+                if (level.sqrMagnitude > 0.01f) fingers = level;
+            }
+            if (Aim(right, fingers, onBody ? -up : palm, out Quaternion hand))
                 TurnHand(fore, wrist, Quaternion.RotateTowards(wrist.rotation, hand, MaxHandTurn));
         }
 

@@ -54,7 +54,7 @@ namespace Afterfall.Presentation
             },
             new Rest
             {
-                HandR = new Vector3(0.1f, 0.86f, 0.24f), ElbowR = new Vector3(1f, -0.2f, -0.4f), HandL = new Vector3(-0.44f, 1.82f, 0.05f), ElbowL = new Vector3(-1f, 0f, 0f),
+                HandR = new Vector3(0.1f, 0.86f, 0.28f), ElbowR = new Vector3(1f, -0.2f, -0.4f), HandL = new Vector3(-0.44f, 1.82f, 0.05f), ElbowL = new Vector3(-1f, 0f, 0f),
                 AnkleR = new Vector3(-0.12f, 0.16f, 0.17f), KneeR = new Vector3(0.6f, 0f, 1f), AnkleL = new Vector3(-0.3f, 0.09f, 0.08f), KneeL = new Vector3(-0.7f, 0f, 0.7f),
                 Trunk = new Vector3(0f, 13f, 0f), Chest = new Vector3(0f, -17f, -7f), Head = new Vector3(-8f, -50f, -8f), ToeR = 26f, ToeL = 34f
             }
@@ -154,8 +154,17 @@ namespace Afterfall.Presentation
 
         private Rest WayToLie(uint look)
         {
-            Rest way = AnyWayToLie(look);
+            Rest way = OverGear(AnyWayToLie(look));
             return _skirt ? LegsTogether(way) : way;
+        }
+
+        /// <summary>A hand that has fallen on the body lies on what is worn over it: a vest, pouches, a breathing set's straps.</summary>
+        private Rest OverGear(Rest r)
+        {
+            if (_kind != BodyKind.Police && _kind != BodyKind.Soldier && _kind != BodyKind.Fire) return r;
+            if (r.HandR.z > OnBody) r.HandR.z += GearDepth;
+            if (r.HandL.z > OnBody) r.HandL.z += GearDepth;
+            return r;
         }
 
         /// <summary>A skirt lets the knees and heels come apart only so far; it would stand between them like a tent.</summary>
