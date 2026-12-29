@@ -107,6 +107,23 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void Route_PastTwoSideStreetsAFewStepsApart_TellsOneTurn()
+        {
+            // One goes off to the south, three metres on the other to the north.
+            var roads = new List<RoadPath> { Road(8f, true, 0, 0, 1000, 0), Road(8f, true, 500, 0, 500, -500), Road(8f, true, 503, 0, 503, 500) };
+            RoadNetwork net = RoadNetwork.Build(roads);
+            Assert.AreEqual(3, net.DegreeAt(new Vec3(500f, 0f, 0f)));
+            Assert.AreEqual(3, net.DegreeAt(new Vec3(503f, 0f, 0f)));
+            RoadRoute route = net.Route(new Vec3(10f, 0f, 3f), new Vec3(505f, 0f, 400f));
+            Assert.AreEqual(new[] { TurnKind.Left, TurnKind.Arrive }, route.Turns.Select(t => t.Kind).ToArray());
+
+            // Far enough apart they are two again.
+            roads[2] = Road(8f, true, 530, 0, 530, 500);
+            RoadRoute two = RoadNetwork.Build(roads).Route(new Vec3(502f, 0f, -300f), new Vec3(532f, 0f, 400f));
+            Assert.AreEqual(new[] { TurnKind.Right, TurnKind.Left, TurnKind.Arrive }, two.Turns.Select(t => t.Kind).ToArray());
+        }
+
+        [Test]
         public void Route_JoinsRoadsThatEndAgainstAnother_AndIgnoresRailways()
         {
             var roads = new List<RoadPath>

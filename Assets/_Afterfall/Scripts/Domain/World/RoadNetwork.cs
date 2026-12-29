@@ -612,7 +612,13 @@ namespace Afterfall.Domain.World
                 float run = (junctions.Count > 0 ? route.Along[junctions[0]] : route.Length - offAfter) - join;
                 AddTurn(route, 1, Judged, run < OneTurn ? Judged : run);
             }
-            foreach (int i in junctions) AddTurn(route, i, route.Along[i] - join, Judged);
+            foreach (int i in junctions)
+            {
+                // Two side streets that meet the road a few steps apart: the bend at the second is the one just told.
+                int told = route.Turns.Count - 1;
+                if (told >= 0 && route.Along[i] - route.Turns[told].Along < OneTurn) continue;
+                AddTurn(route, i, route.Along[i] - join, Judged);
+            }
         }
 
         /// <summary>
