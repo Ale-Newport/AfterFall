@@ -209,7 +209,7 @@ namespace Afterfall.Presentation
         private UnityEngine.AI.NavMeshObstacle _leafObstacle;
         private float _leafAngle;
         private Material _soilMat;
-        private Light _light;
+        private Light _light, _underHood;
         private Material _lampMat;
         private Vector3 _indicatorScale = Vector3.one;
         private float _vibe;
@@ -266,18 +266,32 @@ namespace Afterfall.Presentation
             {
                 _lampMat = MaterialLibrary.EmissiveInstance(new Color(0.85f, 0.82f, 0.7f), Color.black);
                 _lampHead.GetComponent<Renderer>().sharedMaterial = _lampMat;
-                var lgo = new GameObject("Light");
-                lgo.transform.SetParent(_lampHead, false);
-                lgo.transform.localPosition = new Vector3(0, -0.3f, 0);
-                _light = lgo.AddComponent<Light>();
-                _light.type = LightType.Point;
-                _light.range = Def.Light?.Range ?? 12f;
-                _light.intensity = 0f;
-                _light.color = new Color(1f, 0.86f, 0.62f);
-                _light.shadows = LightShadows.None;
+                // The hood is open only downwards: people, walls and trunks are lit up to its rim, the crowns above it are not.
+                _light = LampLight(_lampHead, "Light", 0.06f, Def.Light?.Range ?? 12f);
+                _light.type = LightType.Spot;
+                _light.transform.rotation = Quaternion.LookRotation(Vector3.down, transform.forward);
+                _light.spotAngle = 178f;
+                _light.innerSpotAngle = 168f;
+                // What the ground and the white inside of the hood throw back, a few steps far.
+                _underHood = LampLight(_lampHead, "Under the hood", 0.3f, 3.5f);
                 foreach (MeshRenderer part in GetComponentsInChildren<MeshRenderer>(true))
                     if (part.transform != _lampHead) part.sharedMaterial = MaterialLibrary.HoldsLamp(part.sharedMaterial);
             }
+        }
+
+        /// <summary>A lamp's light, still out, hanging <paramref name="below"/> its bulb.</summary>
+        private static Light LampLight(Transform bulb, string name, float below, float range)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(bulb, false);
+            go.transform.localPosition = Vector3.down * below;
+            Light light = go.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.range = range;
+            light.intensity = 0f;
+            light.color = new Color(1f, 0.86f, 0.62f);
+            light.shadows = LightShadows.None;
+            return light;
         }
 
         /// <summary>
@@ -501,15 +515,8 @@ namespace Afterfall.Presentation
         /// <summary>A lamp set down shines from near its top (a work light from its heads, forward), as far as its building says.</summary>
         private void LightFurniture(FurnitureStats f)
         {
-            var lgo = new GameObject("Light");
-            lgo.transform.SetParent(_furnitureModel.transform, false);
-            lgo.transform.localPosition = new Vector3(0f, f.Height * 0.9f, f.Lamp == FurnitureRules.WorkLamp ? 0.2f : 0f);
-            _light = lgo.AddComponent<Light>();
-            _light.type = LightType.Point;
-            _light.range = Def.Light.Range;
-            _light.intensity = 0f;
-            _light.color = new Color(1f, 0.86f, 0.62f);
-            _light.shadows = LightShadows.None;
+            _light = LampLight(_furnitureModel.transform, "Light", 0f, Def.Light.Range);
+            _light.transform.localPosition = new Vector3(0f, f.Height * 0.9f, f.Lamp == FurnitureRules.WorkLamp ? 0.2f : 0f);
         }
 
         private string _supplyItem = "";
@@ -599,6 +606,7 @@ namespace Afterfall.Presentation
                 // As strong as its circle is wide: the ground before a lamp has to stand out from the moonlight round it.
                 float full = 0.7f * _light.range;
                 _light.intensity = Mathf.MoveTowards(_light.intensity, on ? full : 0f, dt * full * 2.7f);
+                if (_underHood != null) _underHood.intensity = _light.intensity * 0.05f;
                 MaterialLibrary.SetEmission(_lampMat, on ? new Color(1f, 0.85f, 0.55f) * 2.5f : Color.black);
             }
         }
