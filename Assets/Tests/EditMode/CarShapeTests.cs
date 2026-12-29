@@ -1119,6 +1119,45 @@ namespace Afterfall.Tests.EditMode
             Assert.Less(sum / all, 0.42f, "how far the light turns within one face");
         }
 
+        /// <summary>A blow folds the metal in long creases: across them it changes, along them hardly. With pits all over, the shade in the mark looks like a flower painted on.</summary>
+        [Test]
+        public void ABlow_LeavesCreases_NotPits()
+        {
+            var along = new List<float>();
+            var across = new List<float>();
+            for (int number = 0; number < 40; number++)
+            {
+                var mark = new CarMark { At = new Vector3(-0.9f, 0.6f + 0.01f * number, -1.8f + 0.09f * number), Way = Vector3.UnitX, Depth = 0.15f, Radius = 0.5f };
+                const float step = 0.025f;
+                // How much of the hollow's even depth the metal gives there.
+                float Give(int y, int z)
+                {
+                    var at = new Vector3(0f, y * step, z * step);
+                    float hollow = 1f - at.LengthSquared() / (mark.Radius * mark.Radius), pushed = CarDents.Push(new[] { mark }, mark.At + at, out _).X;
+                    Assert.That(pushed, Is.InRange(0f, mark.Depth * 1.35f), "meters pushed in");
+                    return pushed / (mark.Depth * hollow * hollow);
+                }
+                // How fast that changes in the calmest direction and in the wildest, per meter, over the middle of the mark.
+                float yy = 0f, yz = 0f, zz = 0f;
+                int places = 0;
+                for (int y = -9; y <= 9; y++)
+                    for (int z = -9; z <= 9; z++)
+                    {
+                        if (y * y + z * z > 81) continue;
+                        float up = (Give(y + 1, z) - Give(y - 1, z)) / (2f * step), aside = (Give(y, z + 1) - Give(y, z - 1)) / (2f * step);
+                        yy += up * up;
+                        yz += up * aside;
+                        zz += aside * aside;
+                        places++;
+                    }
+                float middle = (yy + zz) / 2f, apart = MathF.Sqrt((yy - zz) * (yy - zz) / 4f + yz * yz);
+                along.Add(MathF.Sqrt(MathF.Max(0f, middle - apart) / places));
+                across.Add(MathF.Sqrt((middle + apart) / places));
+            }
+            Assert.Less(along.Average(), 0.8f, "change along the creases, per meter");
+            Assert.Greater(across.Average(), 1.4f, "change across the creases, per meter");
+        }
+
         [Test]
         public void Blows_BendTheMetalInwards_AndCostLittle([ValueSource(nameof(Bodies))] string visual)
         {

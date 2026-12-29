@@ -241,7 +241,7 @@ vehicle, and the gas of a bloated one goes with its body. The people at an evacu
 - A noise that goes on counts once for the streets (`InfectedPopulation.GoesOn`); alarms and crashes nearby wake a sleeper.
 
 ## Damage that shows (Domain/Vehicles/DentRules.cs, VehicleView.Damage.cs, World/Bodywork.cs, Art/Vehicles/CarDents.cs)
-- **Dents**: a crash from 5 m/s leaves a mark where it struck, up to 25 cm deep; one near an old mark deepens it. A vehicle
+- **Dents**: a crash from 5 m/s leaves a mark where it struck, up to 25 cm deep; one near an old mark deepens it. The metal folds in a few long creases (`CarDents`). A vehicle
   keeps at most 24, one number each (`VehicleDto.Dents`; absent when there are none). The panels they reach get
   their own mesh, bent on a worker thread for each level of detail, with the paint scraped off; undamaged vehicles go on
   sharing theirs. Each body repair hammers out the worse half.
