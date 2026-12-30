@@ -100,6 +100,20 @@ At the same 30 Hz, peaks across the entire drawer reach fell to 15.6 and 14.8 cm
 
 One rejected take had zero focused frames out of 455. The trace showed the intended keys but the player stayed in place with the can and missed shots. The new response checks reject this recording. On the repeats the bottle samples preceding `actions,work,weapons,load` were fully focused with 480 and 479 frames. Mean / p95 measured 8.3 / 8.8 ms and 8.4 / 8.9 ms respectively, at full 1280 × 720 resolution. Both players moved with the can, opened the door, fired and reloaded all three weapons. The signed ZIP passed deep strict verification after extraction.
 
+### Packaged player at `04e88901`
+
+The standard 1600 × 900 tour finished with 159 screenshots, zero failed checks and zero logged errors. It verified that the player's save folder stayed unchanged. The counter and shelf marker gaps were both 1 cm. The rail marker peaked at 4 cm and the palm at 9° from down across 244 engaged frames. A separate apartment run measured 7°. The standard log still had 12 Mono thread finalization notices at shutdown.
+
+| Focused wall-clock sample | Frames | Mean / p95 |
+|---|---:|---:|
+| Valley start camp | 596 | 8.4 / 9.0 ms |
+| Strategic view | 360 | 8.3 / 8.6 ms |
+| Settlement rain | 353 | 8.5 / 9.7 ms |
+| Settlement at night | 341 | 8.8 / 11.8 ms |
+| Region start camp, fixed-scale repeat | 479 | 8.4 / 8.8 ms |
+
+All five rows used full resolution. The night sample included one collection and two frames over 16.67 ms, with a 30.7 ms maximum. The first four rows come from the standard run. Its region scenes lost foreground focus and used adaptive scaling. Repeated the region stage with `-afterfall-tour-region -afterfall-tour-fixed-scale`. Only the region camp had a repeat with focus throughout. The final package therefore has no comparable readings for Ashford, Eastgate, Pinecrest or Northgate. The paired interior samples above retain full focus and fixed scale. An intermediate tour with other jobs running on the Mac was excluded from the timing comparison.
+
 ### Full macOS run at `d52e72c0`
 
 The bottle check on this packaged player measured 8.3 ms mean on both bodies, p95 9.1 ms for survivor_m and 8.8 ms for survivor_f. Both intervals had full focus. The last review replaces the hand study from the first increment with one that includes the later changes to the carry arm, grip and weapon switches.
