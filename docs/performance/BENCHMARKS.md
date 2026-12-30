@@ -19,6 +19,27 @@ In PlayMode, 106 distances on the baked skin ranged from −4.81 to +9.51 mm. Th
 
 The apartment run opened the counter and shelf immediately and measured the grip marker 1 cm from each surface with the palm facing down. On the first flight it measured a worst marker gap of 4 cm and a 5° palm error over 233 frames at full weight. The marker is in front of the palm bones. These are separate from pad distances. The entrance knob was within 1 cm and 21°. Opening it restored a complete agent path to floor two. The gallery rendered 388 items on 65 pages. No outside model or clip is used in this change.
 
+### Stride and traversal
+
+Same player, field and clock as the hand study. Added a 274-frame route with a 57 cm barrier and both directions on the Millbrook stairs, plus 70 frames through window `millbrook_apartments:window:0:n-62`. Rebuilt the control with these routes before changing movement. With the jump button held for one frame both players cleared the barrier. Root rise fell from 96.2 to 75.9 cm, with 14 frames of the step-over pose. The controller stayed active. The stair route reached both landings and the window route ended on the ground outside.
+
+For each continuous interval of at least two loaded frames, measure the greater of the visible ankle and ball displacements from their initial positions in world space. Figures are in millimeters, rounded to the CSV precision. The control column measures displacement over the corresponding frame numbers. The old motion has no support flag, so the control can include a moving foot, especially at a reversal. It is not a slip estimate from separately labeled old contacts.
+
+| Reel and body | Intervals / samples | Matched control mean / peak | New mean / peak |
+|---|---:|---:|---:|
+| Steps, male | 26 / 117 | 123.01 / 617.17 | 0.05 / 0.10 |
+| Steps, female | 26 / 117 | 122.89 / 625.29 | 0.04 / 0.14 |
+| Traversal, male | 24 / 170 | 315.77 / 474.85 | 0.07 / 0.14 |
+| Traversal, female | 24 / 170 | 315.21 / 475.06 | 0.07 / 0.10 |
+| Low stair camera, male | 19 / 140 | 182.99 / 380.83 | 0.09 / 0.14 |
+| Low stair camera, female | 19 / 140 | 182.13 / 378.70 | 0.09 / 0.14 |
+
+For the low-angle comparison the controller walked all 218 frames. The camera would be outside the wall before frame 10 and at frame 190. Both encodes keep frames 10 through 189. The recorder makes the same cuts. The separate apartment tour recorded 241 frames on the railing with maximum marker error 3 cm and maximum palm angle 9°. The door, counter and shelf measured 0, 1 and 1 cm respectively.
+
+An initial attempt passed a flat-floor test but slipped 105.79 mm on the stairs and 54.82 mm on the first backward step. Sampling the height again at contact, keeping the pelvis within reach and moving the landing point under the new direction corrected both. The check covers full support only. It cannot certify sole clearance on every rendered tread or contact through a heel roll. In the follow view the stair landing also hides part of the body.
+
+The four-second bottle samples bracketing the traversal work went from 8.3 / 8.8 ms to 8.4 / 8.6 ms on the male body and from 8.3 / 8.5 to 8.4 / 8.8 ms on the female body (mean / p95). These are normal-clock samples. JPEG capture times are excluded.
+
 ## December 29, 2026 · Final repair pass
 
 ### Millbrook Valley and Greater Millbrook

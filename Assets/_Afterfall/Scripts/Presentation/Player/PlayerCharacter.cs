@@ -153,6 +153,7 @@ namespace Afterfall.Presentation
             _velocity = Vector3.zero;
             _verticalSpeed = 0f;
             ForgetFall();
+            Rig?.ResetStride();
         }
 
         /// <summary>Walks without a keyboard (the scripted tour): the same input the Move action gives, camera-relative.</summary>
@@ -593,7 +594,13 @@ namespace Afterfall.Presentation
                 if (jump && !_crouching)
                 {
                     var leap = _gc.Session.Jump();
-                    if (leap.Ok) _verticalSpeed = Mathf.Sqrt(JumpHeight * -2f * Gravity);
+                    if (leap.Ok)
+                    {
+                        float obstacle = LowBarrier(_velocity);
+                        Rig.Leap(obstacle);
+                        float rise = obstacle > 0f ? obstacle + .22f : JumpHeight;
+                        _verticalSpeed = Mathf.Sqrt(rise * -2f * Gravity);
+                    }
                     else _gc.ToastThrottled(leap.Message, Afterfall.Domain.Events.Severity.Warning);
                 }
             }
@@ -627,6 +634,7 @@ namespace Afterfall.Presentation
                     transform.rotation = Quaternion.Euler(0, _yaw, 0);
                 }
             }
+            ReadCondition(dt);
             Rig.SetMoveDirection(_cc.velocity, dt);
             if (!dead && _gc.Session.DraggedBody.IsValid) HoldAnkles();
             else if (!dead && !FeelAbout() && !_crouching) HoldRail(dt);

@@ -1,5 +1,11 @@
 # Progress log
 
+## December 30, 2026 · Steps, landings and windows
+
+- Added survivor-only body compensation for turns, starts, braking, slope, burden, fatigue and injury. The foot takes its ground sample at contact and the visible leg holds the load while the hips move over it. A sudden change of direction no longer drives the leading boot back through the trailing one.
+- The jump pose follows the upward and downward velocities. Height determines the landing bend. The controller can take a lower arc across a narrow obstacle when the player presses Jump. Hands take the sill in turn during a window crossing.
+- The two normal camera runs and the extra low stair angle use the keyboard bindings. The 30 and 90 Hz pose tests now cover the toes and ankles on both bodies. The 30 Hz incline test includes a reversal. The full Metal PlayMode suite passed 337 cases after a graphics-free diagnostic run failed to create render targets. Both the apartment and window tours passed, including traversal by the infected.
+
 ## December 30, 2026 · Hands in motion
 
 - The macOS tour records four 30 Hz sequences per survivor with virtual keyboard and mouse input, skinned foot and toe positions, palm markers and action state. Recorded 2,690 frames before changing the rig. The two bodies use the same controller, route, seed and camera directions.

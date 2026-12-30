@@ -127,7 +127,7 @@ namespace Afterfall.Presentation
             }
         }
 
-        private bool NeedsFreeHand => !AtEye && (!_usingItem && _act == BodyAction.Reach || _act == BodyAction.OpenDoor ||
+        private bool NeedsFreeHand => !AtEye && (_stowed || !_usingItem && _act == BodyAction.Reach || _act == BodyAction.OpenDoor ||
             _act == BodyAction.PickUp || _act == BodyAction.Search || _act == BodyAction.Scoop ||
             _railDrivesR || _vaultWeight > .01f || _climbing);
 

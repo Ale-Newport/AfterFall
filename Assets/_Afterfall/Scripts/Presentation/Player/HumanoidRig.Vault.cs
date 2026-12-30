@@ -18,6 +18,30 @@ namespace Afterfall.Presentation
             _vaultOn = true;
         }
 
+        private Vector3 _sill;
+        private Quaternion _sillFacing;
+
+        internal void AtSill(float progress, Vector3 surface, Quaternion facing)
+        {
+            _sill = surface;
+            _sillFacing = facing;
+            SetVault(progress);
+        }
+
+        // Spread the hands to leave room for the first knee. The near hand takes the weight
+        // while the far hand reaches out to counterbalance the landing.
+        private void PlaceSillHands()
+        {
+            if (!_survivor || _vaultWeight <= 0f || _sillFacing == default) return;
+            float take = Ease((_vaultT - .045f) / .245f) * Ease(_vaultWeight);
+            _ikWeightL = take * (1f - Ease((_vaultT - .43f) / .18f));
+            _ikWeightR = take * (1f - Ease((_vaultT - .53f) / .17f));
+            _ikTargetL = _sill + _sillFacing * new Vector3(-.313f, -.009f, -.018f);
+            _ikTargetR = _sill + _sillFacing * new Vector3(.3f, -.009f, -.018f);
+            _holdL = new HandHold(_ikTargetL, Vector3.down, _sillFacing * new Vector3(-.38f, 0f, 1f).normalized);
+            _holdR = new HandHold(_ikTargetR, Vector3.down, _sillFacing * new Vector3(.38f, 0f, 1f).normalized);
+        }
+
         private Pose Vault(Pose standing, float dt)
         {
             bool on = _vaultOn && !_seated && !_dead;
@@ -53,6 +77,17 @@ namespace Afterfall.Presentation
                 ArmL = new Vector3(-26f, 0f, -20f), ArmR = new Vector3(-26f, 0f, 20f), ForeL = -34f, ForeR = -34f,
                 FootL = new Vector3(-0.12f, a, 0.16f), FootR = new Vector3(0.12f, a, -0.12f), FootPitchL = 0f, FootPitchR = 14f
             };
+            if (_survivor)
+            {
+                astride.Pelvis.y -= .075f;
+                astride.PelvisRot.y += 14f;
+                astride.ChestRot.y -= 19f;
+                astride.FootL.y += .12f;
+                astride.FootR.y += .08f;
+                over.FootR.y += .14f;
+                over.FootR.z += .14f;
+                over.ArmL.x -= 51f;
+            }
             if (_shambling)
             {
                 // It falls in rather than climbs.

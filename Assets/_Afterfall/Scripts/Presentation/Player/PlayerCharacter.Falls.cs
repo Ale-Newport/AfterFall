@@ -32,6 +32,7 @@ namespace Afterfall.Presentation
                 // The speed must agree: walking down a steep bank leaves the ground for moments but never falls.
                 float bySpeed = _verticalSpeed * _verticalSpeed / (-2f * Gravity);
                 float metres = Mathf.Min(_fallTop - y, bySpeed);
+                if (metres > .12f) Rig.Absorb(metres);
                 if (metres > 0.6f) _gc.Session.Land(metres);
             }
             _fallTop = float.NaN;

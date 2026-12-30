@@ -79,7 +79,7 @@ namespace Afterfall.Presentation
             Rig.SetDead(false);
             Rig.SetHeldItem(null);
             ShowPack();
-            Rig.SetVault(_sillT);
+            Rig.AtSill(_sillT, _sillOver.ToUnity() + Vector3.up * WindowRules.Tuck, facing);
             Rig.Animate(0f, false, true, dt);
             _gc.Session.ReportPlayerTransform(transform.position.ToSim(), _yaw, new PlayerActivity { Moving = true });
             if (_sillT >= 1f) LeaveWindow();

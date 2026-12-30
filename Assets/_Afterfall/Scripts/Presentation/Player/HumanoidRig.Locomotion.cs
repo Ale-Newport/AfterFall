@@ -65,6 +65,7 @@ namespace Afterfall.Presentation
         /// <summary>Tells the rig which way the body is moving (world space), for side steps and backpedalling.</summary>
         public void SetMoveDirection(Vector3 worldVelocity, float dt)
         {
+            Travel(worldVelocity, dt);
             worldVelocity.y = 0f;
             Vector3 fwd = transform.forward;
             fwd.y = 0f;

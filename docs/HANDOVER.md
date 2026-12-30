@@ -18,7 +18,7 @@ Work in this section comes before section 5. Keep the four increments separate o
 
 - [x] Record a control with the original presentation at `5ac69110` and the new capture harness. The eight 30 Hz reels and world coordinates are under `Builds/Astra/before/` on the build Mac.
 - [x] Hands. Reviewed the four-way comparison in `Builds/Astra/hands.mp4` and the gallery. The full PlayMode run passed 327 cases before the final arm transition. The final focused run passed 77 including two new switching checks. Both compile checks, lint, 744 selected .NET tests and the apartment, carry and combat routes passed. See [measurements](performance/BENCHMARKS.md). The pistol raise is still fast. Include the switch and support hand in the weapon review.
-- [ ] Locomotion. Measure stance drift and review starts, braking, turns, steps, landings and traversal.
+- [x] Locomotion. The walking, obstacle, low stair camera and window comparisons are `steps`, `traverse`, `treads` and `sill` in the local viewer at `Builds/Astra/index.html`. The two principal routes passed the 30 mm limit on both bodies in 100 measured stances. Inspect the extra stair angle because the player camera loses sight of the feet on the landing. The apartment and window tours, 337 PlayMode cases with Metal, 264 headless cases, lint and both compile checks passed. See [measurements](performance/BENCHMARKS.md).
 - [ ] Actions and firearms. Match the reach and return to existing contact times, then check firing and reloading using the input bindings.
 - [ ] Interiors. Compare the same rooms, routes, light states and seeds. Preserve plans and saves. Repeat the complete checks on the final player.
 

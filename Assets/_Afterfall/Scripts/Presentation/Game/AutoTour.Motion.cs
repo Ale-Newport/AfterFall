@@ -2,7 +2,10 @@ using System;
 using System.Collections;
 using System.IO;
 using System.Linq;
+using Afterfall.Core;
+using Afterfall.Domain.Construction;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
@@ -11,7 +14,7 @@ namespace Afterfall.Presentation
 {
     /// <summary>
     /// Record the actual controller and both skinned bodies at 30 Hz. Use -afterfall-tour-scene motion with
-    /// -afterfall-tour-motion hands,steps,actions,weapons and optionally -afterfall-tour-body survivor_f.
+    /// -afterfall-tour-motion hands,steps,traverse,treads,sill,actions,weapons and optionally -afterfall-tour-body survivor_f.
     /// Each reel has its own frame numbers and world-space trace. Time the scene separately from capture.
     /// </summary>
     public sealed partial class AutoTour
@@ -45,7 +48,8 @@ namespace Afterfall.Presentation
             Transform left = Bone("foot_l"), right = Bone("foot_r"), lToe = Bone("ball_l"), rToe = Bone("ball_r");
             string folder = null;
             StreamWriter trace = null;
-            int frame = 0;
+            int frame = 0, onStairs = 0;
+            Vector3 viewAxis = forward;
             void InputFrame(bool aim, bool shoot, params Key[] held)
             {
                 InputSystem.QueueStateEvent(keys, new KeyboardState(held));
@@ -66,21 +70,36 @@ namespace Afterfall.Presentation
                         Vector3 focus = rig.GripPoint(!support);
                         Look(side, focus + body.right * (support ? -.39f : .39f) + body.forward * .32f + Vector3.up * .09f, focus);
                     }
+                    else if (shot == "treads")
+                    {
+                        side.fieldOfView = 57f;
+                        Vector3 focus = body.position + Vector3.up * .74f;
+                        Look(side, focus - viewAxis * 1.47f + Vector3.Cross(Vector3.up, viewAxis) * .46f - Vector3.up * .06f, focus);
+                    }
+                    else if (shot == "window") { /* The camera stays outside the frame. */ }
                     else if (side.enabled)
                     {
                         bool full = shot == "side";
                         side.fieldOfView = full ? 40f : 33f;
                         Vector3 focus = body.position + Vector3.up * (full ? .97f : 1.21f) + body.forward * (full ? 0f : .22f);
-                        Look(side, focus + Vector3.Cross(Vector3.up, forward) * (full ? 3f : -2f) + forward * (full ? .82f : 1.12f) + Vector3.up * .2f, focus);
+                        Look(side, focus + Vector3.Cross(Vector3.up, viewAxis) * (full ? 3f : -2f) + viewAxis * (full ? .82f : 1.12f) + Vector3.up * .2f, focus);
                     }
                     yield return end;
+                    // The low camera is behind the brick wall before the first and after the last tread.
+                    // Walk the entire path, but record only the part between those two cuts.
+                    if (shot == "treads")
+                    {
+                        int tick = onStairs++;
+                        if (tick < 10 || tick >= 190) continue;
+                    }
                     var image = ScreenCapture.CaptureScreenshotAsTexture();
                     try { File.WriteAllBytes(Path.Combine(folder, $"{frame:D4}.jpg"), image.EncodeToJPG(94)); }
                     finally { Destroy(image); }
                     string Point(Vector3 v) => FormattableString.Invariant($",{v.x:F5},{v.y:F5},{v.z:F5}");
                     trace.WriteLine($"{frame},{shot},{string.Join("+", held)},{aim},{shoot && i == 0},{player.IsGrounded},{rig.Action},{rig.HeldItem}" +
                         Point(body.position) + Point(left.position) + Point(right.position) + Point(lToe.position) + Point(rToe.position) +
-                        Point(rig.GripPoint(false)) + Point(rig.GripPoint(true)));
+                        Point(rig.GripPoint(false)) + Point(rig.GripPoint(true)) +
+                        FormattableString.Invariant($",{rig.StepPhase:F4},{rig.Supporting(false)},{rig.Supporting(true)},{rig.SteppingOver}"));
                     frame++;
                 }
             }
@@ -102,14 +121,15 @@ namespace Afterfall.Presentation
                 Time.captureDeltaTime = 1f / 30;
                 foreach (string part in parts.Split(','))
                 {
-                    if (part != "hands" && part != "steps" && part != "actions" && part != "weapons")
+                    if (part != "hands" && part != "steps" && part != "actions" && part != "weapons" && part != "traverse" && part != "treads" && part != "sill")
                     {
                         Check(false, $"Unknown reel {part}");
                         continue;
                     }
                     folder = Path.Combine(_dir, part);
                     Directory.CreateDirectory(folder);
-                    frame = 0;
+                    frame = onStairs = 0;
+                    viewAxis = forward;
                     StandAndLook(gc, spot, spot + forward * 10f);
                     Hold("");
                     InputFrame(true, false);
@@ -118,7 +138,7 @@ namespace Afterfall.Presentation
                     yield return null;
                     using (trace = new StreamWriter(folder + ".csv"))
                     {
-                        trace.WriteLine("frame,view,keys,aim,fire,grounded,action,item,x,y,z,lx,ly,lz,rx,ry,rz,ltx,lty,ltz,rtx,rty,rtz,lhx,lhy,lhz,rhx,rhy,rhz");
+                        trace.WriteLine("frame,view,keys,aim,fire,grounded,action,item,x,y,z,lx,ly,lz,rx,ry,rz,ltx,lty,ltz,rtx,rty,rtz,lhx,lhy,lhz,rhx,rhy,rhz,phase,plantL,plantR,barrier");
                         if (part == "hands")
                         {
                             yield return Film(24, "right");
@@ -156,6 +176,73 @@ namespace Afterfall.Presentation
                             Check(player.IsCrouching, "Crouch binding active");
                             yield return Film(1, "side", false, false, Key.C);
                             yield return Film(18, "side");
+                        }
+                        if (part == "traverse")
+                        {
+                            // A low barrier with a real collider. Keep the controller, gravity and stamina rules in charge.
+                            var hurdle = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                            try
+                            {
+                                Vector3 basePoint = Ground(gc, spot + forward * 2.45f) - .05f * Vector3.up;
+                                hurdle.layer = Layers.Prop;
+                                hurdle.transform.SetPositionAndRotation(basePoint + .285f * Vector3.up, Quaternion.LookRotation(forward));
+                                hurdle.transform.localScale = new Vector3(1.8f, .57f, .22f);
+                                hurdle.GetComponent<Renderer>().sharedMaterial = MaterialLibrary.Surface(Art.Surface.Wood, new Color(.46f, .33f, .2f));
+                                yield return Film(13, "side", false, false, Key.W);
+                                yield return Film(1, "side", false, false, Key.W, Key.Space);
+                                yield return Film(24, "side", false, false, Key.W);
+                                yield return Film(18, "side");
+                                Check(Vector3.Dot(player.transform.position - basePoint, forward) > .5f && player.IsGrounded, "Cleared the low barrier on foot");
+                            }
+                            finally { Destroy(hurdle); }
+                        }
+                        if (part == "traverse" || part == "treads")
+                        {
+                            string angle = part == "traverse" ? "player" : "treads";
+                            PlacedPlan apt = session.World.Layout.Plans.First();
+                            Vector3 At(float z, int floor) => apt.ToWorld(-6.9f, z, floor).ToUnity();
+                            viewAxis = Quaternion.Euler(0, apt.Yaw, 0) * Vector3.forward;
+                            StandAndLook(gc, At(-4.8f, 0), At(2f, 1));
+                            yield return Seconds(.6f);
+                            yield return Film(1, angle, false, false, Key.W, Key.LeftAlt);
+                            yield return Film(95, angle, false, false, Key.W);
+                            yield return Film(14, angle);
+                            Check(player.transform.position.y > At(2f, 1).y - .3f, "Climbed to the landing with the walk binding");
+                            StandAndLook(gc, At(2.15f, 1), At(-4.8f, 0));
+                            yield return Seconds(.6f);
+                            yield return Film(92, angle, false, false, Key.W);
+                            yield return Film(1, angle, false, false, Key.LeftAlt);
+                            yield return Film(15, angle);
+                            Check(player.transform.position.y < At(-4.8f, 0).y + .45f, "Walked back down to the hall");
+                        }
+                        if (part == "sill")
+                        {
+                            var house = session.World.Layout.Plans.First();
+                            Vector3 near = house.Origin.ToUnity();
+                            StandAndLook(gc, Ground(gc, near + forward * 9f), near);
+                            yield return Seconds(1f);
+                            var candidates = session.World.Layout.Plans.OrderBy(h => (h.Origin.ToUnity() - near).sqrMagnitude)
+                                .SelectMany(h => PlanWindows.On(h.Plan, 0).Where(w => !w.Fixed).Select(w => new WindowSite(h, w)))
+                                .Where(w => WindowPane.At(w.Key) != null && session.Windows.TryWay(w, true, session.Windows.Ground, out _, out _, out _)).Take(1).ToArray();
+                            Check(candidates.Length > 0, "A ground floor window has clear landings on both sides");
+                            if (candidates.Length > 0)
+                            {
+                                WindowSite window = candidates[0];
+                                yield return AtWindow(gc, window, true, .9f);
+                                WindowPane pane = WindowPane.At(window.Key);
+                                gc.UseWindow(pane);
+                                for (int i = 0; i < 180 && !WindowRules.Open(session.World.WindowAt(window.Key)); i++)
+                                {
+                                    gc.EaseWindow(pane, Time.deltaTime);
+                                    yield return null;
+                                }
+                                yield return Seconds(.75f);
+                                PlaceInside(side, window, 2.6f, 1.15f);
+                                yield return Film(8, "window");
+                                Check(gc.ClimbWindow(pane), "Began climbing through " + window.Key);
+                                yield return Film(62, "window");
+                                Check(window.Outward(session.Player.Position) > 0f && player.IsGrounded, "Came down outside the window");
+                            }
                         }
                         if (part == "actions")
                         {

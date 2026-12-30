@@ -497,8 +497,10 @@ namespace Afterfall.Presentation
             }
             transform.localRotation = Quaternion.identity;
             transform.localPosition = root;
+            if (_survivor) Support(ref pose, speed, grounded, dt);
             Apply(pose);
             SolveHands(dt); // syncs the skinned model too
+            if (_survivor && _skin != null) SettleSoles();
             // Whatever the fist does, an open umbrella stands upright over the head, tipped back a little (its shaft is +X).
             if (_umbrellaUp && _held != null)
                 _held.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f) * Quaternion.Euler(-12f, 0f, 0f) * Quaternion.Euler(0f, 0f, 90f);
@@ -603,6 +605,7 @@ namespace Afterfall.Presentation
                 pose.ArmR = new Vector3(-12f - armAmp * s * 0.22f - _crouch * 12f, -4f, 8f);
                 pose.ForeR = _grasp.Upright ? -62f - run * 20f : -42f - run * 25f;
             }
+            if (_survivor) Weight(ref pose, speed, holding, dt);
             return pose;
         }
 

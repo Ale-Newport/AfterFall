@@ -106,6 +106,7 @@ namespace Afterfall.Presentation
                 body.AddAimed(B("thigh_" + s), B("calf_" + s), thigh);
                 body.AddAimed(B("calf_" + s), B("foot_" + s), shin);
                 body.Add(B("foot_" + s), foot);
+                if (articulate) body.BindLeg(left, rig, B("thigh_" + s), B("calf_" + s), B("foot_" + s));
             }
 
             // The grip: in the right palm, turned so held items sit as they did in the procedural fist.
