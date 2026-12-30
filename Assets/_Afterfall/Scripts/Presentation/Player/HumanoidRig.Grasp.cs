@@ -191,6 +191,13 @@ namespace Afterfall.Presentation
                 weight = _atReady ? Ease((_take - .36f) / .64f) : Ease((_gunWeight - .25f) / .75f);
                 radius = .025f;
             }
+            else if (right && PullingDrawer)
+            {
+                kind = SkinnedBody.Contact.Pinch;
+                center = _actTarget;
+                weight = Env(ActionProgress, .42f, .29f) * hold;
+                closed = Mathf.Lerp(rest, .33f, weight);
+            }
             else if (surface)
             {
                 kind = SkinnedBody.Contact.Plane;

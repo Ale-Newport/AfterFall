@@ -8,6 +8,9 @@ namespace Afterfall.Presentation
         private Quaternion _atMouth;
         private float _sip;
 
+        private bool _drawer;
+        private bool PullingDrawer => _drawer && _survivor && _act == BodyAction.Reach && !_seated;
+
         private Pose TakeAtHeight(Pose standing, Vector3 target, float t)
         {
             float low = 1f - Ease((target.y - .15f) / .86f);
@@ -47,16 +50,17 @@ namespace Afterfall.Presentation
             float hit = BodyActions.Contact(_act);
             float inHand = Ease((t - .035f) / (hit - .062f));
             float outOfHand = Ease((t - (pick ? hit + .05f : .735f)) / (pick ? .415f : .26f));
+            if (PullingDrawer) outOfHand = Ease((t - .70f) / .30f);
             float w = inHand * (1f - outOfHand);
             Vector3 point = _actTarget;
             if (_act == BodyAction.Reach && NeedsFreeHand && _actPalm.sqrMagnitude > .001f)
                 point += _actPalm.normalized * .009f;
             Vector3 end = transform.InverseTransformPoint(point);
             _holdR = new HandHold(point, _actPalm, _actFingers);
-            if (_act == BodyAction.Reach && _actTrack != null && Mathf.Abs(_actPalm.y) < .25f && end.y < .96f)
+            if (PullingDrawer)
             {
                 // Retract at the elbow once a low drawer starts moving towards the body.
-                _holdR.Fingers = Vector3.Slerp(_actFingers, transform.right, .36f * w);
+                _holdR.Fingers = Vector3.Slerp(Vector3.down, -transform.right, .55f * w);
             }
             float high = Ease((end.y - 1.23f) / .56f);
             Vector3 via = Vector3.Lerp(_leaving, end, .48f) + new Vector3(.052f, .1f + .08f * high, .115f + .21f * high);
@@ -64,7 +68,7 @@ namespace Afterfall.Presentation
                 via += new Vector3(-.085f, .24f - .42f * high, -.17f);
             Vector3 path = Vector3.Lerp(Vector3.Lerp(_leaving, via, w), Vector3.Lerp(via, end, w), w);
             _ikTargetR = transform.TransformPoint(path);
-            _ikWeightR = Ease(w * 3.5f) * _actWeight;
+            _ikWeightR = Ease(w * (PullingDrawer ? 1.35f : 3.5f)) * _actWeight;
             if (pick && high > 0f)
             {
                 _holdR.Palm = Vector3.Slerp(Vector3.down, -transform.right, high);

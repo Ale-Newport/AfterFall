@@ -1,5 +1,11 @@
 # Progress log
 
+## December 30, 2026 · Pulling a drawer
+
+- Aligned the moving face with the original knobs, pinched the knob between thumb and finger and moved the bend into the knees. Both bodies can now return from the pull without the torso flipping backward. The peak palm displacement over the pull and release was 12 cm per frame at 30 Hz.
+- Recorded the actions again in the signed Mac application. A rejected take lost window focus and ignored the bindings for walking and firing. The trace checker now verifies responses on the load, weapon and work routes. See the [measurements](performance/BENCHMARKS.md).
+- All 389 PlayMode tests passed on Metal. Lint and the editor and player compile checks passed. The extracted app passed signature verification.
+
 ## December 30, 2026 · Leaving a stair rail
 
 - The final replay caught a reach back toward the last post on both flights. Blend the arm and chest out in local space and let the knee bend as the heel approaches the floor. The rest of the cast retains its existing gait.

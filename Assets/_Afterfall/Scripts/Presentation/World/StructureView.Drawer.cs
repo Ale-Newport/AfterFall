@@ -22,14 +22,20 @@ namespace Afterfall.Presentation
 
         internal HandHold DrawerKnob(float side)
         {
-            Vector3 at = new Vector3(Def.SizeX * .25f * side, DrawerY, FaceZ + (_drawer != null && _drawer.gameObject.activeInHierarchy ? .075f : .039f) + _travel);
-            return new HandHold(transform.TransformPoint(at), -transform.forward, Vector3.up);
+            Vector3 at = new Vector3(Def.SizeX * .25f * side, DrawerY, FaceZ + .039f + _travel);
+            return new HandHold(transform.TransformPoint(at), -transform.forward, Vector3.up, drawer: true);
         }
 
         internal void PullDrawer(float delay)
         {
             if (_pull != null) StopCoroutine(_pull);
             _pull = StartCoroutine(Pull(delay));
+        }
+
+        internal static float DrawerTravel(float from, float time)
+        {
+            float open = Mathf.SmoothStep(from, .191f, time / .21f);
+            return open * (1f - Mathf.SmoothStep(0f, 1f, (time - .49f) / .29f));
         }
 
         private IEnumerator Pull(float delay)
@@ -40,8 +46,10 @@ namespace Afterfall.Presentation
             float from = _travel;
             for (float time = 0f; time < .78f; time += Time.deltaTime)
             {
-                _travel = Mathf.SmoothStep(from, .155f, time / .21f) * (1f - Mathf.SmoothStep(0f, 1f, (time - .49f) / .29f));
-                _drawer.localPosition = new Vector3(0f, DrawerY, FaceZ + _travel);
+                _travel = DrawerTravel(from, time);
+                // The moving face is thicker. Start its knobs at the closed knobs,
+                // including when the player pulls again before the drawer settles.
+                _drawer.localPosition = new Vector3(0f, DrawerY, FaceZ - .036f + _travel);
                 yield return null;
             }
             _travel = 0f;

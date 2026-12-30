@@ -195,6 +195,7 @@ namespace Afterfall.Presentation
         public void PlayAction(BodyAction action, Vector3? worldTarget, System.Func<HandHold> track)
         {
             _actTrack = track;
+            _drawer = false;
             if (action == BodyAction.None)
             {
                 StopAction();
@@ -341,7 +342,15 @@ namespace Afterfall.Presentation
                         r.Pelvis.z -= stoop * .063f;
                         r.Pelvis.y -= stoop * .11f;
                         r.ChestRot.x += stoop * 12f;
-                        if (_actPalm.y < -.8f)
+                        if (PullingDrawer)
+                        {
+                            // A returning knob passes under the shoulder. Bend at the
+                            // knees instead of rotating the trunk around the knob.
+                            r.Pelvis.y -= .122f;
+                            r.ChestRot.x += 15f;
+                            r.ChestRot.y -= 9f;
+                        }
+                        else if (_actPalm.y < -.8f)
                         {
                             // Reach over the front edge of a low seat or bath. Bend the
                             // knees and let the shoulder follow the palm on the far side.

@@ -31,6 +31,44 @@ namespace Afterfall.Tests.PlayMode
         }
 
         [Test]
+        public void PullingTheTopDrawerLetsTheElbowFold([Values(false, true)] bool woman, [Values(30, 90)] int rate,
+            [Values(-1f, 1f)] float side)
+        {
+            var rig = Make(woman);
+            float dt = 1f / rate;
+            float contact = BodyActions.Duration(BodyAction.Reach) * BodyActions.Contact(BodyAction.Reach);
+            var chest = new GameObject("Chest of drawers").AddComponent<StructureView>();
+            chest.transform.SetParent(_body.transform);
+            chest.Def = _content.Buildings.Values.First(d => d.Id == "loot_drawers");
+            chest.transform.localPosition = Vector3.forward * .84f;
+            chest.transform.localRotation = Quaternion.Euler(0, 180f, 0);
+            HandHold handle = chest.DrawerKnob(side);
+            Vector3 face = Vector3.ProjectOnPlane(handle.Point, Vector3.up).normalized;
+            handle.Point = face * .45f + Vector3.up * handle.Point.y;
+            Vector3 knob = handle.Point;
+            _body.transform.forward = face;
+            rig.Animate(0, false, true, dt);
+            rig.PlayAction(BodyAction.Reach, knob, () => handle);
+            Vector3 left = rig.GripPoint(false), right = rig.GripPoint(true);
+            float peak = 0f, gap = 0f;
+            for (int i = 1; i <= rate; ++i)
+            {
+                float t = i * dt - contact;
+                if (t > dt) handle.Point = knob - handle.Palm * StructureView.DrawerTravel(0f, t - dt);
+                rig.Animate(0, false, true, dt);
+                Vector3 l = rig.GripPoint(false), r = rig.GripPoint(true);
+                if (t >= 0f && t < dt) gap = Vector3.Distance(r, knob);
+                float travel = Mathf.Max(Vector3.Distance(left, l), Vector3.Distance(right, r));
+                if (t > 0) peak = Mathf.Max(peak, travel);
+                left = l;
+                right = r;
+            }
+            TestContext.WriteLine($"{rig.ModelName} side {side} {rate} Hz, drawer peak {peak * 100:F1} cm, gap {gap * 100:F1} cm");
+            Assert.Less(gap, .015f);
+            Assert.Less(peak, rate == 30 ? .14f : .06f);
+        }
+
+        [Test]
         public void AReachComesToRestAtTheGameplayContact([Values(false, true)] bool woman, [Values(.07f, .9f, 1.82f)] float height)
         {
             var rig = Make(woman);

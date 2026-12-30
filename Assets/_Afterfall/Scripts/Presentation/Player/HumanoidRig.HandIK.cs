@@ -10,12 +10,14 @@ namespace Afterfall.Presentation
     public struct HandHold
     {
         public Vector3 Point, Palm, Fingers;
+        public bool Drawer;
 
-        public HandHold(Vector3 point, Vector3 palm, Vector3 fingers)
+        public HandHold(Vector3 point, Vector3 palm, Vector3 fingers, bool drawer = false)
         {
             Point = point;
             Palm = palm;
             Fingers = fingers;
+            Drawer = drawer;
         }
 
         public bool Oriented => Palm.sqrMagnitude > 1e-6f && Fingers.sqrMagnitude > 1e-6f;
@@ -132,6 +134,7 @@ namespace Afterfall.Presentation
             if (_actTrack != null && _act != BodyAction.None)
             {
                 HandHold h = _actTrack();
+                _drawer = h.Drawer;
                 _actTarget = h.Point;
                 _actPalm = h.Palm;
                 _actFingers = h.Fingers;
@@ -229,7 +232,7 @@ namespace Afterfall.Presentation
                 // A hand close in with the elbow folded (a ladder's rungs) needs more passes to settle.
                 bool gun = TwoHandsOnGun;
                 bool strikes = _strokeWeight > 0f;
-                int passes = AtEye || AtWater || _sip > 0f ? 8 : _survivor && _act == BodyAction.PickUp ? 5 : _climbing || _act == BodyAction.OpenDoor ? 5 : gun || strikes ? 6 : 2;
+                int passes = AtEye || AtWater || _sip > 0f ? 8 : _survivor && (_act == BodyAction.PickUp || PullingDrawer) ? 5 : _climbing || _act == BodyAction.OpenDoor ? 5 : gun || strikes ? 6 : 2;
                 float most = _act == BodyAction.Bat ? MostMissedWithABat : MostMissed;
                 // With the arm folded right up a whole correction overshoots, from one side to the other.
                 float both = _climbing ? 0.7f : _act == BodyAction.Scoop ? 0.5f : 1f;
@@ -281,7 +284,7 @@ namespace Afterfall.Presentation
             else
             {
                 if (_ikWeightL > 0.001f) LeanToward(_armL, _foreL, false, targetL, _ikWeightL);
-                if (_ikWeightR > 0.001f) LeanToward(_armR, _foreR, true, targetR, _ikWeightR);
+                if (_ikWeightR > 0.001f && !PullingDrawer) LeanToward(_armR, _foreR, true, targetR, _ikWeightR);
             }
             if (_ikWeightL > 0.001f) SolveArm(_armL, _foreL, false, targetL, _ikWeightL);
             if (_ikWeightR > 0.001f) SolveArm(_armR, _foreR, true, targetR, _ikWeightR);

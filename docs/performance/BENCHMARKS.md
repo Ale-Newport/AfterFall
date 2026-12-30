@@ -52,7 +52,7 @@ Added two control routes with the same original player presentation. `work` has 
 | Shotgun sequence | 51.3 → 21.8 cm | 50.8 → 20.1 cm |
 | Rifle sequence | 52.2 → 24.7 cm | 51.7 → 22.4 cm |
 
-Take the larger movement of the two grip markers, excluding cuts between cases. This measures hand speed and discontinuities together. Some movements are faster now. For example, the drawer has a full pull and release and peaks at 32.5 and 30.9 cm, up from 17.7 and 17.0 cm reaching to the lid. The closer handle changes the approach on four frames of the work route. The action clock and contact fraction are unchanged. The other three routes matched every recorded action state.
+Take the larger movement of the two grip markers, excluding cuts between cases. This measures hand speed and discontinuities together. The first drawer pull peaked at 32.5 and 30.9 cm, up from 17.7 and 17.0 cm reaching to the lid. See the corrected pull below. The closer handle changes the approach on four frames of the work route. The action clock and contact fraction are unchanged. The other three routes matched every recorded action state.
 
 In 60 Hz PlayMode samples, the six pickup targets at 7, 90 and 182 cm came within 1.0 mm of the grip marker. The torso dropped 43 cm on the low reach. During reload the support marker came within 20.6–23.2 mm of the feed point, leaving space for the cartridge or magazine. Barrel error after settling was below 0.1°. A first pass swung the butt into the shoulder on reload. Keeping it in front of the shoulder and rotating around the stock corrected this. In the 30 Hz axe test the other hand now catches the shaft during the rise, with a peak step of 33.4 cm. The short windup and equipment changes are still quick. The test does not measure continuous finger clearance on a moving tool.
 
@@ -91,6 +91,14 @@ Replaying the four increments together at `d52e72c0` showed that the elbow could
 These measurements use the same route, buttons, cameras and 30 Hz clock. They include the free arm swing. The 20 cm check separates a reversal from a fast but continuous return during this short window. It does not measure the initial grasp. The updated ankle and toe table above includes the repeat of the low camera. Across 138 support intervals the maximum drift remained 0.14 mm. The apartment scene measured up to 4 cm marker error and 7° of palm error over 244 frames of rail contact. The elbow can still be close to full extension.
 
 Eight new PlayMode cases sample eight gait phases each, on both bodies, on either side of the stairs, at 30 and 90 Hz. The largest single step after release was 12.2 cm at 30 Hz and 5.1 cm at 90 Hz. The last held marker was at most 3.7 cm away. All 381 Metal tests passed. The local package passed deep strict verification after extraction.
+
+### Pulling a drawer
+
+The replay at `07a322a0` exposed a backward tilt of the chest when the moving knob came under the shoulder. Frame 26 on survivor_m and frame 24 on survivor_f showed the free arm traveling 32.4 and 30.9 cm in one tick respectively. The moving face also displaced the knob 36 mm on the first frame of the pull. The closed and moving knobs now start together. The character bends at the knees and draws back the elbow.
+
+At the same 30 Hz, peaks across the entire drawer reach fell to 15.6 and 14.8 cm. Both now occur on the approach at frame 13. From frame 18 through 29, covering the pull and release, the peaks were 12.0 and 11.4 cm. The measurements use the larger root-relative displacement of the two grip markers, not the position of a fingertip. Eight PlayMode cases on both sides of the chest put the right grip within 9 mm of the knob at the gameplay contact. Peak travel after contact measured at most 11.6 cm at 30 Hz and 4.3 cm at 90 Hz. All 389 Metal cases passed.
+
+One rejected take had zero focused frames out of 455. The trace showed the intended keys but the player stayed in place with the can and missed shots. The new response checks reject this recording. On the repeats the bottle samples preceding `actions,work,weapons,load` were fully focused with 480 and 479 frames. Mean / p95 measured 8.3 / 8.8 ms and 8.4 / 8.9 ms respectively, at full 1280 × 720 resolution. Both players moved with the can, opened the door, fired and reloaded all three weapons. The signed ZIP passed deep strict verification after extraction.
 
 ### Full macOS run at `d52e72c0`
 
