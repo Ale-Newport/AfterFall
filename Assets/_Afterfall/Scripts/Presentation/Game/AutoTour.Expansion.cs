@@ -727,12 +727,24 @@ namespace Afterfall.Presentation
                     {
                         railFrames++;
                         railGap = Mathf.Max(railGap, Vector3.Distance(gc.Player.Rig.GripPoint(rr), rail.Point));
-                        railPalm = Mathf.Max(railPalm, Vector3.Angle(gc.Player.Rig.PalmDirection(rr), Vector3.down));
+                        railPalm = Mathf.Max(railPalm, Vector3.Angle(gc.Player.Rig.PalmDirection(rr), rail.Palm));
                         if (!railShot)
                         {
                             railShot = true;
-                            gc.CameraRig.Look(gc.Player.transform.eulerAngles.y + (rr ? 70f : -70f), 12f);
-                            yield return Capture("51a_hand_on_the_stair_rail");
+                            // Movement is camera-relative. Turning the follow camera here would steer
+                            // the survivor into the wall and switch the hand under observation.
+                            Camera close = SideCamera(gc);
+                            try
+                            {
+                                Transform body = gc.Player.transform;
+                                close.nearClipPlane = .015f;
+                                close.fieldOfView = 36f;
+                                Vector3 eye = rail.Point + body.right * (rr ? .24f : -.24f) + body.forward * .43f + Vector3.up * .32f;
+                                Look(close, eye, rail.Point);
+                                close.enabled = true;
+                                yield return Capture("51a_hand_on_the_stair_rail");
+                            }
+                            finally { Destroy(close.gameObject); }
                             continue;
                         }
                     }
@@ -745,8 +757,8 @@ namespace Afterfall.Presentation
             float y1 = gc.Player.transform.position.y - apt.Origin.Y;
             Check(Mathf.Abs(y1 - plan.FloorY(1)) < 0.3f, $"Walked up the first flight to the first floor (height {y1:0.00} m, floor at {plan.FloorY(1):0.00} m)");
             // The flight's only rail is on its inner side (the outer wall has none): the hand on that side takes it.
-            Check(railFrames > 10 && railGap < 0.08f && railPalm < 40f,
-                $"Held the handrail going up ({(railRight ? "right" : "left")} hand, held for {railFrames} frames, at worst {railGap * 100f:0} cm from the rail and the palm {railPalm:0}° from down)" +
+            Check(railFrames > 10 && railGap < 0.01f && railPalm < 12f,
+                $"Held the handrail going up ({(railRight ? "right" : "left")} hand, held for {railFrames} frames, at worst {railGap * 1000f:0.0} mm from the rail and the palm {railPalm:0}° from the rail normal)" +
                 (inHand != null ? $" (the hand held the {inHand})" : ""));
             StandAndLook(gc, At(-5.4f, 2.1f, 1), At(-5.4f, -4f, 2));
             gc.CameraRig.Look(Facing(0f, -1f), 10f);

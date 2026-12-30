@@ -43,9 +43,12 @@ namespace Afterfall.Presentation
         private ArmPose _fromLeft, _fromRight;
         private Quaternion _fromChest;
 
-        private void ChangeHands()
+        private bool _changingGun;
+
+        private void ChangeHands(bool weapon = false)
         {
             if (!_survivor || _skin == null) return;
+            _changingGun = weapon;
             _carryChange = 0f;
             _fromChest = _chest.localRotation;
             _fromLeft.Remember(_armL, _foreL, _wristL);
@@ -55,13 +58,13 @@ namespace Afterfall.Presentation
         private void EaseIntoHold(float dt)
         {
             if (_carryChange >= 1f) return;
-            float rate = _act == BodyAction.Shoot ? 13f : _act == BodyAction.None ? 5.5f :
+            float rate = _act == BodyAction.Shoot ? 13f : _act == BodyAction.None ? (_changingGun ? 2.65f : 5.5f) :
                 1f / Mathf.Clamp(BodyActions.Duration(_act) * BodyActions.Contact(_act) * .78f, .07f, .19f);
             _carryChange = _seated || _climbing ? 1f : Mathf.MoveTowards(_carryChange, 1f, dt * rate);
             float k = _strokeTwo && _strokeWeight > 0f ? _carryChange : Ease(_carryChange);
             _chest.localRotation = Quaternion.Slerp(_fromChest, _chest.localRotation, k);
             if (!RaisingTool) _fromLeft.EaseInto(_armL, _foreL, _wristL, k);
-            _fromRight.EaseInto(_armR, _foreR, _wristR, k);
+            if (!RaisingTool) _fromRight.EaseInto(_armR, _foreR, _wristR, k);
             _skin.Sync();
         }
 

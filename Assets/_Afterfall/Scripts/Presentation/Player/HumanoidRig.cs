@@ -303,6 +303,12 @@ namespace Afterfall.Presentation
             _usingItem = inUse && item != null;
             string id = item == null ? "" : item.Id;
             if (read == _heldOpen && id == _heldItem) return;
+            if (item != null && _stowing != null)
+            {
+                _stowing.gameObject.SetActive(false);
+                Destroy(_stowing.gameObject);
+                _stowing = null;
+            }
             _heldItem = id;
             _heldOpen = read;
             if (_held != null)
@@ -316,7 +322,7 @@ namespace Afterfall.Presentation
                 _feed = null;
             }
             _take = 0f;
-            ChangeHands();
+            ChangeHands(_gun || item?.Firearm != null);
             _grasp = default;
             _held = null;
             _umbrellaUp = _gun = false;

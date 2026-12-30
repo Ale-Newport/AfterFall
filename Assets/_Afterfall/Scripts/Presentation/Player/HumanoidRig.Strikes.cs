@@ -169,6 +169,8 @@ namespace Afterfall.Presentation
                 return;
             }
             float t = _strokeAt;
+            bool chop = _survivor && _skin != null && _strokeFor == BodyAction.Chop;
+            if (chop) s.Load = new Grasp(.205f, .185f, .205f, 14f, 111f, 12f);
             const float follow = 0.16f, end = 0.94f;
             _strokeWeight = Ease(t / (s.Drawn * 0.75f)) * (1f - Ease((t - contact - follow * 0.8f) / (end - contact - follow * 0.8f)));
             if (_act != BodyAction.None) _strokeWeight *= _actWeight;
@@ -216,7 +218,7 @@ namespace Afterfall.Presentation
 
             Grasp now;
             if (t < s.Drawn) now = load;
-            else if (t < contact) now = Between(load, hit, Mathf.Pow((t - s.Drawn) / (contact - s.Drawn), 1.55f), !s.Straight);
+            else if (t < contact) now = Between(load, hit, Mathf.Pow((t - s.Drawn) / (contact - s.Drawn), chop ? 1.12f : 1.55f), !s.Straight);
             else
             {
                 float after = Mathf.Clamp01((t - contact) / (follow * (s.Straight ? 0.5f : 1.3f)));
@@ -227,7 +229,16 @@ namespace Afterfall.Presentation
             _held.localRotation = Quaternion.Slerp(_atRest, Quaternion.Euler(s.Cock, 0f, 0f) * Quaternion.Euler(0f, -90f, 0f), _strokeWeight);
             _ikTargetR = transform.TransformPoint(pivot + now.Fist);
             float solved = _strokeWeight;
-            if (s.Other != 0f && _strokeWeight < 1f)
+            if (RaisingTool)
+            {
+                // Both hands start at their last visible positions. Interpolating the arm rotations
+                // again after solving would stall the first frames and rush the top of the lift.
+                float u = Mathf.Clamp01(_strokeAt / .288f);
+                _ikTargetR = Vector3.Lerp(transform.TransformPoint(_leaving), _ikTargetR, Mathf.Lerp(u, Ease(u), .28f)) +
+                    transform.forward * (.105f * Mathf.Sin(u * Mathf.PI));
+                solved = 1f;
+            }
+            else if (s.Other != 0f && _strokeWeight < 1f)
             {
                 // Taken up and let down for both hands, the fist goes its way exactly, so that the other hand finds the shaft;
                 // with a long one it passes round the hip.
@@ -273,10 +284,10 @@ namespace Afterfall.Presentation
             if (RaisingTool)
             {
                 float u = Mathf.Clamp01(_strokeAt / .288f);
-                float lift = Mathf.Lerp(u, Ease(u), .42f);
-                Vector3 via = transform.TransformPoint(new Vector3(-.115f, 1.32f, .55f));
-                Vector3 up = transform.TransformPoint(new Vector3(.095f, 1.67f, .17f));
-                Vector3 end = Vector3.Lerp(up, _ikTargetL, Ease((u - .53f) / .47f));
+                float lift = Mathf.Lerp(u, Ease(u), .20f);
+                Vector3 via = transform.TransformPoint(new Vector3(-.045f, 1.25f, .33f));
+                Vector3 up = transform.TransformPoint(new Vector3(.185f, 1.67f, .115f));
+                Vector3 end = Vector3.Lerp(up, _ikTargetL, Ease((u - .76f) / .24f));
                 _ikTargetL = Vector3.Lerp(Vector3.Lerp(transform.TransformPoint(_leavingL), via, lift),
                     Vector3.Lerp(via, end, lift), lift);
                 _ikWeightL = 1f;

@@ -120,7 +120,7 @@ namespace Afterfall.Presentation
             if (_stowing != null) Destroy(_stowing.gameObject);
             _stowing = _held;
             // Keep the weapon with the retreating hand until it reaches the hip.
-            Destroy(_stowing.gameObject, .113f);
+            Destroy(_stowing.gameObject, .24f);
         }
     }
 }

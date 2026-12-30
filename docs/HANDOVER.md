@@ -12,6 +12,15 @@ Take AFTERFALL as far as it will go: production quality in the spirit of a big o
 2. The newest section of [PROGRESS.md](PROGRESS.md), then [ARCHITECTURE.md](ARCHITECTURE.md) and [TESTING.md](TESTING.md).
 3. `.claude/handover/` in the main checkout (kept out of git): the findings, tasks, reports and tools this page names.
 
+## December 30 · Second camera pass
+
+The control for this pass is the previously delivered Mac build at `b20292e5`. Local recordings live under `Builds/Polish/`.
+
+- [x] Measure both boots in the player camera on the first flight and both palms against the rail during the climb and the descent. Check the last 18 walking frames on either side of the landing.
+- [x] Verified the close-up, axe, three weapon changes and both sets of nine recordings. The normal-clock apartment and combat scenes passed. The full Metal run passed 413 tests and the focused run passed 121 after adjusting the end of the lift. The 3,248 headless tests, lint and both compile checks passed.
+- [ ] Distinguish office and civic interiors by use and address. Repeat the two 21-walk surveys.
+- [ ] Package and run the final Mac player. Repeat the fixed-scale measurements with full window focus at Ashford, Eastgate, Pinecrest and Northgate.
+
 ## December 30 · Close camera review
 
 Work in this section comes before section 5. Keep the four increments separate on main.

@@ -1,5 +1,34 @@
 # Reconstruction benchmarks
 
+## December 30, 2026 · Second camera pass
+
+The control is the previous Mac delivery (`b20292e5`, code `04e88901`). Motion uses the same Millbrook Valley player, Survival seed 20261107, 1280 × 720, 30 Hz and input sequence. Local media, traces and reports are under `Builds/Polish/`. The recorder queues virtual input through the usual bindings even if a window loses focus. Timing runs count actual foreground frames independently.
+
+### Stair rail and camera
+
+In the first pass the marker approached the rail but the palm still lay flat across a sloping section. Measuring the skinned hand revealed up to 15.44 mm of intrusion at the palm. Raising the hand alone still let the thumb enter the metal on the way up. The final hold uses the normal and upper face of the actual 50 mm square section. Solve the arm after a lateral weight shift and allow 2 mm between the open grip socket and the contact surface.
+
+The eight PlayMode combinations bake ten poses each, covering both hands, bodies and directions on a 3.2 m rise over 5.4 m. The nearest palm vertex measured −0.53 to −0.44 mm on survivor_m and +0.34 to +0.46 mm on survivor_f. No digit went deeper. These are signed distances of the nearest skin vertices, not a triangle collision test. On the normal-clock apartment walk, the right hand held for 70 measured frames and the grip marker was at most 2.8 mm from the target. A separate close camera avoids steering the survivor off the flight to take the picture.
+
+The first framing trial still lost a toe at the foot of the stairs. After the lens and pivot adjustment all 436 follow-camera frames across the two survivors projected both toes inside the viewport. The lowest projection was 11.8% of the image height above the lower edge. This checks framing. The replay also checks for occlusion by walls and stairs. Each flight contributed 64 firm holds per body. The worst marker distances up/down were 2.02/2.11 mm on survivor_m and 2.02/2.13 mm on survivor_f. Each body had 24 loaded intervals and 170 loaded frame samples in the barrier and stair route. The peak movement of a planted ankle or toe was 0.14 mm on both bodies. The maximum palm travel per frame on release was 11.7 cm.
+
+### Arm transitions
+
+Peak travel of either grip in one frame relative to the moving body, in centimeters. For the axe, the lift spans frames 224–230 and the downswing spans frames 231–235. The side recording widens for the axe head. The gun camera crosses to the other shoulder to keep the tree out of the line of sight. Neither angle affects the world-space measurement.
+
+| Transition | Male control | Male revised | Female control | Female revised |
+|---|---:|---:|---:|---:|
+| Draw and aim a pistol together | 28.6 | 15.7 | 27.7 | 15.0 |
+| Raise the pistol from ready | 17.6 | 11.4 | 17.6 | 11.4 |
+| Draw shotgun | 21.8 | 10.6 | 20.1 | 9.8 |
+| Stow shotgun | 21.1 | 10.4 | 20.0 | 9.8 |
+| Draw rifle | 24.7 | 12.1 | 22.4 | 10.9 |
+| Stow rifle | 23.6 | 11.6 | 22.2 | 10.9 |
+| Lift axe | 32.2 | 17.2 | 32.3 | 16.5 |
+| Swing to contact | 35.0 | 20.7 | 34.6 | 20.7 |
+
+An intermediate lift still had a 22.3 cm step on the female body in the standalone take. The forward grip position reduced the peak across eight starting phases and headings per body to 16.8 cm in PlayMode. Both standalone player captures are included above. Timing during recording and any background samples are excluded from performance results.
+
 ## December 30, 2026 · Close camera review
 
 ### Hand contact

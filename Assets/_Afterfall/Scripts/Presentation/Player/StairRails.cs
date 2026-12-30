@@ -14,6 +14,14 @@ namespace Afterfall.Presentation
         /// <summary>Height of a rail's centre above the stair line (as drawn); a palm on it sits a little higher.</summary>
         public const float RailHeight = 0.95f;
 
+        // Match the top face of PlanBuilder.SlopedRail at this horizontal position.
+        // On an incline a flat hand would drive the thumb through the steel.
+        internal static HandHold Top(Vector3 center, Vector3 slope, Vector3 across)
+        {
+            Vector3 palm = Vector3.ProjectOnPlane(Vector3.down, slope).normalized;
+            return new HandHold(center + Vector3.up * (.025f / -palm.y), palm, across);
+        }
+
         /// <summary>A rail further to the side than this (metres, from the body's centre) is out of a hand's reach.</summary>
         public const float MaxLateral = 0.8f;
 
@@ -49,7 +57,7 @@ namespace Afterfall.Presentation
                 if (Mathf.Abs(y - (y0 + along * p.FloorHeight)) > 0.45f) continue;
                 float dz = zAhead - z;
                 float zr = Mathf.Clamp(z + (Mathf.Abs(dz) > 0.05f ? Mathf.Sign(dz) * Lead : 0f), z0, z1);
-                float yr = y0 + (zr - s.ZStart) / (s.ZEnd - s.ZStart) * p.FloorHeight + RailHeight + 0.03f;
+                float yr = y0 + (zr - s.ZStart) / (s.ZEnd - s.ZStart) * p.FloorHeight + RailHeight;
                 foreach (float xr in new[] { xa, xb })
                 {
                     // Against an outer wall there is no rail (as drawn).
@@ -60,11 +68,42 @@ namespace Afterfall.Presentation
                     found = true;
                     Vector3 point = World(building, xr, yr, zr);
                     Vector3 away = Flat(World(building, xr + Mathf.Sign(xr - x), yr, zr) - point);
-                    hold = new HandHold(point, Vector3.down, away.sqrMagnitude > 1e-6f ? away.normalized : Flat(forward));
+                    Vector3 slope = World(building, xr, y0 + p.FloorHeight, s.ZEnd) - World(building, xr, y0, s.ZStart);
+                    hold = Top(point, slope, away.sqrMagnitude > 1e-6f ? away.normalized : Flat(forward));
                     right = Vector3.Dot(point - position, Vector3.Cross(Vector3.up, forward)) > 0f;
                 }
             }
             return found;
+        }
+
+        // Follow the slope through the floor opening. At the bottom the back wall
+        // leaves too little room to trail the player, so look down over the landing.
+        internal static float Framing(PlacedPlan building, Vector3 feet, float yaw, out float pitch)
+        {
+            pitch = 0f;
+            if (building == null) return 0f;
+            building.ToPlan(feet.ToSim(), out float x, out float z, out _);
+            BuildingPlan p = building.Plan;
+            float y = feet.y - building.Origin.Y;
+            float facing = Mathf.Cos((yaw - building.Yaw) * Mathf.Deg2Rad);
+            float best = 0f;
+            foreach (PlanStair s in p.Stairs)
+            {
+                float length = Mathf.Abs(s.ZEnd - s.ZStart);
+                float sign = Mathf.Sign(s.ZEnd - s.ZStart);
+                float along = (z - s.ZStart) * sign;
+                float across = Mathf.Max(Mathf.Min(s.X0, s.X1) - x, x - Mathf.Max(s.X0, s.X1));
+                float above = y - p.FloorY(s.FromFloor) - Mathf.Clamp01(along / length) * p.FloorHeight;
+                float near = Mathf.InverseLerp(.25f, -.25f, across) * Mathf.InverseLerp(.8f, .4f, Mathf.Abs(above)) *
+                    Mathf.InverseLerp(2.9f, 1.15f, Mathf.Max(-along, along - length));
+                if (near <= best) continue;
+                best = near;
+                float slope = Mathf.Atan2(p.FloorHeight, length) * Mathf.Rad2Deg;
+                float wall = p.Depth * .5f + z * sign - .3f;
+                float overhead = Mathf.SmoothStep(62f, -slope * .43f, Mathf.InverseLerp(.9f, 3.25f, wall));
+                pitch = Mathf.Lerp(slope + 7f, overhead, Mathf.Clamp01(facing * sign));
+            }
+            return best * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.6f, .96f, Mathf.Abs(facing)));
         }
 
         /// <summary>A plan-frame point at height <paramref name="y"/> above the building's origin, in world space.</summary>

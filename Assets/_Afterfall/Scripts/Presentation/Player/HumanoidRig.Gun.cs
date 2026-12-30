@@ -19,11 +19,11 @@ namespace Afterfall.Presentation
         private Quaternion _atRest = Quaternion.identity;
         private Vector3 _muzzle, _support;
         private Vector3 _gunDirection = Vector3.forward, _gunPivot;
-        private float _gunWeight, _gunPitch, _gunYaw, _recoil;
+        private float _gunReady, _gunWeight, _gunPitch, _gunYaw, _recoil;
         private Quaternion _handInWrist = Quaternion.identity;
 
-        /// <summary>How far the held firearm is raised (1: on the line of aim).</summary>
-        public float GunRaised => _gunWeight;
+        /// <summary>Readiness to skip the shot wind-up, independent of the visual lift.</summary>
+        public float GunRaised => _gunReady;
 
         /// <summary>The end of the held firearm's barrel (world); the hand when it is no firearm.</summary>
         public Vector3 Muzzle => _gun && _held != null ? _held.TransformPoint(_muzzle) : Hand.position;
@@ -42,7 +42,7 @@ namespace Afterfall.Presentation
         private void SetGun(ItemDefinition item, ItemModelMeshes.Built kit)
         {
             _gun = item?.Firearm != null && kit != null;
-            _gunWeight = _recoil = _loading = _loadT = 0f;
+            _gunReady = _gunWeight = _recoil = _loading = _loadT = 0f;
             _atReady = false;
             _feed = null;
             _atRest = _held.localRotation;
@@ -63,7 +63,9 @@ namespace Afterfall.Presentation
             bool up = _gun && _held != null && !_seated && !_climbing && _swing < 0f && free && (_gunAsked || shooting);
             if (!_gunAsked && shooting) _gunDirection = transform.forward;
             _gunAsked = false;
-            _gunWeight = Mathf.MoveTowards(_gunWeight, up ? 1f : 0f, dt / (up ? RaiseSeconds : LowerSeconds));
+            // Keep the input window for a quick shot independent of the longer visual lift.
+            _gunReady = Mathf.MoveTowards(_gunReady, up ? 1f : 0f, dt / (up ? RaiseSeconds : LowerSeconds));
+            _gunWeight = Mathf.MoveTowards(_gunWeight, up ? 1f : 0f, dt / (up ? (_survivor && !shooting ? .21f : RaiseSeconds) : LowerSeconds));
             _recoil *= Mathf.Exp(-13f * dt);
             _atReady = _survivor && _skin != null && _gun && _held != null && !_seated && !_climbing && !_down && !_dead &&
                 _swing < 0f && (free || _act == BodyAction.Reload) && !_railDrivesL && !_railDrivesR;

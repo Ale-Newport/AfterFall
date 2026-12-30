@@ -220,6 +220,34 @@ namespace Afterfall.Presentation
             if (_gc.Settings.CameraShake) _shake = Mathf.Max(_shake, amount);
         }
 
+        private float _stairs, _stairPitch;
+
+        private void FrameStairs(float dt)
+        {
+            PlayerCharacter p = _gc.Player;
+            bool walking = FollowsSurvivor && !_vehicle && !p.Abed && !p.IsCrouching &&
+                !_gc.Session.Player.Vitals.IsDead && !_gc.AimingGun;
+            float pitch = 0f;
+            float amount = walking ? StairRails.Framing(p.StairBuilding, p.transform.position, _yaw, out pitch) : 0f;
+            if (amount <= 0f && _stairs <= 0f) return;
+            if (amount > 0f) _stairPitch = _stairs <= 0f ? pitch : Mathf.MoveTowards(_stairPitch, pitch, 152f * dt);
+            _stairs = _flight || _vehicle ? 0f : Mathf.MoveTowards(_stairs, amount, dt * 5f);
+            float blend = _stairs * (1f - _aim);
+            LensSettings lens = _thirdPerson.Lens;
+            float normal = _gc.Settings.FieldOfView;
+            lens.FieldOfView = Mathf.Lerp(normal, Mathf.Max(normal, 66f), blend) - AimNarrows * Mathf.SmoothStep(0f, 1f, _aim);
+            _thirdPerson.Lens = lens;
+            if (_flight || _vehicle)
+            {
+                _follow.Damping = new Vector3(.1f, .25f, .3f);
+                return;
+            }
+            _follow.ShoulderOffset = Vector3.Lerp(Vector3.Lerp(RestShoulder, AimShoulder, Mathf.SmoothStep(0f, 1f, _aim)),
+                new Vector3(.21f, 0f, 0f), blend);
+            _follow.VerticalArmLength = .25f * (1f - blend);
+            _follow.Damping = Vector3.Lerp(new Vector3(.1f, .25f, .3f), Vector3.one * .035f, blend);
+        }
+
         private void LateUpdate()
         {
             if (_gc?.Player == null) return;
@@ -231,7 +259,7 @@ namespace Afterfall.Presentation
             }
             else
             {
-                _target.position = Vector3.Lerp(_target.position, Anchor(dt), 1f - Mathf.Exp(-20f * dt));
+                _target.position = Vector3.Lerp(_target.position, Anchor(dt) - Vector3.up * (.65f * _stairs * (1f - _aim)), 1f - Mathf.Exp(-20f * dt));
             }
 
             if (!TacticalActive && _gc.LookInputActive)
@@ -250,9 +278,12 @@ namespace Afterfall.Presentation
             }
             AimView(dt);
             DriveView(dt);
-            _follow.CameraDistance = _flight ? _distance : Mathf.Lerp(_follow.CameraDistance, WantedDistance, 1f - Mathf.Exp((_aim > 0f ? -18f : -10f) * dt));
+            FrameStairs(dt);
+            _follow.CameraDistance = _flight ? _distance : Mathf.Lerp(_follow.CameraDistance, Mathf.Lerp(WantedDistance, Mathf.Min(WantedDistance, 2.7f), _stairs), 1f - Mathf.Exp((_aim > 0f ? -18f : -10f) * dt));
 
-            Quaternion rot = Quaternion.Euler(_pitch, _yaw, 0);
+            // Keep user pitch changes relative to the stair view and give the original view back on exit.
+            float pitch = _stairs <= 0f ? _pitch : Mathf.Clamp(_pitch + (_stairPitch - 12f) * _stairs * (1f - _aim), -65f, 78f);
+            Quaternion rot = Quaternion.Euler(pitch, _yaw, 0);
             if (_shake > 0f && dt > 0f)
             {
                 _shake = Mathf.Max(0f, _shake - dt * 2.5f);

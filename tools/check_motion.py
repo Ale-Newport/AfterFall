@@ -48,6 +48,42 @@ def stair_releases(frames):
     return peaks
 
 
+def check_stair_view(frames):
+    """A positive projection alone is insufficient if either boot lies outside the image."""
+    for moving, group in groupby(frames, lambda f: f["view"] == "player" and f["keys"] == "W"):
+        if not moving:
+            continue
+        walk = list(group)
+        gaps = [float(f["railGap"]) for f in walk if float(f["railGap"]) >= 0]
+        if len(gaps) < 30 or max(gaps) >= .01:
+            raise ValueError(f"Stair contact missing or too far from the rail at {walk[0]['frame']}")
+        print(f"Rail max {max(gaps) * 1000:.2f} mm over {len(gaps)} frames")
+    for f in frames:
+        if f["view"] != "player":
+            continue
+        for foot in ("vl", "vr"):
+            x, y, z = (float(f[foot + k]) for k in "xyz")
+            if not (.01 < x < .99 and .01 < y < .99 and z > 0):
+                raise ValueError(f"Boot {foot} outside the follow shot at {f['frame']}")
+
+
+def check_transitions(frames):
+    guns = {"pistol", "shotgun", "assault_rifle"}
+    for i, f in enumerate(frames):
+        if i and frames[i - 1]["item"] == f["item"]:
+            continue
+        if f["action"] == "Chop":
+            end, limit = 7, .205
+        elif f["item"] in guns or (i and frames[i - 1]["item"] in guns):
+            end, limit = 12, .17
+        else:
+            continue
+        peak, frame, side = palm_peak(frames, range(max(i, 1), min(i + end, len(frames))))
+        print(f"Change at {i} peak {peak * 100:.1f} cm at {frame} ({side})")
+        if peak >= limit:
+            raise ValueError(f"Hand jumped during the change at {i}")
+
+
 def check_work(frames):
     walk = [(float(f["x"]), float(f["z"])) for f in frames
             if f["item"] == "jerrycan" and f["keys"] == "W"]
@@ -74,7 +110,7 @@ def check_firearms(frames):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("trace", help="steps, traverse, treads, work, weapons or load CSV")
+    parser.add_argument("trace", help="motion reel CSV")
     parser.add_argument("--control", help="same sequence, body, world and inputs")
     args = parser.parse_args()
     frames = read_trace(args.trace)
@@ -82,9 +118,20 @@ def main():
     fields = ("view", "keys", "aim", "fire")
     if control and (len(control) != len(frames) or any(t[k] != f[k] for t, f in zip(control, frames) for k in fields)):
         raise ValueError("Control does not match the capture")
+    if frames[0]["view"] == "window":
+        travel = dist(*([float(f[k]) for k in "xz"] for f in (frames[0], frames[-1])))
+        if travel < 1 or frames[-1]["grounded"] != "True":
+            raise ValueError("The survivor did not land beyond the window")
+        print(f"Window crossing {travel:.2f} m")
+        return
     if any(f["item"] == "jerrycan" for f in frames):
+        if any(f["view"] == "right" for f in frames):
+            return check_transitions(frames)
         return check_work(frames)
+    if any(f["action"] == "Chop" for f in frames):
+        return check_transitions(frames)
     if any(f["keys"] == "R" for f in frames):
+        check_transitions(frames)
         return check_firearms(frames)
     samples = []
     for side in ("l", "r"):
@@ -105,6 +152,8 @@ def main():
         s, side = samples[shifts.index(peak)]
         print(f"{path}  mean {mean(shifts):.2f} mm, peak {peak:.2f} mm at {s[0]}-{s[-1]} ({side})")
     if any(f["barrier"] == "True" for f in frames):
+        if "railGap" in frames[0]:
+            check_stair_view(frames)
         for travel, frame, side in stair_releases(frames):
             print(f"Stair release peak {travel * 100:.1f} cm at {frame} ({side})")
             if travel >= .20:

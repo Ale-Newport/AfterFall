@@ -39,6 +39,10 @@ namespace Afterfall.Presentation
             Instruments(gc, false);
             var side = SideCamera(gc);
             side.nearClipPlane = 0.015f;
+            // The recording uses the normal bindings with virtual devices. Do not lose
+            // key releases when a different window becomes active between frames.
+            InputSettings.BackgroundBehavior background = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             Keyboard keys = InputSystem.AddDevice<Keyboard>();
             Mouse mouse = InputSystem.AddDevice<Mouse>();
             var end = new WaitForEndOfFrame();
@@ -49,6 +53,8 @@ namespace Afterfall.Presentation
             string folder = null;
             StreamWriter trace = null;
             int frame = 0, onStairs = 0;
+            PlacedPlan stairs = null;
+            bool weapons = false;
             Vector3 viewAxis = forward;
             void InputFrame(bool aim, bool shoot, params Key[] held)
             {
@@ -86,9 +92,10 @@ namespace Afterfall.Presentation
                     else if (side.enabled)
                     {
                         bool full = shot == "side";
-                        side.fieldOfView = full ? 40f : 33f;
+                        // The axe head clears the raised fist by more than half a meter.
+                        side.fieldOfView = full ? (rig.HeldItem == "metal_axe" ? 46f : 40f) : 33f;
                         Vector3 focus = body.position + Vector3.up * (full ? .97f : 1.21f) + body.forward * (full ? 0f : .22f);
-                        Look(side, focus + Vector3.Cross(Vector3.up, viewAxis) * (full ? 3f : -2f) + viewAxis * (full ? .82f : 1.12f) + Vector3.up * .2f, focus);
+                        Look(side, focus + Vector3.Cross(Vector3.up, viewAxis) * (full ? 3f : weapons ? 2f : -2f) + viewAxis * (full ? .82f : 1.12f) + Vector3.up * .2f, focus);
                     }
                     yield return end;
                     // The low camera is behind the brick wall before the first and after the last tread.
@@ -102,10 +109,16 @@ namespace Afterfall.Presentation
                     try { File.WriteAllBytes(Path.Combine(folder, $"{frame:D4}.jpg"), image.EncodeToJPG(94)); }
                     finally { Destroy(image); }
                     string Point(Vector3 v) => FormattableString.Invariant($",{v.x:F5},{v.y:F5},{v.z:F5}");
+                    Camera view = side.enabled ? side : gc.CameraRig.Camera;
+                    Vector3 bootL = view.WorldToViewportPoint(lToe.position);
+                    Vector3 bootR = view.WorldToViewportPoint(rToe.position);
+                    float gap = -1f;
+                    if (StairRails.Find(stairs, player.transform.position, player.transform.forward, out HandHold rail, out bool rr) &&
+                        rig.RailWeight(rr) > .95f) gap = Vector3.Distance(rig.GripPoint(rr), rail.Point);
                     trace.WriteLine($"{frame},{shot},{string.Join("+", held)},{aim},{shoot && i == 0},{player.IsGrounded},{rig.Action},{rig.HeldItem}" +
                         Point(body.position) + Point(left.position) + Point(right.position) + Point(lToe.position) + Point(rToe.position) +
                         Point(rig.GripPoint(false)) + Point(rig.GripPoint(true)) +
-                        FormattableString.Invariant($",{rig.StepPhase:F4},{rig.Supporting(false)},{rig.Supporting(true)},{rig.SteppingOver}"));
+                        FormattableString.Invariant($",{rig.StepPhase:F4},{rig.Supporting(false)},{rig.Supporting(true)},{rig.SteppingOver},{gap:F5}") + Point(bootL) + Point(bootR) + Point(view.transform.position));
                     frame++;
                 }
             }
@@ -135,6 +148,8 @@ namespace Afterfall.Presentation
                     folder = Path.Combine(_dir, part);
                     Directory.CreateDirectory(folder);
                     frame = onStairs = 0;
+                    stairs = null;
+                    weapons = part == "weapons";
                     viewAxis = forward;
                     StandAndLook(gc, spot, spot + forward * 10f);
                     Hold("");
@@ -144,7 +159,7 @@ namespace Afterfall.Presentation
                     yield return null;
                     using (trace = new StreamWriter(folder + ".csv"))
                     {
-                        trace.WriteLine("frame,view,keys,aim,fire,grounded,action,item,x,y,z,lx,ly,lz,rx,ry,rz,ltx,lty,ltz,rtx,rty,rtz,lhx,lhy,lhz,rhx,rhy,rhz,phase,plantL,plantR,barrier");
+                        trace.WriteLine("frame,view,keys,aim,fire,grounded,action,item,x,y,z,lx,ly,lz,rx,ry,rz,ltx,lty,ltz,rtx,rty,rtz,lhx,lhy,lhz,rhx,rhy,rhz,phase,plantL,plantR,barrier,railGap,vlx,vly,vlz,vrx,vry,vrz,cx,cy,cz");
                         if (part == "hands")
                         {
                             yield return Film(24, "right");
@@ -205,7 +220,7 @@ namespace Afterfall.Presentation
                         if (part == "traverse" || part == "treads")
                         {
                             string angle = part == "traverse" ? "player" : "treads";
-                            PlacedPlan apt = session.World.Layout.Plans.First();
+                            PlacedPlan apt = stairs = session.World.Layout.Plans.First();
                             Vector3 At(float z, int floor) => apt.ToWorld(-6.9f, z, floor).ToUnity();
                             viewAxis = Quaternion.Euler(0, apt.Yaw, 0) * Vector3.forward;
                             StandAndLook(gc, At(-4.8f, 0), At(2f, 1));
@@ -289,7 +304,7 @@ namespace Afterfall.Presentation
                             yield return Film(29, "side", false, false, Key.W);
                             yield return Film(15, "side");
                             Hold("");
-                            PlacedPlan apt = session.World.Layout.Plans.First();
+                            PlacedPlan apt = stairs = session.World.Layout.Plans.First();
                             Structure door = session.World.Structures.Values.First(x => x.SeedKey == apt.Plan.Id + ":door:entrance");
                             viewAxis = Quaternion.Euler(0, apt.Yaw, 0) * Vector3.forward;
                             StandAndLook(gc, apt.ToWorld(-3f, apt.Plan.Depth * .5f + 1.2f, 0).ToUnity(), door.Position.ToUnity());
@@ -335,6 +350,7 @@ namespace Afterfall.Presentation
                 Time.captureDeltaTime = oldStep;
                 InputSystem.RemoveDevice(mouse);
                 InputSystem.RemoveDevice(keys);
+                InputSystem.settings.backgroundBehavior = background;
                 Instruments(gc, true);
                 Destroy(side.gameObject);
                 for (int i = 0; i < contents.Length; i++) bag.SetSlotRaw(i, contents[i]);

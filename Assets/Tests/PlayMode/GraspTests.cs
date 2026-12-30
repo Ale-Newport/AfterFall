@@ -73,6 +73,52 @@ namespace Afterfall.Tests.PlayMode
             return Vector3.Max(q, Vector3.zero).magnitude + Mathf.Min(0f, Mathf.Max(q.x, Mathf.Max(q.y, q.z)));
         }
 
+        [Test]
+        public void PalmRestsOnTheSlopingSteel([Values(true, false)] bool woman,
+            [Values(true, false)] bool right, [Values(1f, -1f)] float direction)
+        {
+            var rig = Survivor(woman);
+            var skin = rig.GetComponentsInChildren<SkinnedMeshRenderer>().Single(r => r.name.EndsWith("_skin", StringComparison.Ordinal));
+            Transform[] bones = skin.bones;
+            BoneWeight[] weights = skin.sharedMesh.boneWeights;
+            Vector3 side = right ? Vector3.right : Vector3.left;
+            Vector3 rail = new Vector3(0, 3.2f * direction, 5.4f);
+            Quaternion local = Quaternion.Inverse(Quaternion.LookRotation(rail));
+            Vector3 point = side * .75f + Vector3.up * (StairRails.RailHeight + .18f * rail.y / rail.z) + Vector3.forward * .18f;
+            float closest = float.MaxValue, widest = float.MinValue, handGap = float.MaxValue;
+            string nearest = "";
+            float angle = 0f;
+            Transform hand = bones.Single(t => t.name == (right ? "hand_r" : "hand_l"));
+            for (int i = 0; i < 60; i++)
+            {
+                _body.transform.position = Vector3.forward * (2.4f * i * Step);
+                rig.SetMoveDirection(Vector3.forward * 2.4f, Step);
+                Vector3 target = _body.transform.position + point;
+                rig.SetRail(right, StairRails.Top(target, rail, side), true);
+                rig.Animate(2.4f, false, true, Step);
+                if (i < 20 || i % 4 != 0) continue;
+                angle = Mathf.Max(angle, Vector3.Angle(rig.PalmDirection(right), Quaternion.Inverse(local) * Vector3.down));
+                skin.BakeMesh(_skin, true);
+                Vector3[] points = _skin.vertices;
+                float gap = float.MaxValue;
+                for (int j = 0; j < points.Length; j++)
+                {
+                    Transform joint = bones[weights[j].boneIndex0];
+                    if (!joint.IsChildOf(hand)) continue;
+                    Vector3 delta = skin.transform.TransformPoint(points[j]) - target;
+                    float distance = Box(local * delta * 1000f, Vector3.zero, new Vector3(25f, 25f, 500f));
+                    if (joint == hand) gap = Mathf.Min(gap, distance);
+                    if (distance < handGap) { handGap = distance; nearest = joint.name; }
+                }
+                closest = Mathf.Min(closest, gap);
+                widest = Mathf.Max(widest, gap);
+            }
+            TestContext.WriteLine($"{rig.ModelName} steel {right} {direction} palm {closest:F2} to {widest:F2} mm, skin {handGap:F2} mm {nearest} {angle:F1}");
+            Assert.Less(angle, 12f);
+            Assert.GreaterOrEqual(handGap, -5f);
+            Assert.LessOrEqual(widest, 10f);
+        }
+
         private static float Surface(string id, Vector3 p)
         {
             switch (id)

@@ -1,4 +1,5 @@
 using System.Linq;
+using Afterfall.Domain.World;
 using Afterfall.Presentation;
 using NUnit.Framework;
 using UnityEngine;
@@ -18,6 +19,27 @@ namespace Afterfall.Tests.PlayMode
             var palette = PlayerCharacter.SurvivorPalette;
             palette.Female = woman;
             return HumanoidRig.Create(_body.transform, palette, false);
+        }
+
+        [Test]
+        public void FollowLooksThroughTheOpeningOnEitherFlight([Values(0f, 90f, 143f, 270f)] float yaw)
+        {
+            var block = new PlacedPlan { Plan = BuildingPlans.MillbrookApartments(), Yaw = yaw };
+            foreach (PlanStair stair in block.Plan.Stairs)
+            {
+                float heading = yaw + (stair.ZStart < stair.ZEnd ? 0f : 180f);
+                float mid = (stair.X0 + stair.X1) * .5f;
+                Vector3 on = block.ToWorld(mid, (stair.ZStart + stair.ZEnd) * .5f, stair.FromFloor).ToUnity() +
+                    Vector3.up * (block.Plan.FloorHeight * .5f);
+                Assert.Greater(StairRails.Framing(block, on, heading, out float up), .99f);
+                Assert.Less(up, 0f);
+                Assert.Greater(StairRails.Framing(block, on, heading + 180f, out float down), .99f);
+                Assert.Greater(down, 30f);
+                Assert.AreEqual(0f, StairRails.Framing(block, on, heading + 90f, out _));
+                Assert.AreEqual(0f, StairRails.Framing(block, on + Vector3.up * block.Plan.FloorHeight, heading, out _));
+                Vector3 exit = block.ToWorld(mid, stair.ZEnd, stair.FromFloor + 1).ToUnity();
+                Assert.Greater(StairRails.Framing(block, exit, heading, out _), .99f);
+            }
         }
 
         [Test]
@@ -44,14 +66,14 @@ namespace Afterfall.Tests.PlayMode
                     if (i < count) rig.SetRail(right, new HandHold(point, Vector3.down, side), stair: true);
                     rig.Animate(velocity.magnitude, false, true, dt);
                     Vector3 hand = rig.GripPoint(right) - feet;
-                    if (i == count - 1) gap = Mathf.Max(gap, Vector3.Distance(feet + hand, point));
+                    if (i < count && rig.RailWeight(right) > .95f) gap = Mathf.Max(gap, Vector3.Distance(feet + hand, point));
                     if (i >= count) peak = Mathf.Max(peak, Vector3.Distance(previous, hand));
                     previous = hand;
                 }
                 remaining = Mathf.Max(remaining, rig.RailWeight(right));
             }
             TestContext.WriteLine($"{rig.ModelName} right {right} {rate} Hz, release peak {peak * 100:F1} cm, gap {gap * 100:F1} cm");
-            Assert.Less(gap, .05f);
+            Assert.Less(gap, .01f);
             Assert.AreEqual(0f, remaining);
             Assert.Less(peak, rate == 30 ? .16f : .065f);
         }

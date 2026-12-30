@@ -1,5 +1,12 @@
 # Progress log
 
+## December 30, 2026 · Tracking the hands and feet
+
+- Angled the open palm to match the square rail section and shifted the survivor's weight before solving the legs. The maximum palm penetration on the two baked meshes was 0.53 mm. The apartment tour photographs the contact without changing which way the player walks.
+- Framed the survivor through the stair opening. In the 436 player-camera frames on the first flight and both landings the projected toes stayed at least 11.7% of the image height above the bottom edge. The comparison at `Builds/Polish/traverse.mp4` uses the ordinary follow camera in both versions.
+- Blended gun changes across both arms and guided the two hands from the previous pose into the axe lift. Kept the shot readiness and melee contact times. In the weapon study, film from the other side of the tree and widen the axe shot. See [measurements](performance/BENCHMARKS.md).
+- All 18 trace comparisons passed. Ran 413 cases in PlayMode on Metal, then 121 focused cases including 16 starting conditions for the two-handed lift. The 3,248 headless tests, lint and both compiler checks passed.
+
 ## December 30, 2026 · Pulling a drawer
 
 - Aligned the moving face with the original knobs, pinched the knob between thumb and finger and moved the bend into the knees. Both bodies can now return from the pull without the torso flipping backward. The peak palm displacement over the pull and release was 12 cm per frame at 30 Hz.

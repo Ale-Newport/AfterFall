@@ -185,23 +185,49 @@ namespace Afterfall.Tests.PlayMode
         }
 
         [Test]
-        public void TheFreeHandJoinsTheAxeFromItsPreviousPosition([Values(false, true)] bool woman)
+        public void DrawingAndLoweringKeepBothWristsMoving([Values(false, true)] bool woman,
+            [Values("pistol", "shotgun", "assault_rifle")] string id, [Values(false, true)] bool aim)
+        {
+            var rig = Make(woman);
+            Vector3 l = rig.GripPoint(false), r = rig.GripPoint(true);
+            float peak = 0f;
+            for (int i = 0; i < 36; i++)
+            {
+                if (i == 0) rig.SetHeldItem(_content.Items.Get(id));
+                if (i == 18) rig.SetHeldItem(null);
+                if (aim && i < 18) rig.AimGun(Vector3.forward);
+                rig.Animate(0f, false, true, 1f / 30f);
+                if (aim && i == 3) Assert.Greater(rig.GunRaised, .9f);
+                Vector3 left = rig.GripPoint(false), right = rig.GripPoint(true);
+                peak = Mathf.Max(peak, Mathf.Max(Vector3.Distance(l, left), Vector3.Distance(r, right)));
+                l = left;
+                r = right;
+            }
+            TestContext.WriteLine($"{rig.ModelName} switch {id} aimed {aim} peak {peak * 1000f:F1} mm");
+            Assert.Less(peak, .17f);
+        }
+
+        [Test]
+        public void TheFreeHandJoinsTheAxeFromItsPreviousPosition([Values(false, true)] bool woman,
+            [Values(0, 13, 30, 47, 62, 79, 91, 108)] int phase)
         {
             var rig = Make(woman, "canned_potato");
-            var last = rig.GripPoint(false);
-            rig.PlayAction(BodyAction.Chop, new Vector3(0f, 1f, .75f));
+            _body.transform.SetPositionAndRotation(new Vector3(166, 19, 210), Quaternion.Euler(0, phase * 7f, 0));
+            for (int i = 0; i < phase + 1; i++) rig.Animate(0f, false, true, 1f / 30f);
+            Vector3 last = rig.GripPoint(false), fist = rig.GripPoint(true);
+            rig.PlayAction(BodyAction.Chop, _body.transform.TransformPoint(new Vector3(0f, 1f, .75f)));
             rig.SetHeldItem(_content.Items.Get("metal_axe"));
             float peak = 0f;
             for (int i = 0; i < 7; i++)
             {
                 rig.Animate(0f, false, true, 1f / 30f);
                 Vector3 next = rig.GripPoint(false);
-                TestContext.WriteLine($"axe {i} {next} change {Vector3.Distance(last, next):F3}");
-                peak = Mathf.Max(peak, Vector3.Distance(last, next));
+                peak = Mathf.Max(peak, Vector3.Distance(last, next), Vector3.Distance(fist, rig.GripPoint(true)));
                 last = next;
+                fist = rig.GripPoint(true);
             }
             TestContext.WriteLine($"{rig.ModelName} axe rise peak {peak * 1000f:F1} mm");
-            Assert.Less(peak, .36f);
+            Assert.Less(peak, .205f);
         }
 
         [Test]

@@ -232,6 +232,16 @@ namespace Afterfall.Presentation
             }
             Plant(ref _plantL, ref p.FootL, ref p.FootPitchL, _pitchL, leftY, phase, stance, pivot || speed > .35f, dt);
             Plant(ref _plantR, ref p.FootR, ref p.FootPitchR, _pitchR, rightY, right, stance, pivot || speed > .35f, dt);
+            // Shift weight toward a distant stair rail before solving either leg. The
+            // shoulder can then follow the hand without pulling a planted boot sideways.
+            if (_onStairR || _onStairL)
+            {
+                bool nearRight = _onStairR;
+                Vector3 hold = transform.InverseTransformPoint((nearRight ? _railR : _railL).Point);
+                float load = Ease(RailWeight(nearRight)) * Mathf.InverseLerp(.58f, .72f, Mathf.Abs(hold.x));
+                p.Pelvis.x += Mathf.Sign(hold.x) * .082f * load;
+                p.Pelvis.y -= Mathf.InverseLerp(1.08f, .85f, hold.y) * .055f * load;
+            }
             // Give the loaded leg room to bend. A completely straight leg has no reach left on a slope.
             float drop = _plantL.Down ? Give(p, p.FootL, _legL.localPosition) : 0f;
             if (_plantR.Down) drop = Mathf.Max(drop, Give(p, p.FootR, _legR.localPosition));

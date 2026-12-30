@@ -468,6 +468,7 @@ namespace Afterfall.Presentation
         private float _actFaceUntil;
 
         private PlacedPlan _railBuilding;
+        internal PlacedPlan StairBuilding => _railBuilding;
         private float _railLookup;
 
         /// <summary>

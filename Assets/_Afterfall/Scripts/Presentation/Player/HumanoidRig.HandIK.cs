@@ -178,20 +178,22 @@ namespace Afterfall.Presentation
             {
                 _holdL = _railL;
                 _ikTargetL = _railL.Point;
-                _ikWeightL = _railWeightL;
+                _ikWeightL = _onStairL ? Ease(_railWeightL) : _railWeightL;
             }
             if (_railDrivesR && !leavingR)
             {
                 _holdR = _railR;
                 _ikTargetR = _railR.Point;
-                _ikWeightR = _railWeightR;
+                _ikWeightR = _onStairR ? Ease(_railWeightR) : _railWeightR;
             }
 
             // The marker normally sits at the center of a handle. On a flat support put the skin on the plane.
             if (_survivor && _skin != null)
             {
-                if (_railDrivesL && _holdL.Oriented) _ikTargetL += _holdL.Palm.normalized * .009f;
-                if ((_railDrivesR || _act == BodyAction.Reach && NeedsFreeHand) && _holdR.Oriented) _ikTargetR += _holdR.Palm.normalized * .009f;
+                // The open palm on a narrow rail sits about 2 mm above the socket,
+                // unlike the broader support used for counters and other holds.
+                if (_railDrivesL && _holdL.Oriented) _ikTargetL += _holdL.Palm.normalized * (_onStairL ? .002f : .009f);
+                if ((_railDrivesR || _act == BodyAction.Reach && NeedsFreeHand) && _holdR.Oriented) _ikTargetR += _holdR.Palm.normalized * (_onStairR ? .002f : .009f);
             }
 
             GuideReach();
@@ -232,7 +234,7 @@ namespace Afterfall.Presentation
                 // A hand close in with the elbow folded (a ladder's rungs) needs more passes to settle.
                 bool gun = TwoHandsOnGun;
                 bool strikes = _strokeWeight > 0f;
-                int passes = AtEye || AtWater || _sip > 0f ? 8 : _survivor && (_act == BodyAction.PickUp || PullingDrawer) ? 5 : _climbing || _act == BodyAction.OpenDoor ? 5 : gun || strikes ? 6 : 2;
+                int passes = AtEye || AtWater || _sip > 0f ? 8 : _survivor && (_act == BodyAction.PickUp || PullingDrawer) ? 5 : _climbing || _act == BodyAction.OpenDoor ? 5 : gun || strikes || _onStairL || _onStairR ? 6 : 2;
                 float most = _act == BodyAction.Bat ? MostMissedWithABat : MostMissed;
                 // With the arm folded right up a whole correction overshoots, from one side to the other.
                 float both = _climbing ? 0.7f : _act == BodyAction.Scoop ? 0.5f : 1f;
@@ -422,7 +424,7 @@ namespace Afterfall.Presentation
             full.ToAngleAxis(out float angle, out Vector3 axis);
             if (angle < 0.01f || float.IsNaN(axis.x)) return;
             float limit = AtWater || (right && (_act == BodyAction.PickUp || _act == BodyAction.OpenDoor)) ? MaxPickLean : _act == BodyAction.Pour ? MaxPourLean : (right ? _railDrivesR : _railDrivesL) ? MaxRailLean : MaxReachLean;
-            if (_survivor && (right ? _onStairR : _onStairL)) limit = 24f;
+            if (_survivor && (right ? _onStairR : _onStairL)) limit = 32f;
             float max = Mathf.Min(angle, limit);
             // The smallest bend that brings the shoulder within reach (the distance falls as the bend grows).
             float lo = 0f, hi = max;
