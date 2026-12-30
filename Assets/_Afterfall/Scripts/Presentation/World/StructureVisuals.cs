@@ -1210,7 +1210,10 @@ namespace Afterfall.Presentation
                 {
                     float r = k.Rand(salt++);
                     Color c = goods[(int)(k.Rand(salt++) * goods.Length) % goods.Length];
-                    float z = hz - 0.13f - k.Rand(salt++) * 0.05f;
+                    // Leave the front of the 92 cm shelf clear for a search. The
+                    // palm reaches 14 cm into the opening, the fingertips farther.
+                    float inset = k.Rand(salt++);
+                    float z = level == 2 && sz >= .5f ? hz - .34f - inset * .006f : hz - .13f - inset * .05f;
                     if (r < 0.28f)
                     {
                         x += 0.1f + k.Rand(salt++) * 0.15f; // looted gap

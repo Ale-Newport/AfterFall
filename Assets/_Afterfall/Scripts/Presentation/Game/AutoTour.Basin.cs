@@ -848,7 +848,7 @@ namespace Afterfall.Presentation
                         if (++buildings % 10 == 0) yield return null;
                     }
                 }
-            Check(buildings == 5162 && total == 130539 && hits == total, $"Furniture colliders hit from use points {hits}/{total}, {buildings} buildings");
+            Check(buildings == 5162 && total == 150304 && hits == total, $"Furniture colliders hit from use points {hits}/{total}, {buildings} buildings");
         }
 
         private IEnumerator FollowTraffic(GameController gc)

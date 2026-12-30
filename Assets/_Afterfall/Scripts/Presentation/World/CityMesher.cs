@@ -269,15 +269,15 @@ namespace Afterfall.Presentation
                 kit.BeginBlock();
                 Exterior(kit, shape, style, use, front, windows, p.Position.X * 7.1f + p.Position.Z * 3.3f, p.InteriorRevision >= 3);
                 Kit.Cell cell = kit.At(pos);
-                Shopfront.Build(cell.Close, cell.Signs, kit[Display], front, style, use, shape.Width, shape.Depth, p.InteriorRevision == 5);
+                Shopfront.Build(cell.Close, cell.Signs, kit[Display], front, style, use, shape.Width, shape.Depth, p.InteriorRevision >= 5);
                 bool dressed = Dressed(shape, use, p.InteriorRevision >= 3);
                 int Leaf(float x) => StructureVisuals.VariantAt(Doorstep.Hinges(p, shape, x));
                 Doorstep.FromAfar(cell.Close, front, style, shape.Width, shape.Depth, dressed, shape.HippedRoof ? p.GardenAt : (System.Func<float, float>)null, Leaf,
                     kit[FacadeFor(shape.Facade) ?? FacadeRender], x => WindowLamps.OfDoor(windows, front, style, WindowLamps.Office(shape.Kind, use), shape.Width, shape.Depth, x));
                 HillsideArchitecture.DoorsFromAfar(cell.Far, front, style, shape.Width, shape.Depth, dressed, Leaf, Frontage.Wall(shape.Facade, style));
                 Shopfront.Panes(kit[Display], front, style, shape.Width, shape.Depth);
-                Shopfront.Far(cell.Far, front, style, use, shape.Width, shape.Depth, p.InteriorRevision == 5);
-                if (p.InteriorRevision == 5) kit.Front(pos, shape, style, use, windows);
+                Shopfront.Far(cell.Far, front, style, use, shape.Width, shape.Depth, p.InteriorRevision >= 5);
+                if (p.InteriorRevision >= 5) kit.Front(pos, shape, style, use, windows);
                 else Frontage.Accents(kit[Wood], style, shape.Width, shape.Depth, shape.TotalHeight,
                     shape.Floors, shape.PitchedRoof, metro: p.InteriorRevision >= 4);
                 kit.EndBlock(block);
@@ -338,7 +338,7 @@ namespace Afterfall.Presentation
                     {
                         var cell = kit.At(at);
                         Lamp(kit, cell);
-                        if (c.Blocks.Count > 0 && c.Blocks[0].InteriorRevision == 5 && seed % 3 == 0)
+                        if (c.Blocks.Count > 0 && c.Blocks[0].InteriorRevision >= 5 && seed % 3 == 0)
                             Pennant(cell.Posts, seed);
                         break;
                     }
@@ -744,7 +744,7 @@ namespace Afterfall.Presentation
                 if (shape.PitchedRoof) HouseRoof.Build(mb, mb, mb, mb, shape.Width, shape.Depth, h, shape.HippedRoof, style & 7, false);
                 else if (shape.Floors >= 10)
                     Frontage.Accents(mb, style, shape.Width, shape.Depth, h, shape.Floors, false, true, p.InteriorRevision >= 4);
-                if (p.InteriorRevision == 5)
+                if (p.InteriorRevision >= 5)
                     HillsideArchitecture.Build(mb, style, shape.Width, shape.Depth, h, shape.Floors,
                         shape.PitchedRoof, use, null, true);
             }

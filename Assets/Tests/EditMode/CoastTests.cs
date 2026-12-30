@@ -12,11 +12,11 @@ namespace Afterfall.Tests.EditMode
 {
     public sealed class CoastTests
     {
-        private static GameSession Start(bool metro = false, bool hillside = false)
+        private static GameSession Start(bool metro = false, bool hillside = false, bool furnished = false)
         {
             var settings = GameSettings.FromPreset(DifficultyPreset.Survival);
             settings.WorldVersion = 3;
-            settings.BasinContent = hillside ? GameSettings.HillsideContent : metro ? GameSettings.NorthbridgeContent : GameSettings.CoastContent;
+            settings.BasinContent = furnished ? GameSettings.FurnishedCoastContent : hillside ? GameSettings.HillsideContent : metro ? GameSettings.NorthbridgeContent : GameSettings.CoastContent;
             return NewGameFactory.Create(TestSupport.Content, 20261107, settings);
         }
 
@@ -200,6 +200,100 @@ namespace Afterfall.Tests.EditMode
             Assert.AreEqual(plan.Id, restored.Id);
             CollectionAssert.AreEqual(plan.Fixtures.Select(f => f.Key), restored.Fixtures.Select(f => f.Key));
             CollectionAssert.AreEqual(plan.Rooms.Select(r => r.Function), restored.Rooms.Select(r => r.Function));
+        }
+
+        [Test]
+        public void OddOfficeBayKeepsTheSameCorridorOnMonoAndDotNet()
+        {
+            var tower = BuildingPlans.Get("cb|city_tower|1190_6648|28.8|36.9|18|5|6c");
+            var hall = tower.Rooms.Single(r => r.Name == "Floor 1 · corridor");
+            Assert.AreEqual(1.8f, (hall.Z0 + hall.Z1) * .5f, .001f);
+            Assert.AreEqual(330, tower.Decor.Count(d => d.TryVolume(out _)));
+            var seats = tower.Decor.Where(d => (d.Kind == "bench" || d.Kind == "armchair") &&
+                tower.RoomAt(d.Floor, d.X, d.Z)?.Name.EndsWith(" · stair hall") == true).ToArray();
+            Assert.IsNotEmpty(seats);
+            foreach (var seat in seats)
+            {
+                var lift = tower.Decor.Single(d => d.Floor == seat.Floor && d.Kind == "lift");
+                Assert.Greater(seat.Z - lift.Z, 3f);
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void FurnishingRevisionPreservesAddressesAndRemovedFurniture(bool furnished)
+        {
+            var game = Start(true, true, furnished);
+            var centre = NorthbridgeJunction.Centre;
+            var layout = game.World.Layout;
+            var blocks = layout.EnsureChunk(WorldLayout.ChunkOf(centre.X), WorldLayout.ChunkOf(centre.Z)).Blocks;
+            int extra = 0;
+            string removed = null;
+            var windows = new List<string>();
+            foreach (var block in blocks)
+            {
+                var plan = BuildingPlans.PlaceCityBlock(block).Plan;
+                StringAssert.EndsWith(furnished ? "|6c" : "|5c", plan.Id);
+                var basis = BuildingPlans.Get(plan.Id.Replace("|6c", "|5c"));
+                Assert.IsEmpty(BuildingPlanValidator.Check(plan));
+                Assert.AreEqual(basis.Fixtures.Count, plan.Fixtures.Count);
+                bool ShiftedOffice(int f) => plan.Rooms.Any(r => r.Floor == f && r.Function == "office" &&
+                    basis.Rooms.Any(old => old.Name == r.Name && old.Z0 != r.Z0));
+                for (int i = 0; i < plan.Fixtures.Count; i++)
+                {
+                    var a = basis.Fixtures[i];
+                    var b = plan.Fixtures[i];
+                    Assert.AreEqual((a.Key.Substring(basis.Id.Length), a.DefId, a.Floor),
+                        (b.Key.Substring(plan.Id.Length), b.DefId, b.Floor));
+                    if (!ShiftedOffice(a.Floor))
+                        Assert.AreEqual((a.X, a.Z, a.Yaw), (b.X, b.Z, b.Yaw));
+                }
+                for (int f = 0; f < plan.Floors; f++)
+                {
+                    var panes = PlanWindows.On(plan, f);
+                    if (panes.Length > 0 && block.Kind == "city_tower")
+                    {
+                        windows.Add(panes[0].Key);
+                        game.World.Windows.Add(panes[0].Key, new WindowState { Open = true });
+                    }
+                    if (ShiftedOffice(f))
+                    {
+                        Assert.AreEqual("city_tower", block.Kind);
+                        Assert.IsTrue(furnished);
+                        Assert.AreEqual(PlanWindows.On(basis, f).Length, panes.Length);
+                        continue;
+                    }
+                    CollectionAssert.AreEqual(PlanWindows.On(basis, f).Select(w => (w.Key.Substring(basis.Id.Length), w.X, w.Z)),
+                        panes.Select(w => (w.Key.Substring(plan.Id.Length), w.X, w.Z)));
+                }
+                for (int i = 0; i < basis.Decor.Count; i++)
+                {
+                    var a = basis.Decor[i];
+                    var b = plan.Decor[i];
+                    Assert.AreEqual((a.Kind, a.Floor), (b.Kind, b.Floor));
+                    if (!ShiftedOffice(a.Floor))
+                        Assert.AreEqual((a.Variant, a.X, a.Z, a.Yaw), (b.Variant, b.X, b.Z, b.Yaw));
+                }
+                extra += plan.Decor.Count - basis.Decor.Count;
+                for (int i = furnished ? basis.Decor.Count : 0; i < plan.Decor.Count; i++)
+                    if (plan.Decor[i].TryVolume(out _))
+                        removed = WorldState.FittingKey(plan.Id, i, plan.Decor[i].Kind);
+            }
+            Assert.AreEqual(furnished, extra > 0);
+            Assert.IsNotNull(removed);
+            game.World.RemovedFittings.Add(removed);
+            var warnings = new List<string>();
+            var saved = SaveSerializer.Serialize(game.World, "furniture", 1);
+            var restored = SaveSerializer.Deserialize(saved, TestSupport.Content, warnings);
+            Assert.IsEmpty(warnings);
+            Assert.AreEqual(furnished, restored.Settings.HasFurnishedRooms());
+            Assert.IsTrue(WorldState.TryFitting(removed, out string address, out int index));
+            var house = BuildingPlans.LocateCityBlock(restored.Layout, address);
+            Assert.NotNull(house);
+            Assert.AreEqual(removed, WorldState.FittingKey(house.Plan.Id, index, house.Plan.Decor[index].Kind));
+            CollectionAssert.Contains(restored.RemovedIn(address), index);
+            Assert.IsNotEmpty(windows);
+            foreach (string key in windows) Assert.IsTrue(restored.WindowAt(key)?.Open, key);
         }
 
         [Test]
@@ -961,12 +1055,13 @@ namespace Afterfall.Tests.EditMode
             Assert.AreEqual(2, restored.StructureAtKey(b.Key).Storage.Count("bandage"));
         }
 
-        [TestCase(false, false)]
-        [TestCase(true, false)]
-        [TestCase(true, true)]
-        public void AllCoastalFurnitureHasAWorkingCommandAtItsUsePoint(bool metro, bool hillside)
+        [TestCase(false, false, false)]
+        [TestCase(true, false, false)]
+        [TestCase(true, true, false)]
+        [TestCase(true, true, true)]
+        public void AllCoastalFurnitureHasAWorkingCommandAtItsUsePoint(bool metro, bool hillside, bool furnished)
         {
-            var g = Start(metro, hillside);
+            var g = Start(metro, hillside, furnished);
             var world = g.World.Layout;
             var ids = new HashSet<string>();
             int used = 0, fixtures = 0;
@@ -1083,9 +1178,9 @@ namespace Afterfall.Tests.EditMode
             foreach (string row in audit)
                 foreach (char c in row) digest = unchecked((digest ^ c) * 16777619);
             Assert.AreEqual(hillside ? 5162 : metro ? 4632 : 3407, audit.Count);
-            Assert.AreEqual(hillside ? 0x86b0e2f2u : metro ? 0x465914ccu : 0x4a26bbaeu, digest);
+            Assert.AreEqual(furnished ? 0xd4c1f6b0u : hillside ? 0x86b0e2f2u : metro ? 0x465914ccu : 0x4a26bbaeu, digest);
             // On the newest coast 48 lobbies have a desk with two things to search behind it, and 778 seats, tables and the like.
-            Assert.AreEqual(hillside ? 130539 + 778 : metro ? 117443 : 76918, used);
+            Assert.AreEqual(furnished ? 150304 : hillside ? 130539 + 778 : metro ? 117443 : 76918, used);
             Assert.AreEqual(hillside ? 268999 + 96 : metro ? 253189 : 130861, fixtures);
         }
     }

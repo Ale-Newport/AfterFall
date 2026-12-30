@@ -60,7 +60,7 @@ namespace Afterfall.Presentation
         {
             GameSettings settings = GameSettings.FromPreset(DifficultyPreset.Survival);
             settings.WorldVersion = 3;
-            settings.BasinContent = GameSettings.HillsideContent;
+            settings.BasinContent = GameSettings.FurnishedCoastContent;
             settings.EnemyDensity = 0f;
             // A menu can stay open for long, so its evening passes no faster than a real one.
             settings.DayLengthMinutes = 24f * 60f;

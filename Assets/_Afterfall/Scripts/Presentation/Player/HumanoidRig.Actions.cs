@@ -341,6 +341,16 @@ namespace Afterfall.Presentation
                         r.Pelvis.z -= stoop * .063f;
                         r.Pelvis.y -= stoop * .11f;
                         r.ChestRot.x += stoop * 12f;
+                        if (_actPalm.y < -.8f)
+                        {
+                            // Reach over the front edge of a low seat or bath. Bend the
+                            // knees and let the shoulder follow the palm on the far side.
+                            float low = Ease((.92f - tg.y) / .48f) * Ease((tg.y - .15f) / .27f);
+                            r.Pelvis.y -= low * .116f;
+                            r.Pelvis.z += low * .052f;
+                            r.ChestRot.x += low * 6f;
+                            r.ChestRot.y -= low * 9f;
+                        }
                         r.HeadRot.y = Mathf.Clamp(35f * tg.x, -19f, 19f);
                         r.HeadRot.x = Mathf.Clamp((1.43f - tg.y) * 28f, -23f, 26f);
                     }

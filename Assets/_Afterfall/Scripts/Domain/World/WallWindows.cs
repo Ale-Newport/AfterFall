@@ -291,7 +291,7 @@ namespace Afterfall.Domain.World
         /// <summary>The windows of a city block's building; null for the ones that are not asked (<see cref="MostMappedFloors"/>). Safe on worker threads.</summary>
         public static WallWindows WindowsOf(PropPlacement b)
         {
-            if (!IsCityBlock(b.Kind) || (ShapeOf(b).Floors > MostMappedFloors && b.InteriorRevision != 5)) return null;
+            if (!IsCityBlock(b.Kind) || (ShapeOf(b).Floors > MostMappedFloors && b.InteriorRevision < 5)) return null;
             string id = CityBlockPlanId(b);
             lock (WindowCache)
                 if (WindowCache.TryGetValue(id, out WallWindows known)) return known;

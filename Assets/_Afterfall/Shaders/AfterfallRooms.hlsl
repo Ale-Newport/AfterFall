@@ -31,14 +31,15 @@ bool AfterfallRoomMaps(float3 at, out half4 day, out half4 lamps)
         float2 d = at.xz - _RoomPlace[i].xy, turn = _RoomPlace[i].zw;
         float2 p = float2(d.x * turn.x - d.y * turn.y, d.x * turn.y + d.y * turn.x);
         if (abs(p.x) > _RoomShape[i].x - AF_REVEAL || abs(p.y) > _RoomShape[i].y - AF_REVEAL) continue;
-        float storey = floor((at.y - _RoomShape[i].z) / _RoomShape[i].w);
+        float height = (at.y - _RoomShape[i].z) / _RoomShape[i].w;
+        float storey = floor(height);
         int map = (int)(storey - AF_STOREYS * floor(storey / AF_STOREYS));
         if (abs(_RoomStoreys[i][map] - storey) > 0.5) return false;
         float2 uv = (p + _RoomShape[i].xy) * _RoomStoreys[i].w;
         int layer = (i * AF_STOREYS + map) * 2;
         half4 a = SAMPLE_TEXTURE2D_ARRAY_LOD(_RoomLight, sampler_LinearClamp, uv, layer, 0);
         half2 from = a.yz * 2.0h - 1.0h;
-        day = half4(AfterfallRoomStrength(a.x) * (half)_RoomLamps[i].y, from.x * turn.x + from.y * turn.y, from.y * turn.x - from.x * turn.y, 0.0h);
+        day = half4(AfterfallRoomStrength(a.x) * (half)_RoomLamps[i].y, from.x * turn.x + from.y * turn.y, from.y * turn.x - from.x * turn.y, (half)frac(height));
         if (_RoomLamps[i].x > 0.004)
         {
             half4 b = SAMPLE_TEXTURE2D_ARRAY_LOD(_RoomLight, sampler_LinearClamp, uv, layer + 1, 0);
@@ -80,8 +81,18 @@ void AfterfallRoomAmbientAt(float3 at, float3 positionWS, half3 normalWS, inout 
     if (!AfterfallRoomMaps(at, day, lamps)) return;
     half3 sky = SampleSH(normalize(half3(day.y, 0.45h, day.z)));
     half3 open = sky * 1.2h + _MainLightColor.rgb * 0.07h;
-    half3 light = open * day.x * max(0.12h, 0.82h + 0.1h * normalWS.y + 0.8h * dot(day.yz, normalWS.xz));
-    light += AfterfallRoomLampColour(lamps.a) * (lamps.x * 0.78h * max(0.15h, 0.8h + 0.2h * normalWS.y + 0.6h * dot(lamps.yz, normalWS.xz)));
+    // The daylight map is horizontal. Let the window band light faces most at
+    // eye level, with a cooler bounce below the sill. Keep zero light at zero supply.
+    half height = day.w;
+    half atWindow = saturate(1.0h - abs(height - 0.47h) * 1.94h);
+    half toward = dot(day.yz, normalWS.xz);
+    half3 bounce = lerp(half3(0.84h, 0.90h, 1.02h), half3(1.13h, 1.08h, 0.99h), atWindow);
+    half3 light = open * day.x * bounce * max(0.16h, 0.84h + 0.14h * normalWS.y + 0.89h * toward);
+    // A brighter core below each fitting falls off toward the edges of its pool.
+    // Avoid a uniform amber wash on the closed side of a doorway.
+    half pool = 0.75h + 0.42h * saturate(lamps.x) + 0.18h * height;
+    half lit = max(0.16h, 0.72h + 0.33h * normalWS.y + 0.75h * dot(lamps.yz, normalWS.xz));
+    light += AfterfallRoomLampColour(lamps.a) * (lamps.x * 0.80h * pool * lit);
     half dim = clamp(dot(light, half3(0.3h, 0.5h, 0.2h)) / max(dot(sky, half3(0.3h, 0.5h, 0.2h)), 1.0e-4h), 0.03h, 1.0h);
     // The shadows of the sun and the moon let some of it through everywhere, a fill for the open. Indoors that would shine through the walls.
 #if defined(MAIN_LIGHT_CALCULATE_SHADOWS)

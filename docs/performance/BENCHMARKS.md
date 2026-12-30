@@ -58,6 +58,35 @@ In 60 Hz PlayMode samples, the six pickup targets at 7, 90 and 182 cm came withi
 
 The four-second field sample preceding the firearm run measured 8.3 / 8.9 ms and 8.4 / 8.9 ms mean / p95 respectively with both survivors, against the control rows above. Capture and encoding time do not enter these figures.
 
+### Room walks and fittings
+
+Same Mac, Unity version and Metal player as above, 1600 × 900. Recorded the interior control from `5ce3494b` with the walk harness. Each package has 2,016 frames covering 14 spaces and three takes per space. The player starts inside each room, walks at 30 Hz and stops. The comparison uses a fixed eye with a moving look target. It samples a house, apartment, store, office, hotel room, public building and bathroom in each of two parts of Northbridge. The supply is normal at 11 a.m. and 9:30 p.m. and cut for the last take. A closed shop or a home whose lamps are off may look similar in the two night takes.
+
+The first new pass had 147,172 fittings. Foundry Tower still had a large bare landing. Adding seating beyond the lift brought the first seed to 150,304. This includes all 131,317 in the preceding control. The [coverage table](../world/COVERAGE.md) separates generated counts from the physics checks. The `room_lift` tour held a valid room map on all 19 transition frames on the trip from floor indices 1 to 4, 19 and back.
+
+The 16 reach samples on eight furniture types measured 3.6–17.7 mm between the grip marker and the requested point. This is a different measurement from the finger pads. A first pass missed the low armchair on survivor_f by 109.1 mm. With the new knee and shoulder bend the gap was 4.3 mm. On the store shelf, the stock used to lie on the approach at the same depth as the palm. Across four shelf meshes the closest fingertip vertex over the 60 Hz reach stayed 38.5 mm (male) and 42.7 mm (female) in front of the stock. This is clearance to background cartons, not a held item.
+
+The normal-clock samples below last four seconds each. They exclude JPEG capture. A preliminary run allowed adaptive rendering and the new player used 75% scale throughout the first house, compared with 100% in the control. A second run locked the scale but lost focus during three samples. The final paired runs used `-afterfall-tour-fixed-scale`. All 3,834 sampled frames had focus and full resolution. The editor was running simulation tests in the background.
+
+| Seed and room | Control mean / p95 | New mean / p95 | GPU p95 control → new |
+|---|---:|---:|---:|
+| 20261107 kitchen-diner | 8.3 / 8.8 ms | 8.3 / 8.7 ms | 6.75 → 6.81 ms |
+| 20261107 office | 8.4 / 8.8 ms | 8.3 / 8.9 ms | 6.28 → 6.87 ms |
+| 20261108 front room | 8.3 / 9.0 ms | 8.3 / 8.9 ms | 6.80 → 6.63 ms |
+| 20261108 office | 8.3 / 9.3 ms | 8.3 / 8.9 ms | 6.88 → 6.73 ms |
+
+These scenes were near the 120 Hz cap. The measurements show no appreciable increase in wall time here. The first office had a 0.59 ms increase in GPU p95. This run cannot establish equal performance at uncapped frame rates, other quality settings or during a streaming spike.
+
+### Final macOS run
+
+The last bottle check on the packaged player measured 8.3 ms mean on both bodies, p95 9.1 ms for survivor_m and 8.8 ms for survivor_f. Both intervals had full focus. The last review replaces the hand study from the first increment with one that includes the later changes to the carry arm, grip and weapon switches.
+
+The default valley and region tour recorded 159 screenshots, zero failed checks and zero logged errors. All nine wall-clock samples kept focus. Means ranged from 8.3 to 8.5 ms, p95 from 8.6 to 9.1 ms. The camera near the stair landing can briefly lose the legs. At the store counter and open shelf the marker was within 1 cm of its target. On the way up the rail the marker error peaked at 5 cm and the palm angle at 10° across 246 frames above 95% engagement. Ladder grips reached 6 cm error in the transition to the uprights. The support figure for a rail or rung measures a moving rig marker and is not a fingertip measurement.
+
+Both seed pairs matched all 14 room and parcel choices, every camera and route offset at the precision of the report, and all 42 walked distances to the centimeter. Each plan received a separate use and geometry check on the first seed. Public waiting rooms and some office bays have visibly similar finishes. Details on a desk follow the desk when it is removed. Tableware and paper are part of the mesh.
+
+The build logged 24 shader warnings, the same count as the prior repair build. The separate shader compile check passed 108 variants. The Mono shutdown messages remained after the test and tour results had been written. The general tour had 12 such messages. Signed the local copy of the bundled Effekseer library and the universal macOS app ad hoc. The extracted ZIP passed deep strict verification. This local review package has no distribution signature or notarization.
+
 ## December 29, 2026 · Final repair pass
 
 ### Millbrook Valley and Greater Millbrook

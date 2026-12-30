@@ -92,10 +92,15 @@ namespace Afterfall.Presentation
             RegisterCarsScenes();
             RegisterBusesScenes();
             _scenes["motion"] = MotionScene;
+            _scenes["room_walk"] = WalkRooms;
+            _scenes["room_routes"] = CoastalRooms;
+            _scenes["room_fittings"] = gc => InspectCoastColliders(gc.Session.World.Layout);
             _scenes["apartments"] = ApartmentScene;
             string world = ArgumentOf(WorldFlag) ?? "coast";
             float t0 = Time.realtimeSinceStartup;
-            _boot.StartNewGame(DifficultyPreset.Survival, 20261107, GameMode.Survival, world == "valley" ? 1 : world == "region" ? 2 : 3, world == "coast", setup: TourRules());
+            if (!int.TryParse(ArgumentOf("-afterfall-tour-seed"), out int seed)) seed = 20261107;
+            Line($"Seed {seed}");
+            _boot.StartNewGame(DifficultyPreset.Survival, seed, GameMode.Survival, world == "valley" ? 1 : world == "region" ? 2 : 3, world == "coast", setup: TourRules());
             float timeout = t0 + P(300f);
             while ((_boot.Game == null || !_boot.Game.Running) && Time.realtimeSinceStartup < timeout) yield return null;
             GameController gc = _boot.Game;

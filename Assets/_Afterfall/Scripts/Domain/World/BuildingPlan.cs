@@ -174,7 +174,8 @@ namespace Afterfall.Domain.World
     /// </summary>
     public sealed class BuildingPlan
     {
-        public bool Hillside => Id.EndsWith("|5c", System.StringComparison.Ordinal);
+        public bool Furnished => Id.EndsWith("|6c", System.StringComparison.Ordinal);
+        public bool Hillside => Furnished || Id.EndsWith("|5c", System.StringComparison.Ordinal);
         public bool DomesticRevision => Hillside || Id.EndsWith("|4c", System.StringComparison.Ordinal);
         internal bool Coastal => DomesticRevision || Id.EndsWith("|3c", System.StringComparison.Ordinal);
         public string Id = "";

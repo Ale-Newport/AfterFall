@@ -9,7 +9,7 @@ namespace Afterfall.Domain.World
 {
     public static partial class WorldGenerator
     {
-        internal static WorldLayout GenerateCoast(int seed, bool northbridge, bool hillside)
+        internal static WorldLayout GenerateCoast(int seed, bool northbridge, bool hillside, bool furnished)
         {
             var layout = new WorldLayout
             {
@@ -18,7 +18,7 @@ namespace Afterfall.Domain.World
             var basin = new BasinWorld(seed, layout, null);
             layout.Chunks = basin;
             layout.Height = new TiledHeightField(basin, 20, BasinWorld.MaxHeight, 64);
-            basin.PlanCoast(northbridge, hillside);
+            basin.PlanCoast(northbridge, hillside, furnished);
             return layout;
         }
     }
@@ -49,6 +49,7 @@ namespace Afterfall.Domain.World
     {
         private CoastSurvey _coast;
         public bool HasHillside { get; private set; }
+        private bool _furnished;
         public bool HasNorthbridge { get; private set; }
         public bool IsCoast => _coast != null;
         public bool HasCoastBuildings(int x, int z) => IsCoast && (uint)x < 20 && (uint)z < 20 && _coast.Lots[x + 20 * z] != null;
@@ -158,10 +159,11 @@ namespace Afterfall.Domain.World
         // The planned roads for the workers: the layout's list grows on the main thread as chunks arrive.
         private readonly List<RoadPath> _coastRoads = new List<RoadPath>();
 
-        internal void PlanCoast(bool northbridge, bool hillside)
+        internal void PlanCoast(bool northbridge, bool hillside, bool furnished)
         {
             HasNorthbridge = northbridge;
             HasHillside = hillside;
+            _furnished = furnished;
             _coast = (hillside ? CoastSurvey.Hillside : northbridge ? CoastSurvey.Metro : CoastSurvey.Original).Value;
             foreach (var lake in _coast.Lakes)
                 _layout.Lakes.Add(new LakeInfo
@@ -299,7 +301,7 @@ namespace Afterfall.Domain.World
                     }
                     c.Blocks.Add(new PropPlacement
                     {
-                        Position = p, Kind = CoastKinds[lot.Kind], Yaw = lot.Yaw, InteriorRevision = HasHillside ? 5 : HasNorthbridge ? 4 : 3, MetreKey = true, PoiId = place,
+                        Position = p, Kind = CoastKinds[lot.Kind], Yaw = lot.Yaw, InteriorRevision = _furnished ? 6 : HasHillside ? 5 : HasNorthbridge ? 4 : 3, MetreKey = true, PoiId = place,
                         Size = new Vec3(lot.Width, lot.Kind == 3 ? 6 : lot.Floors * BuildingPlans.CityFloorHeight + .9f, lot.Depth),
                         Variant = (lot.Use << 4) | rng.Range(0, 8)
                     });

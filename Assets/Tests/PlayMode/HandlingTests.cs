@@ -61,6 +61,41 @@ namespace Afterfall.Tests.PlayMode
         }
 
         [Test]
+        public void AHandReachesTheSurfaceBelowTheTopOfTheCollider([Values(false, true)] bool woman,
+            [Values("armchair", "desk", "sideboard", "bench", "prep", "workbench", "bathtub", "toilet")] string kind)
+        {
+            var rig = Make(woman);
+            var d = new Afterfall.Domain.World.PlanDecor { Kind = kind };
+            Assert.IsTrue(d.TryVolume(out var size));
+            var owner = new GameObject(kind);
+            try
+            {
+                owner.transform.SetPositionAndRotation(new Vector3(3, size.Y * .5f, 4), Quaternion.Euler(0, -90, 0));
+                var hit = owner.AddComponent<BoxCollider>();
+                hit.size = new Vector3(size.X, size.Y, size.Z);
+                FittingView.Attach(owner, kind);
+                var from = owner.transform.TransformPoint(0, -size.Y * .5f, size.Z * .5f + .38f);
+                Vector3 target = owner.GetComponent<FittingView>().TakePoint(from);
+                float y = kind switch
+                {
+                    "armchair" => .47f, "desk" => .78f, "sideboard" => .83f, "bench" => .5f,
+                    "prep" => .944f, "workbench" => .8875f, "bathtub" => .63f, _ => .49f
+                };
+                Assert.AreEqual(y, target.y, .002f);
+                Vector3 forward = -owner.transform.forward;
+                _body.transform.SetPositionAndRotation(from, Quaternion.LookRotation(forward));
+                rig.PlayAction(BodyAction.Reach, target, () => new HandHold(target, Vector3.down, forward));
+                float hitTime = BodyActions.Duration(BodyAction.Reach) * BodyActions.Contact(BodyAction.Reach);
+                for (int i = 0; i < Mathf.CeilToInt(hitTime / Step); i++) rig.Animate(0, false, true, Step);
+                float gap = Vector3.Distance(target, rig.GripPoint(true));
+                TestContext.WriteLine($"{rig.ModelName} {kind} grip {gap * 1000f:F1} mm");
+                Assert.Less(gap, .03f);
+                Assert.Less(Vector3.Angle(rig.PalmDirection(true), Vector3.down), 20);
+            }
+            finally { Object.DestroyImmediate(owner); }
+        }
+
+        [Test]
         public void LeftHandSeatsTheRoundBeforeReturningToSupport([Values(false, true)] bool woman,
             [Values("pistol", "shotgun", "assault_rifle")] string id)
         {

@@ -1,8 +1,26 @@
 # Kessel Basin coverage, seed 20261107
 
-## Kessel Coast, coast3
+## Kessel Coast, furnished coast3
 
-**Kessel Coast (10 km)** starts on version 3, parcel revision 3, package `basin3.3/plan5/catalogue3/kessel-coast3`. The map remains 10,240 m square. The save mapper selects the recorded coast1, coast2 or coast3 packet, transit paths and plan keys, even in unvisited sectors. The new addresses end in `|5c`. See [reproduction and attribution](../../tools/geography/README.md#northbridge-on-the-hills).
+New games keep world version 3 and parcel revision 3. The package is `basin3.3/plan6/catalogue3/kessel-coast3`. Existing games continue to select their original plans. The parcel map and transit network stay in place.
+
+| Production survey | 20261107, plan 5 control | 20261107, plan 6 | 20261108, plan 6 |
+|---|---:|---:|---:|
+| Buildings | 5,162 | 5,162 | 5,162 |
+| Floors | 12,190 | 12,190 | 12,190 |
+| Rooms | 98,824 | 98,824 | 99,078 |
+| Keyed fixtures | 269,095 | 269,095 | 269,879 |
+| Interactive fittings | 131,317 | 150,304 | 150,368 |
+| Decorative placements | 84,173 | 84,173 | 84,166 |
+| Plan and room inspection issues | 0 | 0 | 0 |
+
+The control includes the lobby work completed after the original coast3 survey below. The new pass added 18,987 usable pieces across 2,676 buildings in seed 20261107. None lost a fitting. Surface details batched with the furniture are outside the placement counts.
+
+The macOS player tested the first seed with the production colliders. Individual casts from the use points hit 150,304 of 150,304 fittings. With doors open a standing capsule swept 8,316 entrances and reached 98,824 of 98,824 distinct rooms. These checks cover geometric clearance. They do not prove that every live agent can unlock a door, avoid moving obstacles or choose the same route. The second seed received plan validation and the sample walks only.
+
+## Kessel Coast, original coast3
+
+**Kessel Coast (10 km)** originally started on version 3, parcel revision 3, package `basin3.3/plan5/catalogue3/kessel-coast3`. The map remains 10,240 m square. The save mapper selects the recorded coast1, coast2 or coast3 packet, transit paths and plan keys, even in unvisited sectors. Those addresses end in `|5c`. See [reproduction and attribution](../../tools/geography/README.md#northbridge-on-the-hills).
 
 | Survey | Seed 20261107 |
 |---|---|

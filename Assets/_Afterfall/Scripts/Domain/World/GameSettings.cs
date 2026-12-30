@@ -81,7 +81,9 @@ namespace Afterfall.Domain.World
         public const string CoastContent = "basin3.3/plan3/catalogue3/kessel-coast1";
         public const string NorthbridgeContent = "basin3.3/plan4/catalogue3/kessel-coast2";
         public const string HillsideContent = "basin3.3/plan5/catalogue3/kessel-coast3";
-        public bool HasHillside() => WorldVersion == 3 && BasinParcelRevision == 3 && BasinContent == HillsideContent;
+        public const string FurnishedCoastContent = "basin3.3/plan6/catalogue3/kessel-coast3";
+        public bool HasFurnishedRooms() => WorldVersion == 3 && BasinParcelRevision == 3 && BasinContent == FurnishedCoastContent;
+        public bool HasHillside() => HasFurnishedRooms() || (WorldVersion == 3 && BasinParcelRevision == 3 && BasinContent == HillsideContent);
         public bool HasNorthbridge() => HasHillside() || (WorldVersion == 3 && BasinParcelRevision == 3 && BasinContent == NorthbridgeContent);
         public bool IsCoast() => HasNorthbridge() || (WorldVersion == 3 && BasinParcelRevision == 3 && BasinContent == CoastContent);
         public bool HasDistrictLinks() => BasinParcelRevision == 3 && (BasinContent == ContentForRevision(3) || IsCoast());

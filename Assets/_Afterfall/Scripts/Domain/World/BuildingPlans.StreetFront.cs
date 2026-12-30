@@ -90,7 +90,7 @@ namespace Afterfall.Domain.World
             CityShape s = ShapeOf(b);
             var front = new StreetFront { From = -s.Width * 0.5f, To = s.Width * 0.5f };
             bool shops = (b.Variant & 8) != 0;
-            var rng = DeterministicRandom.Derive(9091, CityBlockPlanId(b));
+            var rng = DeterministicRandom.Derive(9091, LayoutKey(CityBlockPlanId(b)));
             string street = Streets[rng.Range(0, Streets.Length)];
             List<float> edges = null;
             switch (b.Kind)
@@ -131,7 +131,7 @@ namespace Afterfall.Domain.World
                 default: front.Doors.Add(0f); return front;
             }
             front.Glazed = Glazes(front.Trade);
-            front.TallFront = front.Glazed || (front.Trade == GroundTrade.Market && b.InteriorRevision == 5);
+            front.TallFront = front.Glazed || (front.Trade == GroundTrade.Market && b.InteriorRevision >= 5);
 
             // The entrance is in the walkway beside the stair of each section, as in Section().
             float hx = s.Width * 0.5f, offX = BayOffset(s.Width);

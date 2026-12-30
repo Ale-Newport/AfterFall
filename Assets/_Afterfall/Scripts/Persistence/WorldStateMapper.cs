@@ -269,7 +269,7 @@ namespace Afterfall.Persistence
                 if (!original && !settings.IsCoast() && (expected == null || expected != settings.BasinContent))
                     throw new SaveCorruptException($"Unsupported basin revision {settings.BasinParcelRevision} or package '{settings.BasinContent}'.");
             }
-            WorldLayout layout = WorldGenerator.Generate(dto.Seed, settings.WorldVersion, settings.BasinParcelRevision, settings.HasCottageUpgrades(), settings.HasDistrictLinks(), settings.IsCoast(), northbridge: settings.HasNorthbridge(), hillside: settings.HasHillside());
+            WorldLayout layout = WorldGenerator.Generate(dto.Seed, settings.WorldVersion, settings.BasinParcelRevision, settings.HasCottageUpgrades(), settings.HasDistrictLinks(), settings.IsCoast(), northbridge: settings.HasNorthbridge(), hillside: settings.HasHillside(), furnished: settings.HasFurnishedRooms());
             var w = new WorldState(dto.Seed, settings, clock, new IdAllocator(dto.NextId), layout.Size);
             if (settings.HasHillside() && dto.TrafficDelays != null)
                 foreach (var entry in dto.TrafficDelays)

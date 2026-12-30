@@ -126,7 +126,7 @@ namespace Afterfall.Presentation
             GameSettings settings = GameSettings.FromPreset(preset);
             settings.Mode = mode;
             settings.WorldVersion = worldVersion;
-            if (worldVersion == 3 && coast) settings.BasinContent = legacyCoast ? GameSettings.CoastContent : previousCity ? GameSettings.NorthbridgeContent : GameSettings.HillsideContent;
+            if (worldVersion == 3 && coast) settings.BasinContent = legacyCoast ? GameSettings.CoastContent : previousCity ? GameSettings.NorthbridgeContent : GameSettings.FurnishedCoastContent;
             setup?.Configure(settings);
             GameSession session = NewGameFactory.Create(Content, seed, settings);
             setup?.Begin(session);

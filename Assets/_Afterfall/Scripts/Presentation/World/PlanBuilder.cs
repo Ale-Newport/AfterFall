@@ -584,10 +584,16 @@ namespace Afterfall.Presentation
                 M finish = room.Finish == "tiles" && p.Use != Programme.Standard ? Mat(CitySurfaces.ArcadeCeramic, Color.white) :
                     room.Finish == "tiles" ? Tiles : room.Finish == "concrete" ? Concrete : room.Finish == "carpet" ? Carpet(room.Floor + (int)(room.X0 * 7f)) : room.Finish == "lino" ? Lino : Planks;
                 MeshBuilder fb = kit[finish];
-                fb.Color = new Color(1f, 1f, 1f, 0.9f);
+                Color floorTone = Color.Lerp(Color.white, Enamels[Scheme(p, room) % Enamels.Length],
+                    Washroom(room) ? .47f : Workroom(room) ? .29f : .105f);
+                fb.Color = new Color(floorTone.r, floorTone.g, floorTone.b, .9f);
                 float y = p.FloorY(room.Floor);
                 foreach (Rect r in Subtract(area, HolesOn(p, room.Floor)))
-                    fb.Box(new Vector3(r.center.x, y + 0.006f, r.center.y), new Vector3(r.width, 0.012f, r.height));
+                    FloorField(kit, fb, p, room, r, y);
+                if (p.Lift && StairHall(room))
+                    foreach (PlanDecor d in p.Decor)
+                        if (d.Floor == room.Floor && d.Kind == "lift" && room.Z1 - d.Z > 4.8f)
+                            Runner(kit, p, room, Rect.MinMaxRect(room.X0, d.Z, room.X1, room.Z1 - .5f), y, true);
                 MeshBuilder cb = kit[Ceiling];
                 cb.Color = new Color(1f, 1f, 1f, 0.85f);
                 float cy = p.FloorY(room.Floor + 1) - p.SlabThickness - 0.006f;
@@ -613,16 +619,12 @@ namespace Afterfall.Presentation
                         var board = kit[Wood];
                         board.Color = new Color(.55f, .50f, .46f);
                         board.Box(pos, size);
-                        if (p.Hillside && pc.V1 >= deck + .88f)
-                        {
-                            Piece tiled = BesideCasings(w, pc);
-                            if (w.Exterior) WallFinish(kit, p, w, tiled, -Outward(w));
-                            else
-                            {
-                                WallFinish(kit, p, w, tiled, 1);
-                                WallFinish(kit, p, w, tiled, -1);
-                            }
-                        }
+                    }
+                    if (w.Exterior) WallFinish(kit, p, w, foot, (int)-Outward(w));
+                    else
+                    {
+                        WallFinish(kit, p, w, foot, 1);
+                        WallFinish(kit, p, w, foot, -1);
                     }
                     if (w.Exterior)
                     {
@@ -674,6 +676,9 @@ namespace Afterfall.Presentation
                         (f.DefId == "loot_sink" && f.LootTable == "bathroom"))
                         HomeDetails(kit, p, f.DefId, f.Floor, f.X, f.Z, f.Yaw);
                 }
+            for (int f = Mathf.Max(0, only); f <= (only < 0 ? p.Floors - 1 : only); f++)
+                RoomDisplays(kit, p, f);
+            AisleSigns(kit, p, only);
             CeilingLamps(kit, p, only);
             for (int i = 0; i < p.Decor.Count; i++)
                 if ((only < 0 || p.Decor[i].Floor == only) && (gone == null || !gone.Contains(i))) Decor(kit, p, p.Decor[i]);
@@ -716,37 +721,6 @@ namespace Afterfall.Presentation
         private static M Carpet(int variant) => Mat(CitySurfaces.Carpet, Color.Lerp(Fabrics[((variant % Fabrics.Length) + Fabrics.Length) % Fabrics.Length], Color.white, 0.25f));
 
         private static M FabricOf(int variant) => Mat(Surface.Fabric, Fabrics[((variant % Fabrics.Length) + Fabrics.Length) % Fabrics.Length]);
-
-        // Each side of a partition can serve a different room. Limit the dado to
-        // the solid wall fragment below the sill, with a thin cap above the tile.
-        private static void WallFinish(PlanKit kit, BuildingPlan p, PlanWall w, Piece pc, float side)
-        {
-            WallBox(w, pc, side * .3f, .01f, out var sample, out _);
-            var bounds = p.RoomAt(w.Floor, sample.x, sample.z);
-            if (bounds == null) return;
-            string room = bounds.Function;
-            bool wet = room == "bathroom" || room == "cloakroom" || room == "utility";
-            bool dining = room == "kitchen-diner" || room == "kitchen";
-            if (!wet && !dining) return;
-            float start = w.AlongX ? Mathf.Min(w.X0, w.X1) : Mathf.Min(w.Z0, w.Z1);
-            pc.U0 = Mathf.Max(pc.U0, (w.AlongX ? bounds.X0 : bounds.Z0) - start);
-            pc.U1 = Mathf.Min(pc.U1, (w.AlongX ? bounds.X1 : bounds.Z1) - start);
-            if (pc.U1 <= pc.U0 + .01f) return;
-            float deck = p.FloorY(w.Floor);
-            float face = w.Thickness * .5f;
-            pc.V0 = deck + .146f;
-            pc.V1 = deck + .81f;
-            WallBox(w, pc, side * (face + .009f), .019f, out var pos, out var size);
-            var panel = kit[Tiles];
-            panel.Color = wet ? new Color(.61f, .82f, .79f) : new Color(.93f, .78f, .58f);
-            panel.Box(pos, size);
-            pc.V0 = pc.V1;
-            pc.V1 = deck + .865f;
-            WallBox(w, pc, side * (face + .02f), .041f, out pos, out size);
-            var cap = kit[Wood];
-            cap.Color = Color.white;
-            cap.Box(pos, size);
-        }
 
         // Fit the finish over the furnishing that owns the footprint, where WallSpace says that the wall is free.
         private static void HomeDetails(PlanKit kit, BuildingPlan p, string kind, int floor, float x, float z, float yaw)
@@ -1190,6 +1164,7 @@ namespace Afterfall.Presentation
                 Vector3 a = o + r * basePoint;
                 mesh.Cylinder(a, a + Vector3.up * height, bottom, top, 12);
             }
+            Tabletop(kit, p, d, o, r);
             switch (d.Kind)
             {
                 case "sofa":
@@ -1304,7 +1279,6 @@ namespace Afterfall.Presentation
                     Box(Wood, new Vector3(0f, 0.73f, 0f), new Vector3(1.4f, 0.04f, 0.7f), 0.005f, 0.85f + 0.03f * (d.Variant % 4));
                     Box(Wood, new Vector3(-0.62f, 0.36f, 0f), new Vector3(0.05f, 0.72f, 0.66f), 0.005f, 0.8f);
                     Box(Wood, new Vector3(0.62f, 0.36f, 0f), new Vector3(0.05f, 0.72f, 0.66f), 0.005f, 0.8f);
-                    Box(Steel, new Vector3(0f, 0.97f, 0.15f), new Vector3(0.55f, 0.38f, 0.04f), 0.005f, 0.3f);
                     break;
                 case "whiteboard":
                     Box(Porcelain, new Vector3(0f, 1.5f, 0f), new Vector3(2.0f, 1.1f, 0.04f), 0.005f, 1.05f);

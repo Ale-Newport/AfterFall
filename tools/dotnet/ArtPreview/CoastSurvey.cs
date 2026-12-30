@@ -113,9 +113,9 @@ internal static class CoastSurvey
         return Convert.ToBase64String(bytes.ToArray());
     }
 
-    internal static int Write(string dir, int seed, bool northbridge = false, bool hillside = false)
+    internal static int Write(string dir, int seed, bool northbridge = false, bool hillside = false, bool furnished = false)
     {
-        var world = WorldGenerator.Generate(seed, 3, coast: true, northbridge: northbridge, hillside: hillside);
+        var world = WorldGenerator.Generate(seed, 3, coast: true, northbridge: northbridge, hillside: hillside, furnished: furnished);
         var basin = (BasinWorld)world.Chunks;
         var issues = new List<string>();
         var buildings = new List<object>();

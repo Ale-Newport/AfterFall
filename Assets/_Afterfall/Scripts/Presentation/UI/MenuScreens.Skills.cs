@@ -17,7 +17,7 @@ namespace Afterfall.Presentation.UI
             if (setup.World == 3)
             {
                 s.BasinParcelRevision = WorldGenerator.CurrentBasinParcelRevision;
-                s.BasinContent = setup.Coast ? GameSettings.HillsideContent : GameSettings.ContentForRevision(s.BasinParcelRevision);
+                s.BasinContent = setup.Coast ? GameSettings.FurnishedCoastContent : GameSettings.ContentForRevision(s.BasinParcelRevision);
             }
             return s;
         }

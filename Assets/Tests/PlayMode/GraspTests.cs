@@ -4,6 +4,7 @@ using System.Linq;
 using Afterfall.Domain.Content;
 using Afterfall.Persistence;
 using Afterfall.Presentation;
+using Afterfall.Presentation.Art;
 using NUnit.Framework;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -87,6 +88,50 @@ namespace Afterfall.Tests.PlayMode
                 case "pistol": return Box(p, new Vector3(-2 + .19f * p.y, 0, 0), new Vector3(20, 50, 14));
                 default: return Box(p, new Vector3(.19f * (p.y + 79), -69, 0), new Vector3(19, 54, 15));
             }
+        }
+
+        [Test]
+        public void ShelfStockLeavesTheFingersRoomToSearch([Values(false, true)] bool woman)
+        {
+            var shelf = _content.Building("loot_shelf");
+            FurnitureFigures figures = FurnitureFigures.Of(shelf, null);
+            var grip = FurnitureReach.AtFront(figures, new System.Numerics.Vector3(.15f, 0, .66f));
+            var spot = FurnitureReach.Stand(figures, grip);
+            float stock = float.MinValue;
+            for (int i = 0; i < 4; i++)
+            {
+                var kit = new StructureKit(false, i);
+                StructureModels.StoreShelf(kit, shelf.SizeX, shelf.SizeY, shelf.SizeZ, Color.white);
+                foreach (var part in kit.Build("shelf test"))
+                    foreach (Mesh mesh in part.Layers)
+                    {
+                        if (mesh == null) continue;
+                        foreach (Vector3 v in mesh.vertices)
+                            if (v.y > .934f && v.y < 1.24f && Mathf.Abs(v.x) < .84f) stock = Mathf.Max(stock, v.z);
+                        Object.DestroyImmediate(mesh);
+                    }
+            }
+            Assert.That(stock, Is.InRange(-.16f, 0f));
+            HumanoidRig rig = Survivor(woman);
+            _body.transform.SetPositionAndRotation(new Vector3(spot.X, 0, spot.Z), Quaternion.LookRotation(Vector3.back));
+            for (int i = 0; i < 15; i++) rig.Animate(0, false, true, Step);
+            var at = new Vector3(grip.X, grip.Y, grip.Z);
+            rig.PlayAction(BodyAction.Reach, at, () => new HandHold(at, Vector3.down, Vector3.back));
+            var skin = rig.GetComponentsInChildren<SkinnedMeshRenderer>().Single(r => r.name.EndsWith("_skin", StringComparison.Ordinal));
+            var digits = skin.bones.Select(b => b.name.EndsWith("_03_r", StringComparison.Ordinal)).ToArray();
+            var pads = skin.sharedMesh.boneWeights.Select((w, j) => (w, j)).Where(p => digits[p.w.boneIndex0]).Select(p => p.j).ToArray();
+            Assert.IsNotEmpty(pads);
+            float nearest = float.MaxValue;
+            for (int i = 0; i < Mathf.CeilToInt(BodyActions.Duration(BodyAction.Reach) / Step); i++)
+            {
+                rig.Animate(0, false, true, Step);
+                skin.BakeMesh(_skin, true);
+                Vector3[] v = _skin.vertices;
+                foreach (int j in pads) nearest = Mathf.Min(nearest, skin.transform.TransformPoint(v[j]).z);
+            }
+            TestContext.WriteLine($"{rig.ModelName} shelf stock clearance {(nearest - stock) * 1000f:F1} mm");
+            Assert.Greater(nearest, stock);
+            Assert.Less(nearest, grip.Z);
         }
 
         [Test]

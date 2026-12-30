@@ -91,9 +91,30 @@ namespace Afterfall.Presentation
                 }
                 Color brass = Rel(new Color(0.75f, 0.6f, 0.3f), StructurePalette.Metal);
                 foreach (float face in new[] { -1f, 1f })
+                {
                     k.Sphere(S.Metal, new Vector3(x1 - 0.08f, 1.0f, face * (t * 0.5f + 0.035f)), Vector3.one * 0.03f, brass, 1);
+                    if (!k.Detail) continue;
+                    float z = face * (t * .5f + .004f);
+                    k.Box(S.Metal, new Vector3(x1 - .08f, .963f, z), new Vector3(.064f, .195f, .009f), Scale(brass, .71f), .003f);
+                    k.Cylinder(S.Metal, new Vector3(x1 - .08f, 1f, z), new Vector3(x1 - .08f, 1f, z + face * .024f),
+                        .025f, .014f, 8, brass);
+                    k.Box(S.Metal, new Vector3(x1 - .08f, .917f, z + face * .005f), new Vector3(.009f, .026f, .004f), T(.09f));
+                    // Finish worn away under the latch, on the face that swings into the room.
+                    if (face < 0 && k.Variant != 0)
+                        for (int j = 0; j < 3; j++)
+                            k.Box(S.TimberV, new Vector3(x1 - .035f - j * .011f, .8f + .04f * j, z), new Vector3(.003f, .052f, .004f),
+                                Scale(wood, j == 1 ? .61f : 1.34f), 0, Quaternion.Euler(0, 0, 13f * j));
+                }
                 k.Span(S.Metal, new Vector3(x1 - 0.1f, 0.88f, -t * 0.5f - 0.002f), new Vector3(x1 - 0.06f, 0.94f, t * 0.5f + 0.002f), brass);
             }
+            if (k.Detail)
+                for (int i = 0; i < 3; i++)
+                {
+                    float y = .224f + i * (h - .448f) * .5f;
+                    Vector3 pin = new Vector3(x0 - .007f, y, .018f);
+                    k.Cylinder(S.Metal, pin - Vector3.up * .068f, pin + Vector3.up * .068f, .012f, .012f, 8, T(.49f));
+                    k.Box(S.Metal, pin + new Vector3(.019f, 0, .006f), new Vector3(.042f, .09f, .004f), T(.64f));
+                }
             k.EndGroup();
 
             // The stops the leaf shuts against, on the side it does not open to: nobody sees through along its edges.
@@ -180,8 +201,15 @@ namespace Afterfall.Presentation
             float hx = sx * 0.5f, hz = sz * 0.5f;
             Color white = Paint(new Color(0.88f, 0.87f, 0.83f));
             k.Span(S.Paint, new Vector3(-hx, 0f, -hz), new Vector3(hx, sy - 0.12f, hz - 0.04f), Paint(0.75f, 0.72f, 0.66f), 0.01f);
-            k.Span(S.Paint, new Vector3(-hx - 0.02f, sy - 0.12f, -hz), new Vector3(hx + 0.02f, sy, hz), white, 0.03f);
-            k.Span(S.Paint, new Vector3(-hx + 0.1f, sy - 0.04f, -hz + 0.1f), new Vector3(hx - 0.1f, sy + 0.002f, hz - 0.08f), Paint(0.6f, 0.62f, 0.62f));
+            // The basin has a recess and a drain below the lip.
+            k.Span(S.Paint, new Vector3(-hx - .02f, sy - .12f, -hz), new Vector3(hx + .02f, sy - .083f, hz), white, .012f);
+            k.Span(S.Paint, new Vector3(-hx - .02f, sy - .09f, -hz), new Vector3(hx + .02f, sy, -hz + .105f), white, .011f);
+            k.Span(S.Paint, new Vector3(-hx - .02f, sy - .09f, hz - .091f), new Vector3(hx + .02f, sy, hz), white, .011f);
+            foreach (int side in new[] { -1, 1 })
+                k.Box(S.Paint, new Vector3(side * (hx - .042f), sy - .0415f, .007f),
+                    new Vector3(.124f, .083f, sz - .184f), white, .009f);
+            k.Cylinder(S.Metal, new Vector3(0, sy - .084f, .01f), new Vector3(0, sy - .078f, .01f), .036f, .036f, 10, T(.39f));
+            k.Box(S.Paint, new Vector3(0, (sy - .13f) * .5f, hz - .039f), new Vector3(.008f, sy - .14f, .007f), Paint(.24f, .22f, .19f));
             k.Cylinder(S.Metal, new Vector3(0f, sy, -hz + 0.06f), new Vector3(0f, sy + 0.2f, -hz + 0.06f), 0.015f, 0.015f, 8, T(0.8f));
             k.Cylinder(S.Metal, new Vector3(0, sy + .19f, -hz + .06f), new Vector3(0, sy + .19f, .022f), .016f, .016f, 8, T(.8f));
             k.Cylinder(S.Metal, new Vector3(0, sy + .2f, .022f), new Vector3(0, sy + .14f, .022f), .017f, .017f, 8, T(.8f));
@@ -207,6 +235,15 @@ namespace Afterfall.Presentation
             {
                 float x = (i % 2 == 0 ? -1f : 1f) * hx * 0.45f, z = (i < 2 ? -1f : 1f) * hz * 0.45f;
                 k.Cylinder(S.Metal, new Vector3(x, sy, z), new Vector3(x, sy + 0.02f, z), 0.09f, 0.08f, 12, T(0.25f));
+                if (k.Detail)
+                {
+                    k.Cylinder(S.Metal, new Vector3(x, sy + .02f, z), new Vector3(x, sy + .025f, z), .062f, .059f, 10, T(.10f));
+                    foreach (float s in new[] { -1f, 1f })
+                    {
+                        k.Box(S.Metal, new Vector3(x + s * .092f, sy + .02f, z), new Vector3(.069f, .038f, .013f), T(.15f));
+                        k.Box(S.Metal, new Vector3(x, sy + .02f, z + s * .092f), new Vector3(.013f, .038f, .069f), T(.15f));
+                    }
+                }
                 k.Cylinder(S.Metal, new Vector3(-hx + 0.1f + i * (sx - 0.2f) / 3f, sy - 0.1f, hz), new Vector3(-hx + 0.1f + i * (sx - 0.2f) / 3f, sy - 0.1f, hz + 0.03f), 0.022f, 0.02f, 8, T(0.3f));
             }
         }

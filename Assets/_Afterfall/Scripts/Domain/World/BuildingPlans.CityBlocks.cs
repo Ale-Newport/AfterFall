@@ -125,7 +125,7 @@ namespace Afterfall.Domain.World
             // metre cell for identity only. PlacedPlan still uses the full-precision transform.
             bool grid = b.InteriorRevision >= 3 && (b.MetreKey || b.PoiId == "kesselmouth");
             string location = grid ? U(b.Position.X, b.Position.Z) : F(b.Position.X) + "_" + F(b.Position.Z);
-            return $"{CityBlockKind}|{b.Kind}|{location}|{F(b.Size.X)}|{F(b.Size.Y)}|{F(b.Size.Z)}|{b.Variant}" + (b.MetreKey ? (b.InteriorRevision == 5 ? "|5c" : b.InteriorRevision == 4 ? "|4c" : "|3c") : b.InteriorRevision == 3 ? "|3" : "");
+            return $"{CityBlockKind}|{b.Kind}|{location}|{F(b.Size.X)}|{F(b.Size.Y)}|{F(b.Size.Z)}|{b.Variant}" + (b.MetreKey ? (b.InteriorRevision == 6 ? "|6c" : b.InteriorRevision == 5 ? "|5c" : b.InteriorRevision == 4 ? "|4c" : "|3c") : b.InteriorRevision == 3 ? "|3" : "");
         }
 
         /// <summary>Resolve an inspector id against the actual owner. Never generate a building from unchecked dimensions.</summary>
@@ -133,8 +133,8 @@ namespace Afterfall.Domain.World
         {
             if (layout == null || !layout.IsChunked || string.IsNullOrEmpty(id) || id.Length > 180) return null;
             string[] parts = id.Split('|');
-            bool revised = parts.Length == 8 && (parts[7] == "3" || parts[7] == "3c" || parts[7] == "4c" || parts[7] == "5c");
-            if (revised && (parts[7] == "3c" || parts[7] == "4c" || parts[7] == "5c") != (layout.Chunks is BasinWorld basin && basin.IsCoast)) return null;
+            bool revised = parts.Length == 8 && (parts[7] == "3" || parts[7] == "3c" || parts[7] == "4c" || parts[7] == "5c" || parts[7] == "6c");
+            if (revised && (parts[7] == "3c" || parts[7] == "4c" || parts[7] == "5c" || parts[7] == "6c") != (layout.Chunks is BasinWorld basin && basin.IsCoast)) return null;
             if ((!revised && parts.Length != 7) || parts[0] != CityBlockKind || !IsCityBlock(parts[1])) return null;
             string[] position = parts[2].Split('_');
             bool Read(string text, out float result) =>
@@ -240,11 +240,18 @@ namespace Afterfall.Domain.World
             return plan;
         }
 
+        // The extra pieces must never roll another street, stair, door, opening or household.
+        // Use the previous layout seed, but always create fixture and window keys with the real ID.
+        private static string LayoutKey(string id) =>
+            id.EndsWith("|6c", StringComparison.Ordinal) ? id.Substring(0, id.Length - 2) + "5c" : id;
+
         private static BuildingPlan MakeCityBlock(string id, string[] parts)
         {
             if (parts.Length < 7) return null;
             float P(string v) => float.Parse(v, CultureInfo.InvariantCulture);
-            return MakeCityBuilding(id, parts[1], P(parts[3]), P(parts[4]), P(parts[5]), int.Parse(parts[6], CultureInfo.InvariantCulture), parts.Length == 8 && (parts[7] == "3" || parts[7] == "3c" || parts[7] == "4c" || parts[7] == "5c"));
+            var plan = MakeCityBuilding(id, parts[1], P(parts[3]), P(parts[4]), P(parts[5]), int.Parse(parts[6], CultureInfo.InvariantCulture), parts.Length == 8 && (parts[7] == "3" || parts[7] == "3c" || parts[7] == "4c" || parts[7] == "5c" || parts[7] == "6c"));
+            if (plan != null && plan.Furnished) CompleteRooms(plan);
+            return plan;
         }
 
         // ------------------------------------------------------------------ generation
@@ -256,7 +263,7 @@ namespace Afterfall.Domain.World
         private static BuildingPlan MakeCityBuilding(string id, string kind, float sizeX, float sizeY, float sizeZ, int variant, bool revised)
         {
             CityShape s = ShapeOf(kind, sizeX, sizeY, sizeZ, variant);
-            var rng = DeterministicRandom.Derive(9091, id);
+            var rng = DeterministicRandom.Derive(9091, LayoutKey(id));
             string street = Streets[rng.Range(0, Streets.Length)];
             string name = kind switch
             {
@@ -631,7 +638,12 @@ namespace Afterfall.Domain.World
             if (!home && ew >= 10.5f && ed >= (fitted ? 13f : 12f))
             {
                 // A spine corridor across the floor on the bay line nearest the middle.
-                float zc = -hz + offZ + CityBay * (float)Math.Round((hz - offZ) / CityBay);
+                // On an odd bay count Mono can carry the division beyond float precision.
+                // Keep the Mac player's choice of the front bay on a tie, in new offices only.
+                float bay = p.Furnished && use == FloorUse.Offices
+                    ? (float)Math.Round(Math.Round((hz - offZ) * 1000f) / 3600d, MidpointRounding.AwayFromZero)
+                    : (float)Math.Round((hz - offZ) / CityBay);
+                float zc = -hz + offZ + CityBay * bay;
                 if (zc - 0.9f - (-inZ) < 4f) zc += CityBay;
                 if (inZ - (zc + 0.9f) < 4f) zc -= CityBay;
                 if (fitted) zc = 0;

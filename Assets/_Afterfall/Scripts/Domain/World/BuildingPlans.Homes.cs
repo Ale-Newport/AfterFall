@@ -25,7 +25,7 @@ namespace Afterfall.Domain.World
         private static void HouseRooms(BuildingPlan p, int floor, string label, string tag, PlanWall core,
             float west, float east, float north)
         {
-            int profile = DeterministicRandom.Derive(768, p.Id + tag).Range(0, Households.Length);
+            int profile = DeterministicRandom.Derive(768, LayoutKey(p.Id) + tag).Range(0, Households.Length);
             float length = north * 2;
             bool service = length > 11.6f && profile != 0 && profile != 5;
             bool upstairsLaundry = east - west >= 6.45f;
@@ -68,7 +68,7 @@ namespace Afterfall.Domain.World
                 FittedRoom(p, floor, label, function, $"f{floor}:{tag}unit{index}:", left, start, edge, end, profile, finish);
                 if (function == "front room" || function == "main bedroom" || function == "study" || function == "bedroom")
                     Pictures(p, floor, left + Part * .5f, start + Part * .5f, edge, end - Part * .5f, 2,
-                        DeterministicRandom.Derive(924, p.Id + tag + function));
+                        DeterministicRandom.Derive(924, LayoutKey(p.Id) + tag + function));
                 start = end;
                 index++;
             }

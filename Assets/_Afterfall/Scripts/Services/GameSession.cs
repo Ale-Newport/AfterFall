@@ -38,7 +38,7 @@ namespace Afterfall.Services
         {
             Content = content ?? throw new ArgumentNullException(nameof(content));
             World = world ?? throw new ArgumentNullException(nameof(world));
-            if (World.Layout == null) World.Layout = WorldGenerator.Generate(World.Seed, World.Settings.WorldVersion, World.Settings.BasinParcelRevision, World.Settings.HasCottageUpgrades(), World.Settings.HasDistrictLinks(), World.Settings.IsCoast(), northbridge: World.Settings.HasNorthbridge(), hillside: World.Settings.HasHillside());
+            if (World.Layout == null) World.Layout = WorldGenerator.Generate(World.Seed, World.Settings.WorldVersion, World.Settings.BasinParcelRevision, World.Settings.HasCottageUpgrades(), World.Settings.HasDistrictLinks(), World.Settings.IsCoast(), northbridge: World.Settings.HasNorthbridge(), hillside: World.Settings.HasHillside(), furnished: World.Settings.HasFurnishedRooms());
             Traffic = new StreetTraffic(world);
             Traffic.HalfSizeOf = v => Content.Vehicle(v.DefId) is Afterfall.Domain.Vehicles.VehicleDefinition d ? (d.SizeX * 0.5f, d.SizeZ * 0.5f) : (0.95f, 2.3f);
             Events = new EventBus();

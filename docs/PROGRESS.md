@@ -1,5 +1,13 @@
 # Progress log
 
+## December 30, 2026 · Furnished interiors
+
+- New Kessel Coast games use plan 6, with groups arranged according to room use and a clear landing in front of each elevator. Existing saves keep their package and key space. A rounding tie in an office corridor now gives the same answer in Mono and .NET for new plans.
+- The floor builder places tile bands, painted panels, edge wear, rugs, art, signs, notices and small objects. The two sides of a wall can belong to different rooms. Daylight varies with the height of the window. Lamps retain the building schedule and lose their light when the power goes out.
+- The last set of images exposed two problems. A wide elevator landing still looked empty and a search could pass through a carton on the 92 cm shelf. Added seating beyond the lift, matching floor signs and a clear strip across the front of the shelf. The rendered hand now clears the nearest stock by at least 38 mm in the two measured approaches.
+- The two [production surveys](world/COVERAGE.md) found no plan issues. The macOS player reached 98,824 rooms and hit 150,304 furniture colliders in seed 20261107. Repeated the close walks in two parts of the city in the morning and after dark, with power and without. See the [measurements and limitations](performance/BENCHMARKS.md).
+- The final Metal suite passed 373 cases. Unity EditMode passed 3,247 and skipped its two explicit tests. Both passed separately in .NET. The headless suite passed 3,248 cases. Lint, both compile checks, 108 shader variants and all nine timed stages of the standard tour passed.
+
 ## December 30, 2026 · Using objects and weapons
 
 - The height of the target drives the bend, gaze, reach, hold and return. The top drawer follows the hand during a search from the front. The door retains its original collision and navigation timing. Drink and food poses guide the rim or a bite up to the face. The free arm counterbalances a heavy can.

@@ -107,7 +107,25 @@ namespace Afterfall.Presentation
             if (!TryGetComponent(out BoxCollider box)) return FocusPoint;
             var f = new Art.FurnitureFigures(box.size.x, box.size.z, box.size.y, false, false);
             System.Numerics.Vector3 foot = (box.center - Vector3.up * box.size.y * 0.5f).ToNumerics(), here = transform.InverseTransformPoint(from).ToNumerics() - foot;
-            return transform.TransformPoint(((f.FromFront ? Art.FurnitureReach.Outside(f, here) : Art.FurnitureReach.OnTop(f, here)) + foot).Local());
+            var at = f.FromFront ? Art.FurnitureReach.Outside(f, here) : Art.FurnitureReach.OnTop(f, here);
+            // The navigation box can include a high back, tools or a rail above the surface.
+            // From the front keep the hand in the clear strip nearest the survivor.
+            if (here.Z >= f.HalfZ)
+            {
+                switch (Kind)
+                {
+                    case "armchair": at = new System.Numerics.Vector3(Mathf.Clamp(at.X, -.19f, .19f), .47f, .27f); break;
+                    case "pew": at.Y = .51f; break;
+                    case "toilet": at = new System.Numerics.Vector3(0, .49f, .219f); break;
+                    case "workbench": case "trolley": at = new System.Numerics.Vector3(0, .8875f, f.HalfZ - .071f); break;
+                    case "bathtub": at = new System.Numerics.Vector3(Mathf.Clamp(at.X, -.28f, .15f), .63f, .327f); break;
+                    case "bench": at.X = Mathf.Clamp(at.X, -.69f, .30f); break;
+                    case "desk": at.X = Mathf.Clamp(at.X, -.25f, .39f); at.Z = .266f; break;
+                    case "sideboard": at.X = Mathf.Clamp(at.X, -.245f, .245f); at.Z = .136f; break;
+                    case "kitchen": case "prep": at.X = 0; at.Y = .944f; break;
+                }
+            }
+            return transform.TransformPoint((at + foot).Local());
         }
         public bool HoldToInteract => false;
         public bool PrimaryHarvests => false;
@@ -144,7 +162,10 @@ namespace Afterfall.Presentation
                 Vector3 At() => piece != null ? piece.TakePoint(gc.Player.transform.position) : origin.ToUnity();
                 return;
             }
-            gc.Player.Act(BodyAction.Reach, point);
+            if (piece != null && (kind == "bench" || kind == "armchair" || kind == "pew" || kind == "toilet" ||
+                kind == "bathtub" || kind == "workbench" || kind == "washer"))
+                gc.Player.TakeFrom(piece.TakePoint(gc.Player.transform.position), false);
+            else gc.Player.Act(BodyAction.Reach, point);
             FittingAction action = GameSession.ActionFor(kind);
             if (action == FittingAction.Workbench || action == FittingAction.Craft) gc.Ui.OpenInventory();
         }

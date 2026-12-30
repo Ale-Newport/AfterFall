@@ -106,7 +106,7 @@ namespace Afterfall.Domain.World
                 _plan = plan;
                 _room = room;
                 _key = key;
-                _random = DeterministicRandom.Derive(3486, plan.Id + key);
+                _random = DeterministicRandom.Derive(3486, LayoutKey(plan.Id) + key);
                 // The layout and its internal doors exist before any fitting is selected.
                 foreach (PlanWall wall in plan.Walls)
                 {
@@ -184,7 +184,7 @@ namespace Afterfall.Domain.World
                 return true;
             }
 
-            public void Supply(string use)
+            private void ReserveRoom()
             {
                 // Preserve the authored counters, displays, key holders and their interaction points.
                 void Reserve(int floor, string id, float x, float z, float yaw)
@@ -200,7 +200,11 @@ namespace Afterfall.Domain.World
                     if (!fx.DefId.StartsWith("door", StringComparison.Ordinal)) Reserve(fx.Floor, fx.DefId, fx.X, fx.Z, fx.Yaw);
                 foreach (var d in _plan.Decor)
                     if (d.TryVolume(out _)) Reserve(d.Floor, d.Kind, d.X, d.Z, d.Yaw);
+            }
 
+            public void Supply(string use)
+            {
+                ReserveRoom();
                 switch (use)
                 {
                     case "Kitchen":
@@ -514,7 +518,7 @@ namespace Afterfall.Domain.World
         private static void FurnishHouseRoom(BuildingPlan p, int f, string label, string tag, string key,
             float x0, float z0, float x1, float z1, int index, string finish)
         {
-            int profile = DeterministicRandom.Derive(768, p.Id + tag).Range(0, Households.Length);
+            int profile = DeterministicRandom.Derive(768, LayoutKey(p.Id) + tag).Range(0, Households.Length);
             int end = HouseEnd(p, z0, z1);
             string use = f == 0 ? (end == -1 ? "kitchen-diner" : end == 1 ? "front room" : (profile + index) % 2 == 0 ? "study" : "utility") :
                 f == 1 && end == -1 ? "bathroom" : f == 1 && end == 1 ? "main bedroom" :
@@ -525,7 +529,7 @@ namespace Afterfall.Domain.World
         private static void ApartmentRooms(BuildingPlan p, int f, string label, string unit, string tag, string key,
             float x0, float z0, float x1, float z1, bool corridor, bool hotel, string finish)
         {
-            var random = DeterministicRandom.Derive(7903, p.Id + key);
+            var random = DeterministicRandom.Derive(7903, LayoutKey(p.Id) + key);
             int profile = random.Range(0, Households.Length);
             string title = label + (hotel ? " · Room " : " · Apt. ") + unit;
             float width = x1 - x0, depth = z1 - z0;

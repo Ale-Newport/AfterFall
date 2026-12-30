@@ -12,7 +12,7 @@ namespace Afterfall.Domain.World
         public static PlanOpening OpeningAt(StreetFront front, float bay, int interiorRevision)
         {
             // The newest coast opens the windows behind a shopfront (OpenDisplays).
-            bool display = interiorRevision == 5 && front.TallFront && bay >= front.From && bay <= front.To, tall = front.Glazed || display;
+            bool display = interiorRevision >= 5 && front.TallFront && bay >= front.From && bay <= front.To, tall = front.Glazed || display;
             float width = display ? DisplayAt(front, bay) : 0f;
             foreach (float door in front.Doors)
                 if (Math.Abs(door - bay) <= width * 0.5f + 0.8f + 0.1f) width = 0f;

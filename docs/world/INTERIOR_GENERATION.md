@@ -2,7 +2,21 @@
 
 ## Kessel Coast verification
 
-The coast3 plan suffix is `|5c`. Coast1 and coast2 still use `|3c` and `|4c`. The version travels through creation, deserialization, plan lookup and regeneration. An older game keeps its original floor footprints, fixtures and address keys. All three packages share the same save mapper.
+The game records the package in `GameSettings.BasinContent`. New Kessel Coast games use `basin3.3/plan6/catalogue3/kessel-coast3` and the plan suffix `|6c`. Earlier coast3 games keep `|5c`. Coast1 and coast2 keep `|3c` and `|4c`. The world and parcel versions stay at 3. All four packages use the same save mapper, including when a previously unvisited chunk first loads.
+
+`LayoutKey` derives the underlying layout from the plan 5 address. The actual plan ID names the fixture, fitting and window keys. A half-bay tie in an office tower could put a corridor 3.6 m farther back on .NET than on Mono. For new offices the calculation starts from integer millimeters and rounds the half bay toward the front, matching the original macOS choice. The old plan branch retains its original arithmetic.
+
+`BuildingPlans.CompleteRooms` runs after the original decor list is complete, so adding a seat cannot renumber an earlier item. The room fitter reserves existing bodies, approaches and door swings. A pair is accepted or rolled back together. The extra groups allow at least 1.18 m beside existing furniture and 1.48 m from the reserved door box. The lift landing pass uses only the window end of a hall with at least 4.1 m beyond the lift. The largest clear area alongside the stairs stays available for circulation.
+
+Regenerate the survey with `dotnet run -c Release --project tools/dotnet/ArtPreview -- furnished <output-directory> 20261107`. Substitute `hillside` for the preceding plan. The per-building counts, address check and persistence round trip are in `CoastTests`. The [survey](COVERAGE.md) reports generation separately from the macOS physics sweep.
+
+### Replaying the walk
+
+Add `-afterfall-tour-scene room_walk -afterfall-tour-world coast -afterfall-tour-seed 20261107 -afterfall-tour-fixed-scale` to a windowed macOS tour at 1600 × 900. Repeat with seed 20261108. The second walk starts in a different part of Northbridge. Each sample records 48 frames of walking at 30 Hz, first at 11 a.m., then at 9:30 p.m. with normal supply and again after cutting the power. The route places the player inside the room before walking. The separate `room_routes` scene checks access from outside.
+
+In the report, `Route` identifies the parcel and room. `Track` gives the start, finish and eye relative to the center of the room in meters. To compare a different layout, pass the row's nine comma-separated values as the argument to `-afterfall-tour-track-house`, substituting each room name in turn. Use a route that clears the furniture in both versions. Compare the seed, room name, nine offsets, walked distance and ground contact. The two measured frame intervals precede the fixed-step recording.
+
+### Existing plans
 
 On a large enough ground floor the entry turns around an enclosed WC beside the stair. The hall and entrance remain connected across an open seam. A short kitchen return requires a clear refrigerator approach as well as space for the hob and sink. If the fitted group fails, the planner rolls it back and tries a straight galley. A sitting room can place an armchair facing the coffee table where the circulation route allows it. Window blinds in the downstairs WC extend to the sill. The decoration and facade builder share the production plan geometry with the streamed shell.
 
