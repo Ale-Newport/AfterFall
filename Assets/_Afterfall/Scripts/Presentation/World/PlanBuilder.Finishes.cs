@@ -34,6 +34,47 @@ namespace Afterfall.Presentation
         private static bool Workroom(PlanRoom r) => r.Function == "office" || r.Function == "suite" ||
             r.Function == "shop" || r.Name == "Shop" || r.Name == "Office";
 
+        internal enum Interior { Ordinary, Paneling, Drafting, Gallery, Ledger, Civic, Reading, Clinical, School, Service }
+
+        // Each office address includes a floor number and unit letter. Civic rooms take their character from the
+        // actual building program, including where two plans use the same room name.
+        internal static Interior InteriorFor(BuildingPlan p, PlanRoom room)
+        {
+            if (Washroom(room) || Galley(room)) return Interior.Ordinary;
+            if (room.Function == "office")
+            {
+                // A mixed-use tower may have only two office floors.
+                int unit = room.Name.Length == 0 ? 0 : room.Name[room.Name.Length - 1] - 'A';
+                return Interior.Paneling + ((Frontage.Style(p) + (room.Floor - 1) * 2 + unit) & 3);
+            }
+            if (room.Function != "suite") return Interior.Ordinary;
+            switch (p.Use)
+            {
+                case Programme.Library: return Interior.Reading;
+                case Programme.TownHall: return Interior.Civic;
+                case Programme.School: return Interior.School;
+                case Programme.Clinic:
+                case Programme.Hospital: return Interior.Clinical;
+                default: return Interior.Service;
+            }
+        }
+
+        private static Color Palette(Interior style, Color dye)
+        {
+            switch (style)
+            {
+                case Interior.Civic: return new Color(.15f, .29f, .47f);
+                case Interior.Reading: return new Color(.26f, .45f, .34f);
+                case Interior.Paneling: return new Color(.61f, .38f, .23f);
+                case Interior.Gallery: return new Color(.68f, .32f, .21f);
+                case Interior.Drafting: return new Color(.21f, .42f, .49f);
+                case Interior.Ledger: return new Color(.4f, .45f, .22f);
+                case Interior.Clinical: return new Color(.41f, .73f, .68f);
+                case Interior.School: return new Color(.84f, .61f, .22f);
+                default: return dye;
+            }
+        }
+
         // A shared partition can have two completely different faces. Split a long wall
         // at room boundaries, and each finish at the head, sill and jambs of every opening.
         private static void WallFinish(PlanKit kit, BuildingPlan p, PlanWall w, Piece pc, int side)
@@ -56,7 +97,8 @@ namespace Afterfall.Presentation
                 Vector3 centre = (along ? new Vector3((a + b) * .5f, deck, w.Z0) : new Vector3(w.X0, deck, (a + b) * .5f)) +
                     face * (w.Thickness * .5f);
                 int tone = Scheme(p, r);
-                Color enamel = Enamels[tone % Enamels.Length];
+                Interior style = InteriorFor(p, r);
+                Color enamel = Palette(style, Enamels[tone % Enamels.Length]);
                 bool bath = Washroom(r), kitchen = Galley(r) && r.Function != "living kitchen", trade = Workroom(r);
                 bool tile = bath || kitchen;
                 bool full = !tile && !trade && ((tone >> 4) & 3) == (along ? 0 : 2) + (side < 0 ? 1 : 0);
@@ -64,13 +106,35 @@ namespace Afterfall.Presentation
                 Color wash = Color.Lerp(Color.white, enamel, full ? .73f : trade ? .14f : .07f);
                 Color basecoat = Color.Lerp(enamel, Color.white, bath ? .23f : kitchen ? .38f : trade ? .1f : .2f);
 
-                void Band(M paint, float bottom, float high, float depth, Color lower, Color upper)
+                bool paneled = style == Interior.Reading || style == Interior.Paneling;
+                bool stripe = style == Interior.Drafting || style == Interior.Clinical || style == Interior.Service;
+                if (paneled)
+                {
+                    rail = style == Interior.Reading ? 1.33f : .89f;
+                    wash = Color.Lerp(Color.white, enamel, style == Interior.Reading ? .82f : .29f);
+                    basecoat = new Color(.81f, .64f, .47f);
+                }
+                else if (style == Interior.Civic)
+                {
+                    rail = 1.23f;
+                    wash = new Color(1f, .94f, .78f);
+                    basecoat = enamel;
+                }
+                else if (style == Interior.Gallery || style == Interior.Ledger)
+                {
+                    rail = .36f;
+                    wash = Color.Lerp(Color.white, enamel, along == (style == Interior.Gallery) ? .89f : .15f);
+                }
+                else if (stripe) rail = style == Interior.Clinical ? 1.22f : .77f;
+
+                void Band(M paint, float bottom, float high, float depth, Color lower, Color upper,
+                    float offset = 0f, float width = 0f)
                 {
                     float y0 = Mathf.Max(lo, bottom), y1 = Mathf.Min(hi, high);
                     if (y1 < y0 + .001f) return;
                     MeshBuilder mesh = kit[paint];
-                    Vector3 pos = centre + face * depth;
-                    Vector3 u = right * (length * .5f);
+                    Vector3 pos = centre + face * depth + right * offset;
+                    Vector3 u = right * ((width > 0f ? width : length) * .5f);
                     Vector3 foot = pos + Vector3.up * y0, head = pos + Vector3.up * y1;
                     int i = mesh.Vertex(foot - u, face, lower);
                     mesh.Vertex(foot + u, face, lower);
@@ -81,10 +145,28 @@ namespace Afterfall.Presentation
                 }
 
                 Band(Plaster, rail, top, .003f, wash, wash * .90f);
-                Band(tile ? Tiles : Plaster, .12f, rail, .006f, basecoat * .76f, basecoat);
+                Band(paneled ? Wood : tile || style == Interior.Clinical ? Tiles : Plaster, .12f, rail, .006f, basecoat * .76f, basecoat);
                 Band(Trim, rail - .033f, rail + .014f, .009f, enamel * .55f, Color.Lerp(enamel, Color.white, .45f));
                 if (!p.DomesticRevision) Band(Wood, .012f, .13f, .012f, Color.gray, Color.white);
-                if (bath || trade) Band(Trim, rail - .102f, rail - .078f, .009f, enamel * .66f, enamel);
+                if (paneled || style == Interior.Civic)
+                {
+                    // Narrow stiles between the skirting and cap. Each is wholly inside
+                    // the current wall fragment, including over a sill and below a lintel.
+                    Color gold = new Color(.95f, .71f, .34f);
+                    Color edge = paneled ? basecoat * .55f : enamel * .55f;
+                    int bays = Mathf.Max(1, Mathf.RoundToInt(length / (paneled ? .64f : 1.14f)));
+                    for (int j = 1; j < bays; j++)
+                        Band(paneled ? Wood : Trim, .13f, rail - .03f, .011f, edge, edge, length * (j / (float)bays - .5f), .04f);
+                    Band(Trim, rail - .095f, rail - .077f, .012f, gold, gold);
+                    Band(Trim, top - .14f, top, .007f, edge, edge * .8f);
+                    Band(Trim, top - .17f, top - .15f, .007f, gold, gold);
+                }
+                else if (stripe)
+                {
+                    Band(Trim, rail + .038f, rail + .108f, .009f, enamel, enamel);
+                    Band(Trim, top - .066f, top, .008f, enamel, enamel * .65f);
+                }
+                else if (bath || trade) Band(Trim, rail - .102f, rail - .078f, .009f, enamel * .66f, enamel);
                 else if (hi > top - .02f) Band(Trim, top - .082f, top, .006f, wash * .75f, Color.white);
                 if (lo < .16f && !tile && length > .72f && ((tone + (int)(a * 4)) & 3) == 0)
                     Scuffs(kit[Plaster], centre + face * .009f, right, length, basecoat, tone);
@@ -108,6 +190,13 @@ namespace Afterfall.Presentation
         private static void RoomDisplays(PlanKit kit, BuildingPlan plan, int floor)
         {
             var taken = new List<WallPatch>(kit.Walls(plan, floor));
+            bool Available(WallPatch candidate)
+            {
+                foreach (WallPatch patch in taken)
+                    if (patch.Meets(candidate, WallSpace.Gap)) return false;
+                return true;
+            }
+
             foreach (PlanDecor d in plan.Decor)
                 if (d.Floor == floor && d.Kind == "picture" && WallSpace.Picture(plan, d, out var picture)) taken.Add(picture);
             foreach (PlanRoom room in plan.Rooms)
@@ -141,13 +230,20 @@ namespace Afterfall.Presentation
                             if (hall && !horizontal && j == 0 && length >= 8) mid = room.Z1 - 2.45f;
                             var proposed = new WallPatch(wall, side, mid - start, width, 1.36f, 2.45f, "room display", true);
                             if (proposed.From < .14f || proposed.To > wall.Length - .14f) continue;
-                            bool clear = true;
-                            foreach (WallPatch patch in taken)
-                                if (patch.Meets(proposed, WallSpace.Gap)) { clear = false; break; }
-                            if (!clear) continue;
+                            if (!Available(proposed)) continue;
+                            Interior style = InteriorFor(plan, room);
+                            // A reading room with enough uninterrupted wall has two shallow book displays.
+                            // Reserve the entire span. On a shorter wall the central plaque still fits.
+                            if (style == Interior.Reading && (count == 2 || area <= 24f) &&
+                                mid - left >= 2.42f && left + length - mid >= 2.42f)
+                            {
+                                var shelves = new WallPatch(wall, side, mid - start, 4.52f, 1.36f, 2.45f, "library display", true);
+                                if (shelves.From >= .14f && shelves.To <= wall.Length - .14f && Available(shelves))
+                                    proposed = shelves;
+                            }
                             Vector3 n = horizontal ? Vector3.forward * side : Vector3.right * side;
                             Vector3 at = horizontal ? new Vector3(mid, plan.FloorY(floor), plane) : new Vector3(plane, plan.FloorY(floor), mid);
-                            Display(kit, room, at + n * (wall.Thickness * .5f), n, width, seed, count);
+                            Display(kit, room, style, at + n * (wall.Thickness * .5f), n, proposed.To - proposed.From, seed, count);
                             taken.Add(proposed);
                             count--;
                             done = true;

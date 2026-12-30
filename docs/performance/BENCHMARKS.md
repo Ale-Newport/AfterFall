@@ -12,6 +12,65 @@ The eight PlayMode combinations bake ten poses each, covering both hands, bodies
 
 The first framing trial still lost a toe at the foot of the stairs. After the lens and pivot adjustment all 436 follow-camera frames across the two survivors projected both toes inside the viewport. The lowest projection was 11.8% of the image height above the lower edge. This checks framing. The replay also checks for occlusion by walls and stairs. Each flight contributed 64 firm holds per body. The worst marker distances up/down were 2.02/2.11 mm on survivor_m and 2.02/2.13 mm on survivor_f. Each body had 24 loaded intervals and 170 loaded frame samples in the barrier and stair route. The peak movement of a planted ankle or toe was 0.14 mm on both bodies. The maximum palm travel per frame on release was 11.7 cm.
 
+### Room walks in the packaged Mac build
+
+The reference is the previous Mac delivery. The second pass ran the same seven routes in each of two Kessel Coast neighborhoods, at 1600 × 900. Each set of 2,016 frames covers daylight, night and loss of power. Across all 14 rooms the start, finish and camera coordinates matched to the precision of the report. All 42 walked distances and floor errors matched. These are walks inside the rooms. The earlier [entrance and collider survey](../world/COVERAGE.md) remains separate.
+
+The first office comparison showed two unpainted lines above each door. The paint now reaches the jambs even where the baseboard stops early. A mesh test counts both sides of each upper corner. Another checks four finishes in each surveyed tower, including the one with only two office floors. The library display uses one enlarged wall reservation when space permits. Floor borders share the room mesh. No new colliders, saved records, navigation holes or random draws are involved.
+
+The stand-alone Foundry Tower test exposed a sign error in the tour. In bright light the camera had −0.30 stops of adaptation both at eye level and 2.68 m above the top floor. The old check asked for more than −0.18 stops. The game exposure is unchanged. The check now limits a drop to 40% of a positive opening or 0.01 stop, whichever is larger. It still requires a valid light map at the camera. All six regression cases passed. There were zero dark transition frames out of 23 across the three rides in the isolated test. The combined lighting, lift and walls tour passed as well.
+
+The signed release repeated both walks at fixed scale after the door correction. The four timing intervals below use the normal clock before JPEG recording. All 1,901 release frames and all 1,919 reference frames had focus and full resolution. The reference is the saved, route-matched survey from the previous delivery.
+
+| Seed and room | Control mean / p95 | Release frames | Release mean / p95 | Release p99 / worst | GPU p95 control → release |
+|---|---:|---:|---:|---:|---:|
+| 20261107 kitchen-diner | 8.3 / 8.7 ms | 480 | 8.3 / 8.6 ms | 8.7 / 8.9 ms | 6.81 → 6.91 ms |
+| 20261107 Tanner Tower | 8.3 / 8.9 ms | 480 | 8.3 / 8.8 ms | 9.0 / 9.1 ms | 6.87 → 6.72 ms |
+| 20261108 front room | 8.3 / 8.9 ms | 477 | 8.4 / 8.9 ms | 11.6 / 13.4 ms | 6.63 → 6.97 ms |
+| 20261108 Vine Tower | 8.3 / 8.9 ms | 464 | 8.6 / 11.3 ms | 13.8 / 14.1 ms | 6.73 → 7.08 ms |
+
+The largest difference was at Vine Tower, up 0.3 ms on average and 2.4 ms at p95. No release frame in these intervals exceeded 16.67 ms. Earlier runs varied widely, including a 21.4 ms p95 at Tanner and 21.0 ms in the control front room. Two fresh attempts with the previous package failed to find a walk in North Court. Excluded those attempts. The original control and the release both walked that apartment under all three lighting conditions.
+
+### Bedroom door contact
+
+The first standard tour passed, then a repeat at fixed scale caught the runner withdrawing 12.0 cm short of the panel. The old swing only stopped a hand that would penetrate. Replayed the breach from 0.86 m in front of the door and 0.54 m beside its center, reflecting the stance and testing each of the six runner models at 18, 30, 60 and 120 Hz. The old worst simultaneous reach across those 48 cases left the farther marker 359.7 mm away. This measures **both** hands at once, while the tour checks the closer one.
+
+With the weight shift and separate supports the closest approach and worst paired contact ranged from 33.7 to 35.1 mm against the 35 mm target. The target is a grip marker inside the hand. The separate finger pad test uses skinned vertices. The normal apartment scene measured 3.5 cm and the runner broke the door. The original tour limit remains unchanged. Paired 30 Hz recordings with the same runner show one frame of contact in the control. In the revised take both markers stayed at 35.0–35.1 mm through frames 3–5. The 24-frame comparison is `door.mp4` in the local viewer.
+
+### Frame time in the signed Mac application
+
+Apple M2 Max, Metal, Unity 6000.3.28f1. Verified the ad hoc signature again after extracting the archive. Before the door fix the standard 1600 × 900 tour produced 159 screenshots, zero failed checks, zero logged errors and an unchanged save folder. The stair marker stayed within 3.7 mm for 68 frames on the first flight and the palm aligned with the rail. The silo is a different rig contact. The worst rung error still rounded to 6 cm over 1,260 frames, as in the previous package. No hand was over 6 cm off during the 25 approach frames. The log still had 12 Mono thread finalization notices on exit.
+
+The standard tour changed 3D scale during the strategic view and parts of the region. Ran the region separately with `-afterfall-tour-region -afterfall-tour-fixed-scale`. All 1,653 frames had window focus at full scale in the first signed repeat. The four missing samples account for 1,327 of them. Times below are wall-clock milliseconds. The control column gives p95 from the previous package measured again on the same Mac. Each value comes from a complete, focused sample.
+
+| Greater Millbrook | Control p95 | Frames | Mean | p95 | p99 | Over 16.67 ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Start camp | 11.5–13.1 | 326 | 12.2 | 15.2 | 17.1 | 9 |
+| Ashford bridge | 12.2–13.7 | 403 | 9.9 | 13.7 | 21.3 | 7 |
+| Eastgate District | 9.2–11.4 | 278 | 10.8 | 15.3 | 15.5 | 0 |
+| Pinecrest | 12.6 | 327 | 9.2 | 12.3 | 12.7 | 1 |
+| Northgate Research Station | 12.6 | 319 | 9.4 | 12.5 | 16.2 | 2 |
+
+A second regional pass with both editors closed lost focus in Ashford and Eastgate. Its valid samples at camp, Pinecrest and Northgate measured 13.7, 21.2 and 21.4 ms at p95. The paired runs at Northgate had identical median draws (523) and triangles (395,986) while GPU p95 ranged from 12.57 to 30.89 ms. Load varied even with the same view. The isolated timings do not establish a sustained frame rate. The local `Builds/Polish/reports/timing-windows.csv` retains the samples, their focus and scale counts, frame budgets and rejection reasons.
+
+### Final tour after the bedroom door fix
+
+The signed release repeated the full 1600 × 900 tour with fixed 3D scale. All gameplay checks passed, all 159 screenshots were present and the save directory stayed unchanged. The log had zero errors and the same 12 Mono thread finalization notices on shutdown. The stair marker stayed within 5.4 mm and 1° of the rail normal through 98 held frames. On the silo ladder the worst grip error rounded to 6 cm over 1,787 rung frames, with one of 36 approach frames beyond 6 cm. The runner at the bedroom door measured 3.5 cm.
+
+| Stage | Focused frames | Mean ms | p95 ms | p99 ms | Maximum ms |
+|---|---:|---:|---:|---:|---:|
+| Valley camp | 597 | 8.4 | 9.0 | 10.6 | 14.7 |
+| Strategic view (repeat) | 360 | 8.3 | 8.7 | 9.0 | 9.2 |
+| Settlement rain | 359 | 8.4 | 8.9 | 9.6 | 12.9 |
+| Settlement at night | 359 | 8.4 | 8.7 | 9.3 | 13.1 |
+| Greater Millbrook camp | 478 | 8.4 | 8.9 | 9.1 | 16.6 |
+| Ashford bridge | 479 | 8.3 | 8.8 | 9.5 | 13.0 |
+| Eastgate District | 360 | 8.3 | 8.6 | 9.1 | 9.3 |
+| Pinecrest | 360 | 8.3 | 8.8 | 9.4 | 9.6 |
+| Northgate Research Station | 359 | 8.3 | 8.6 | 9.1 | 9.5 |
+
+All 1,558 frames at the four previously missing locations had focus at full scale, with no frame over 16.67 ms. The first strategic view sample had focus for only 217 of 358 frames. Repeated the same stage in the same signed application with fixed scale. Only the fully focused repeat appears above.
+
 ### Arm transitions
 
 Peak travel of either grip in one frame relative to the moving body, in centimeters. For the axe, the lift spans frames 224–230 and the downswing spans frames 231–235. The side recording widens for the axe head. The gun camera crosses to the other shoulder to keep the tree out of the line of sight. Neither angle affects the world-space measurement.

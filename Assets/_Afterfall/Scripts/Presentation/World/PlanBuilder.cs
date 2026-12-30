@@ -583,8 +583,12 @@ namespace Afterfall.Presentation
                     Wayfinding(kit, p, room);
                 M finish = room.Finish == "tiles" && p.Use != Programme.Standard ? Mat(CitySurfaces.ArcadeCeramic, Color.white) :
                     room.Finish == "tiles" ? Tiles : room.Finish == "concrete" ? Concrete : room.Finish == "carpet" ? Carpet(room.Floor + (int)(room.X0 * 7f)) : room.Finish == "lino" ? Lino : Planks;
+                Interior style = InteriorFor(p, room);
+                if (style == Interior.Reading || style == Interior.Paneling) finish = Planks;
+                if (style == Interior.Drafting) finish = Concrete;
+                if (style == Interior.Ledger) finish = Carpet(2);
                 MeshBuilder fb = kit[finish];
-                Color floorTone = Color.Lerp(Color.white, Enamels[Scheme(p, room) % Enamels.Length],
+                Color floorTone = Color.Lerp(Color.white, Palette(style, Enamels[Scheme(p, room) % Enamels.Length]),
                     Washroom(room) ? .47f : Workroom(room) ? .29f : .105f);
                 fb.Color = new Color(floorTone.r, floorTone.g, floorTone.b, .9f);
                 float y = p.FloorY(room.Floor);
@@ -620,11 +624,13 @@ namespace Afterfall.Presentation
                         board.Color = new Color(.55f, .50f, .46f);
                         board.Box(pos, size);
                     }
-                    if (w.Exterior) WallFinish(kit, p, w, foot, (int)-Outward(w));
+                    // Only the baseboard stops beside the casing. Cutting the paint
+                    // there would expose a strip of bare wall above either jamb.
+                    if (w.Exterior) WallFinish(kit, p, w, room, (int)-Outward(w));
                     else
                     {
-                        WallFinish(kit, p, w, foot, 1);
-                        WallFinish(kit, p, w, foot, -1);
+                        WallFinish(kit, p, w, room, 1);
+                        WallFinish(kit, p, w, room, -1);
                     }
                     if (w.Exterior)
                     {

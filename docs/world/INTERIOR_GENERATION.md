@@ -10,6 +10,10 @@ The game records the package in `GameSettings.BasinContent`. New Kessel Coast ga
 
 Regenerate the survey with `dotnet run -c Release --project tools/dotnet/ArtPreview -- furnished <output-directory> 20261107`. Substitute `hillside` for the preceding plan. The per-building counts, address check and persistence round trip are in `CoastTests`. The [survey](COVERAGE.md) reports generation separately from the macOS physics sweep.
 
+### Address-based finishes
+
+`PlanBuilder.InteriorFor` reads the existing facade style, floor, office unit letter and building program. These visual choices live in the presentation mesh, including the floor border and the segmented wall finish. They add no fixture, furniture or decor entries. The saved plan IDs, production layout generator, mapper, colliders and navigation bake stay unchanged. `HouseShapeTests.CivicUseAndOfficeAddressChooseTheVisibleFinish` rebuilds the two tower addresses and two public buildings from the walk and checks the resulting families.
+
 ### Replaying the walk
 
 Add `-afterfall-tour-scene room_walk -afterfall-tour-world coast -afterfall-tour-seed 20261107 -afterfall-tour-fixed-scale` to a windowed macOS tour at 1600 × 900. Repeat with seed 20261108. The second walk starts in a different part of Northbridge. Each sample records 48 frames of walking at 30 Hz, first at 11 a.m., then at 9:30 p.m. with normal supply and again after cutting the power. The route places the player inside the room before walking. The separate `room_routes` scene checks access from outside.

@@ -73,6 +73,43 @@ namespace Afterfall.Tests.PlayMode
             }
         }
 
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(4)]
+        [TestCase(5)]
+        public void EveryRunnerReachesTheBedroomDoorAtDifferentFrameRates(int model)
+        {
+            _host = new GameObject("Runner at the bedroom door");
+            var rig = HumanoidRig.Create(_host.transform, ZombieView.PaletteFor(model, true), true);
+            const float distance = .86f, beside = .54f;
+            Vector3 face = Vector3.forward * (distance - StructureModels.DoorLeafThickness * .5f);
+            float worst = 0f, deepest = 1f;
+            foreach (int hz in new[] { 18, 30, 60, 120 })
+            foreach (int side in new[] { -1, 1 })
+            {
+                float dt = 1f / hz;
+                _host.transform.rotation = Quaternion.LookRotation(new Vector3(-side * .14f, 0f, distance));
+                for (int j = 0; j < 5; j++) rig.Animate(0f, false, true, dt);
+                rig.PlaySwing();
+                rig.StrikesOn(face - Vector3.right * (side * beside), Vector3.back, 1.6f, .12f);
+                float best = 1f;
+                for (int i = 0; i < hz / 2; i++)
+                {
+                    rig.Animate(0f, false, true, dt);
+                    float left = face.z - rig.GripPoint(false).z, right = face.z - rig.GripPoint(true).z;
+                    best = Mathf.Min(best, Mathf.Max(left, right));
+                    deepest = Mathf.Min(deepest, Mathf.Min(left, right));
+                }
+                worst = Mathf.Max(worst, best);
+            }
+            TestContext.WriteLine($"Runner {model}: {deepest * 1000f:F1} to {worst * 1000f:F1} mm");
+            // The marker is 35 mm behind the palm surface.
+            Assert.Greater(deepest, .030f);
+            Assert.Less(worst, .040f);
+        }
+
         [TestCase("infected_m1")]
         [TestCase("infected_f1")]
         public void AnInfected_ThatShamblesCrawlsClawsAndFalls_IsDrawnWhole(string model)

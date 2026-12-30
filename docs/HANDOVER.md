@@ -18,8 +18,8 @@ The control for this pass is the previously delivered Mac build at `b20292e5`. L
 
 - [x] Measure both boots in the player camera on the first flight and both palms against the rail during the climb and the descent. Check the last 18 walking frames on either side of the landing.
 - [x] Verified the close-up, axe, three weapon changes and both sets of nine recordings. The normal-clock apartment and combat scenes passed. The full Metal run passed 413 tests and the focused run passed 121 after adjusting the end of the lift. The 3,248 headless tests, lint and both compile checks passed.
-- [ ] Distinguish office and civic interiors by use and address. Repeat the two 21-walk surveys.
-- [ ] Package and run the final Mac player. Repeat the fixed-scale measurements with full window focus at Ashford, Eastgate, Pinecrest and Northgate.
+- [x] Repeated both 21-walk surveys. Both office towers have four finishes. The library display and town hall sign fit their wall reservations. Replayed all three lift rides alone and after the lighting scene. Verified the door strike with all six runners. All 441 PlayMode tests on Metal passed.
+- [x] Verified the extracted Mac application and the 159-capture standard tour. Repeated Ashford, Eastgate, Pinecrest and Northgate with full focus at fixed scale. Recorded all 1,558 frames of the final sample and the repeat variability in [benchmarks](performance/BENCHMARKS.md#final-tour-after-the-bedroom-door-fix). The local videos, app archives and reports live under `Builds/Polish/`.
 
 ## December 30 · Close camera review
 

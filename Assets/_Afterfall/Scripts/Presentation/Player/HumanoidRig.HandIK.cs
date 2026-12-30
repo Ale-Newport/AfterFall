@@ -234,7 +234,7 @@ namespace Afterfall.Presentation
                 // A hand close in with the elbow folded (a ladder's rungs) needs more passes to settle.
                 bool gun = TwoHandsOnGun;
                 bool strikes = _strokeWeight > 0f;
-                int passes = AtEye || AtWater || _sip > 0f ? 8 : _survivor && (_act == BodyAction.PickUp || PullingDrawer) ? 5 : _climbing || _act == BodyAction.OpenDoor ? 5 : gun || strikes || _onStairL || _onStairR ? 6 : 2;
+                int passes = AtEye || AtWater || _sip > 0f ? 8 : _survivor && (_act == BodyAction.PickUp || PullingDrawer) ? 5 : _climbing || _act == BodyAction.OpenDoor ? 5 : gun || strikes || _leafOn || _onStairL || _onStairR ? 6 : 2;
                 float most = _act == BodyAction.Bat ? MostMissedWithABat : MostMissed;
                 // With the arm folded right up a whole correction overshoots, from one side to the other.
                 float both = _climbing ? 0.7f : _act == BodyAction.Scoop ? 0.5f : 1f;

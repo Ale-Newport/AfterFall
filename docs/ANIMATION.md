@@ -2,6 +2,12 @@
 
 The survivor, colonists and the infected share one rig, `HumanoidRig` (Presentation/Player), which drives either the skinned MakeHuman models (docs/CHARACTER_PIPELINE.md) or the sculpted fallback bodies. Each frame it builds a `Pose` (pelvis, chest, head, arms, forearms, ankle targets and foot pitch), blends layers into it, and places the legs with two-bone IK so feet go exactly where the pose puts them.
 
+## An infected at a door
+
+During a breach the runner shifts its pelvis toward the door while both feet keep their targets. The hands approach separate points, come down together, slide down the panel and release before the body recovers. A hand near the edge moves inward to avoid the trim. A runner displaced by a crowd can brace one hand on the deeper frame. The rig reads the leaf and frame measurements from the view. Movement, damage, attack cooldowns and strikes in open space keep their existing rules.
+
+`EveryRunnerReachesTheBedroomDoorAtDifferentFrameRates` checks six runner bodies from both sides of the center line at 18, 30, 60 and 120 Hz. The grip marker is inside the hand, 35 mm from the intended contact plane. The test checks the closest approach to the plane and a shared instant when both hands are there. The apartment tour also checks the actual chase, the blow and passage through the broken door.
+
 ## Stairs and quick changes
 
 The stair hold is set from the plan each frame. As the palm nears a distant rail the pelvis shifts toward it, with a deeper knee bend on the way down. Solve this before checking leg reach and pinning the loaded boot. The open palm follows the normal of the inclined steel. Correct the grip by 2 mm toward that face, based on the visible hand vertices. A flat hand can put the thumb inside the rail even when the grip marker is on target. On release the arm and chest still blend back from their last local rotations.

@@ -1,5 +1,13 @@
 # Progress log
 
+## December 30, 2026 · Office and public interiors
+
+- Gave offices four finishes by building, floor and unit. Added a floor drawing, gallery prints, accounts boards and wood paneling. Matched the town hall, library, clinics and schools to their actual uses. Reserved the full width of the library display. No changes to the plan version, save keys, floor access or interactions.
+- Fixed the bare strips above the door casing and checked the upper corners in the baked mesh. Corrected the lift tour for a bright room with negative exposure adjustment. All three rides passed both alone and after the lighting tour.
+- A second tour exposed an intermittent short reach at the bedroom door. The infected now moves its weight forward and places each palm against the panel or jamb through the reversal of the blow. Covered six body models at four frame rates on either side of the door center.
+- Walked 14 rooms by day, by night and with the mains off. All 42 paths and camera tracks matched the previous package. The offline viewer under `Builds/Polish` has 51 videos, 95 bookmarks and 65 pages of hand poses. This pass used the existing materials and generated mesh details. No new external assets.
+- Passed lint, both C# compile checks, 108 shader variants, 3,248 headless tests, 3,247 ordinary Unity EditMode cases and 441 PlayMode cases on Metal. The two explicit cases have separate .NET results. The signed Mac player passed the full tour with 159 captures. Verified all nine timing stages at full scale, including a focused repeat of the strategic view. Repeated all four previously missing regional samples with full focus and fixed scale. See the [final release measurements](performance/BENCHMARKS.md#final-tour-after-the-bedroom-door-fix).
+
 ## December 30, 2026 · Tracking the hands and feet
 
 - Angled the open palm to match the square rail section and shifted the survivor's weight before solving the legs. The maximum palm penetration on the two baked meshes was 0.53 mm. The apartment tour photographs the contact without changing which way the player walks.

@@ -117,6 +117,11 @@ namespace Afterfall.Presentation
                 if (s.Worn.GetSlot(i).ItemId == "bag_field_pack" && s.TakeOff(i).Ok) bag.TryRemove("bag_field_pack", 1);
         }
 
+        // Bright rooms can close the eye by up to 0.30 stops. Only a positive opening can
+        // lose a fraction of its value. Allow one reporting increment for settling near zero.
+        internal static bool HoldsExposure(float level, float overhead) =>
+            overhead >= level - Mathf.Max(.01f, level * .4f);
+
         /// <summary>
         /// Rides in a tower's lift. The storey the survivor stands on keeps its light on every frame until they step out on the next,
         /// which has its own from the first; and under the ceiling of the top storey the eye stays as open as at eye level.
@@ -178,7 +183,7 @@ namespace Afterfall.Presentation
                 yield return Seconds(4f);
                 Vector3 eye = gc.CameraRig.Camera.transform.position;
                 float up = eye.y - tower.ToWorld(0f, 0f, target).Y;
-                Check(RoomLighting.Shows(eye) && SkyRig.Adaptation > level * 0.6f,
+                Check(RoomLighting.Shows(eye) && HoldsExposure(level, SkyRig.Adaptation),
                     $"Looking down on the top storey, {up:0.00} m above its floor, the eye stays open: {SkyRig.Adaptation:0.00} stops, {level:0.00} at eye level");
                 yield return Capture($"room_lift_{shot++:00}_floor_{target}_from_the_ceiling");
                 // The next ride is seen at eye level again.

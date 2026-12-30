@@ -9,12 +9,12 @@ namespace Afterfall.Presentation
         private static readonly Color Paper = new Color(.93f, .88f, .75f);
 
         // These are flat wall finishes. Usable objects have their own reservations and actions.
-        private static void Display(PlanKit kit, PlanRoom room, Vector3 at, Vector3 face, float width, int seed, int index)
+        private static void Display(PlanKit kit, PlanRoom room, Interior style, Vector3 at, Vector3 face, float width, int seed, int index)
         {
             Vector3 right = Vector3.Cross(Vector3.up, face);
             Quaternion turn = Quaternion.LookRotation(face);
             MeshBuilder print = kit[Porcelain];
-            Color accent = Enamels[seed % Enamels.Length];
+            Color accent = Palette(style, Enamels[seed % Enamels.Length]);
             Vector3 Point(float x, float y, float z) => at + right * x + Vector3.up * y + face * z;
             void Panel(M surface, Color c, float x, float y, float w, float h, float z = .02f)
             {
@@ -40,11 +40,116 @@ namespace Afterfall.Presentation
                 Lettering(print, "STAIRS", Point(.35f, 1.779f, .046f), face, .118f);
                 return;
             }
-            if (Workroom(room) && index != 2)
+            if ((style == Interior.Reading || style == Interior.Civic) &&
+                (index == 2 || (room.X1 - room.X0) * (room.Z1 - room.Z0) <= 24f))
+            {
+                bool books = style == Interior.Reading;
+                if (books && width > 4f)
+                {
+                    width = 1.92f;
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        float center = side * 1.63f;
+                        Panel(Wood, Color.white, center, 1.91f, 1.2f, 1f, .042f);
+                        for (int row = 0; row < 3; row++)
+                        {
+                            float shelf = 1.46f + row * .31f;
+                            Card(Ink, center, shelf + .132f, 1.12f, .27f, .044f);
+                            int pattern = seed % 97 + side * 7 + row * 17 + 10;
+                            float x = center - .54f;
+                            for (int j = 0; j < 15; j++)
+                            {
+                                int key = pattern + j * 13 + j * j;
+                                float w = .045f + key % 7 * .008f;
+                                if (x + w > center + .55f) break;
+                                float h = .17f + key % 9 * .01f;
+                                Card(Enamels[key % Enamels.Length], x + w * .5f, shelf + h * .5f, w - .005f, h, .046f);
+                                if (key % 3 != 0) Card(Paper, x + w * .5f, shelf + .04f, w * .66f, .02f, .048f);
+                                x += w;
+                            }
+                        }
+                    }
+                }
+                Panel(Wood, Color.white, 0, 1.91f, width, .86f, .042f);
+                Card(accent * .55f, 0, 1.91f, width - .06f, .8f, .044f);
+                Card(Sun, 0, 2.26f, width - .14f, .012f, .046f);
+                Card(Sun, 0, 1.56f, width - .14f, .012f, .046f);
+                // Open book or the colonnade of the town hall.
+                float icon = .58f;
+                if (books)
+                {
+                    for (int j = -1; j <= 1; j += 2)
+                    {
+                        Card(Paper, icon + j * .115f, 1.91f, .205f, .32f, .048f);
+                        Card(Sun, icon + j * .125f, 1.73f, .233f, .02f, .048f);
+                        for (int k = 0; k < 4; k++)
+                            Card(accent, icon + j * .115f, 2f - k * .055f, .14f, .012f, .05f);
+                    }
+                }
+                else
+                {
+                    for (int k = 0; k < 4; k++) Card(Paper, icon - .15f + k * .1f, 1.89f, .053f, .26f, .048f);
+                    Card(Paper, icon, 1.72f, .48f, .04f, .048f);
+                    Card(Paper, icon, 2.05f, .46f, .025f, .048f);
+                    print.Color = Paper;
+                    print.Tri(Point(icon - .24f, 2.08f, .048f), Point(icon + .24f, 2.08f, .048f), Point(icon, 2.19f, .048f));
+                }
+                string title = books ? "LIBRARY" : "TOWN HALL";
+                string use = room.Name == "Reading" ? "READING ROOM" : room.Name == "Waiting" ? "PUBLIC SERVICES" : room.Name.ToUpperInvariant();
+                Lettering(print, title, Point(-.27f, 2.025f, .048f), face, .145f);
+                Lettering(print, use, Point(-.27f, 1.814f, .048f), face, Mathf.Min(.09f, 1.07f / Mathf.Max(1f, SignLetters.Width(use, false))), Sun);
+            }
+            else if (style == Interior.Drafting && index == 1)
+            {
+                // A pinned floor drawing with bays, a central spine and two work tables.
+                Panel(Trim, Color.gray, 0, 1.92f, width, .99f, .038f);
+                Card(Paper, 0, 1.92f, width - .052f, .94f, .04f);
+                Card(accent * .54f, .25f, 1.92f, 1.25f, .85f, .042f);
+                // Double corridor line, breaks for doors and a stair core in the north bay.
+                for (int j = -1; j <= 1; j += 2)
+                {
+                    Card(Paper, .25f + j * .55f, 1.92f, .012f, .67f, .044f);
+                    Card(Paper, .25f, 1.92f + j * .33f, 1.1f, .012f, .044f);
+                    Card(Paper, .25f + j * .13f, 1.92f + j * .20f, .012f, .26f, .044f);
+                    for (int bay = 0; bay < 4; bay++)
+                    {
+                        float x = -.16f + .27f * bay;
+                        Card(Paper, x, 1.92f + j * .067f, .197f, .012f, .044f);
+                        Card(Sun, x, 1.92f + j * .33f, .116f, .022f, .046f);
+                    }
+                }
+                for (int j = 0; j < 8; j++)
+                    Card(Paper, .66f, 2.013f + j * .029f, .22f, .009f, .044f);
+                Card(Paper, .54f, 2.12f, .012f, .26f, .044f);
+                Card(Paper, .065f, 2.12f, .012f, .26f, .044f);
+                Card(Paper, .54f, 1.72f, .19f, .065f, .044f);
+                Card(Paper, -.1f, 2.12f, .069f, .15f, .044f);
+                for (int j = 0; j < 3; j++)
+                {
+                    Card(j == 1 ? Sun : Ink, -.65f, 2.15f - j * .218f, .33f, .14f, .044f);
+                    Card(accent, -.65f, 2.06f - j * .218f, .32f, .012f, .045f);
+                }
+                Lettering(print, "PLAN", Point(-.65f, 1.561f, .048f), face, .086f, Ink);
+            }
+            else if (style == Interior.Gallery && index == 1)
+            {
+                // A triptych, in the same reservation as the old noticeboard.
+                for (int j = -1; j <= 1; j++)
+                {
+                    float x = j * .615f;
+                    Panel(Wood, Color.gray, x, 1.92f, .57f, .92f, .042f);
+                    Card(Paper, x, 1.92f, .53f, .88f, .044f);
+                    Card(accent, x, 1.92f, .45f, .78f, .046f);
+                    Print(print, (pick + j + Motifs) % Motifs, false,
+                        (a, b, v) => Point(x + a * 1.16f, 1.92f + b * 1.45f, v));
+                }
+            }
+            else if (Workroom(room) && index != 2)
             {
                 bool shop = room.Function == "shop" || room.Name == "Shop";
                 string title = shop ? (index == 1 ? "PRODUCE" : "SPECIALS") :
-                    room.Function == "office" ? (index == 1 ? "DUTY ROSTER" : "TEAM BOARD") :
+                    style == Interior.Ledger ? "ACCOUNTS" : style == Interior.Clinical ? "PATIENT CARE" :
+                    style == Interior.School ? "SCHOOL NEWS" : room.Function == "office" ? "DUTY ROSTER" :
                     room.Name == "Waiting" ? (index == 1 ? "WAITING AREA" : "VISITORS") :
                     index == 1 ? room.Name.ToUpperInvariant() : "INFORMATION";
                 Panel(Wood, Color.white, 0, 1.91f, width, .96f, .042f);

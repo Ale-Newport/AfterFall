@@ -22,13 +22,30 @@ namespace Afterfall.Presentation
                 return start;
             }
             Color edge = new Color(field.r * .61f, field.g * .60f, field.b * .58f, field.a);
-            int outside = Loop(0, edge), inside = Loop(reach, field);
-            for (int i = 0; i < 4; i++)
+            int outside = Loop(0, edge);
+            int Border(float inset, Color c)
             {
-                int next = (i + 1) % 4;
-                floor.Triangle(outside + i, outside + next, inside + i);
-                floor.Triangle(inside + i, outside + next, inside + next);
+                int nextLoop = Loop(inset, c);
+                for (int i = 0; i < 4; i++)
+                {
+                    int next = (i + 1) % 4;
+                    floor.Triangle(outside + i, outside + next, nextLoop + i);
+                    floor.Triangle(nextLoop + i, outside + next, nextLoop + next);
+                }
+                outside = nextLoop;
+                return nextLoop;
             }
+            Interior style = InteriorFor(p, room);
+            if ((style == Interior.Civic || style == Interior.Reading) && reach > .36f)
+            {
+                // Inset border in the floor mesh, including the returns beside doors.
+                Color rim = Palette(style, field);
+                Border(.22f, field);
+                outside = Loop(.22f, rim);
+                Border(.33f, rim);
+                outside = Loop(.33f, field);
+            }
+            int inside = Border(reach, field);
             floor.Triangle(inside, inside + 1, inside + 2);
             floor.Triangle(inside, inside + 2, inside + 3);
             if (area.width < 3.45f || area.height < 3.45f) return;
@@ -46,12 +63,14 @@ namespace Afterfall.Presentation
             foreach (PlanDecor d in p.Decor)
                 if (d.Floor == room.Floor && d.Kind == "rug" && area.Contains(new Vector2(d.X, d.Z))) return;
             int scheme = Scheme(p, room);
+            Interior style = InteriorFor(p, room);
             bool office = hall || room.Function == "office";
+            if (style == Interior.Drafting || style == Interior.Ledger) return;
             float halfX = Mathf.Min(hall ? 1.46f : office ? 4.6f : 2.45f, area.width * .5f - .74f);
             float halfZ = Mathf.Min(office ? 3.2f : 1.94f, area.height * .5f - .74f);
             Vector3 centre = new Vector3(area.center.x, y + .017f, area.center.y);
-            MeshBuilder rug = kit[Fabric];
-            Color dye = Enamels[scheme % Enamels.Length];
+            MeshBuilder rug = kit[style == Interior.Gallery ? FabricOf(1) : style == Interior.Paneling ? FabricOf(3) : Fabric];
+            Color dye = Palette(style, Enamels[scheme % Enamels.Length]);
             void Strip(float x, float z, float w, float depth, Color c, float up)
             {
                 Vector3 m = centre + new Vector3(x, up, z);
@@ -65,7 +84,7 @@ namespace Afterfall.Presentation
             {
                 Strip(i * (halfX - .09f), 0, .085f, length - .09f, dye, .001f);
                 Strip(0, i * (halfZ - .09f), w - .27f, .085f, dye, .001f);
-                if (office) continue;
+                if (office && style != Interior.Gallery) continue;
                 Strip(0, i * (halfZ - .174f), w - .36f, .018f, Paper, .001f);
                 for (int j = -4; j < 5; j++)
                 {

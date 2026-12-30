@@ -13,6 +13,85 @@ namespace Afterfall.Tests.PlayMode
     /// <summary>What hangs on the outsides of city houses, by its shape alone: nearby, and in the far mesh that stands for it a block away.</summary>
     public class HouseShapeTests
     {
+        [TestCase(-.30f, -.30f, true)]
+        [TestCase(-.12f, -.30f, false)]
+        [TestCase(0f, 0f, true)]
+        [TestCase(0f, -.05f, false)]
+        [TestCase(1f, .61f, true)]
+        [TestCase(1f, .59f, false)]
+        public void LookingDownFromTheCeilingRetainsTheRoomExposure(float level, float overhead, bool holds)
+        {
+            Assert.AreEqual(holds, AutoTour.HoldsExposure(level, overhead));
+        }
+
+        [Test]
+        public void CivicUseAndOfficeAddressChooseTheVisibleFinish()
+        {
+            string[] ids =
+            {
+                "cb|city_tower|1284_6980|28.8|65.7|18|7|6c",
+                "cb|city_tower|1559_7133|25.2|51.3|18|7|6c",
+                "cb|city_midrise|1224_6945|28.8|11.7|21.6|84|6c",
+                "cb|city_midrise|1880_7515|28.8|11.7|21.6|67|6c"
+            };
+            string[] names = { "Floor 1 · Office 1A", "Floor 1 · Office 1A", "Waiting", "Reading" };
+            var seen = new HashSet<PlanBuilder.Interior>();
+            for (int i = 0; i < ids.Length; i++)
+            {
+                var plan = BuildingPlans.Get(ids[i]);
+                PlanRoom room = plan.Rooms.First(r => r.Name == names[i]);
+                var first = PlanBuilder.InteriorFor(plan, room);
+                Assert.AreNotEqual(PlanBuilder.Interior.Ordinary, first);
+                Assert.IsTrue(seen.Add(first), names[i]);
+                var again = BuildingPlans.Get(ids[i]);
+                Assert.AreEqual(first, PlanBuilder.InteriorFor(again, again.Rooms.First(r => r.Name == names[i])));
+                if (room.Function == "office")
+                {
+                    Assert.AreEqual(4, plan.Rooms.Where(r => r.Function == "office")
+                        .Select(r => PlanBuilder.InteriorFor(plan, r)).Distinct().Count());
+                }
+            }
+        }
+
+        [Test]
+        public void PaintContinuesAcrossTheTwoCornersAboveAnOfficeDoor()
+        {
+            var plan = BuildingPlans.Get("cb|city_tower|1284_6980|28.8|65.7|18|7|6c");
+            PlanRoom office = plan.Rooms.First(r => r.Name == "Floor 1 · Office 1A");
+            var parts = PlanBuilder.PrepareFloor(plan, office.Floor).Kit.Bake("Door head");
+            try
+            {
+                Vector3[] vertices = parts.SelectMany(piece => piece.Mesh.vertices).ToArray();
+                float top = plan.FloorY(office.Floor + 1) - plan.SlabThickness - .014f;
+                int corners = 0;
+                foreach (PlanWall wall in plan.Walls.Where(w => w.Floor == office.Floor && !w.Exterior))
+                foreach (PlanOpening door in wall.Openings.Where(o => o.Kind == PlanOpeningKind.Door))
+                {
+                    bool along = wall.AlongX;
+                    float start = along ? Mathf.Min(wall.X0, wall.X1) : Mathf.Min(wall.Z0, wall.Z1);
+                    float plane = along ? wall.Z0 : wall.X0;
+                    float side = Mathf.Sign((along ? office.Z0 + office.Z1 : office.X0 + office.X1) * .5f - plane);
+                    float across = plane + side * (wall.Thickness * .5f + .06f);
+                    if (across < (along ? office.Z0 : office.X0) || across > (along ? office.Z1 : office.X1)) continue;
+                    float mid = start + door.Center;
+                    if (mid < (along ? office.X0 : office.Z0) || mid > (along ? office.X1 : office.Z1)) continue;
+                    foreach (float end in new[] { mid - door.Width * .5f, mid + door.Width * .5f })
+                    {
+                        // Each top corner belongs to both the lintel and the adjacent painted wall.
+                        float face = plane + side * (wall.Thickness * .5f + .003f);
+                        Vector3 corner = along ? new Vector3(end, top, face) : new Vector3(face, top, end);
+                        Assert.GreaterOrEqual(vertices.Count(v => Vector3.Distance(v, corner) < .001f), 2, corner.ToString());
+                        corners++;
+                    }
+                }
+                Assert.GreaterOrEqual(corners, 2);
+            }
+            finally
+            {
+                foreach (var piece in parts) Object.DestroyImmediate(piece.Mesh);
+            }
+        }
+
         private const float Width = 14.4f, Depth = 12.6f;
 
         private static readonly Color Wall = new Color(.5f, .5f, .5f);

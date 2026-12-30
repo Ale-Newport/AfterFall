@@ -491,6 +491,7 @@ namespace Afterfall.Presentation
                 _swing += dt * (_swing < SwingContact ? _swingRate : SwingRate);
                 pose = _shambling ? ClawSwing(pose, Mathf.Min(_swing, 1f)) : ToolSwing(pose, Mathf.Min(_swing, 1f));
                 if (!_shambling) NoteStroke(BodyAction.Club, Mathf.Min(_swing, 1f));
+                else if (_leafOn && !_down) LeanIntoDoor(ref pose);
                 if (_swing >= 1f) _swing = -1f;
             }
             pose = Reeling(pose, dt);
