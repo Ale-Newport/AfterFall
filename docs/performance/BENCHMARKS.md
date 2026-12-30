@@ -31,7 +31,7 @@ For each continuous interval of at least two loaded frames, measure the greater 
 | Steps, female | 26 / 117 | 122.89 / 625.29 | 0.04 / 0.14 |
 | Traversal, male | 24 / 170 | 315.77 / 474.85 | 0.07 / 0.14 |
 | Traversal, female | 24 / 170 | 315.21 / 475.06 | 0.07 / 0.10 |
-| Low stair camera, male | 19 / 140 | 182.99 / 380.83 | 0.09 / 0.14 |
+| Low stair camera, male | 19 / 140 | 182.99 / 380.83 | 0.10 / 0.14 |
 | Low stair camera, female | 19 / 140 | 182.13 / 378.70 | 0.09 / 0.14 |
 
 For the low-angle comparison the controller walked all 218 frames. The camera would be outside the wall before frame 10 and at frame 190. Both encodes keep frames 10 through 189. The recorder makes the same cuts. The separate apartment tour recorded 241 frames on the railing with maximum marker error 3 cm and maximum palm angle 9°. The door, counter and shelf measured 0, 1 and 1 cm respectively.
@@ -77,9 +77,24 @@ The normal-clock samples below last four seconds each. They exclude JPEG capture
 
 These scenes were near the 120 Hz cap. The measurements show no appreciable increase in wall time here. The first office had a 0.59 ms increase in GPU p95. This run cannot establish equal performance at uncapped frame rates, other quality settings or during a streaming spike.
 
-### Final macOS run
+### Stair release on replay
 
-The last bottle check on the packaged player measured 8.3 ms mean on both bodies, p95 9.1 ms for survivor_m and 8.8 ms for survivor_f. Both intervals had full focus. The last review replaces the hand study from the first increment with one that includes the later changes to the carry arm, grip and weapon switches.
+Replaying the four increments together at `d52e72c0` showed that the elbow could reverse after the last post. In `traverse` the right palm jumped at frame 141 going up and the left at 252 coming down. The former solver kept reaching for a world point after it was behind the shoulder. A second, smaller jolt came from lowering the hips by as much as 8 cm in a single frame when the opposite heel landed.
+
+| Peak travel of either palm relative to the body in the last 18 walking frames | Four increments | Local release and earlier knee bend |
+|---|---:|---:|
+| Up, male | 68.9 cm | 12.1 cm |
+| Up, female | 66.4 cm | 12.2 cm |
+| Down, male | 75.8 cm | 12.3 cm |
+| Down, female | 72.9 cm | 12.3 cm |
+
+These measurements use the same route, buttons, cameras and 30 Hz clock. They include the free arm swing. The 20 cm check separates a reversal from a fast but continuous return during this short window. It does not measure the initial grasp. The updated ankle and toe table above includes the repeat of the low camera. Across 138 support intervals the maximum drift remained 0.14 mm. The apartment scene measured up to 4 cm marker error and 7° of palm error over 244 frames of rail contact. The elbow can still be close to full extension.
+
+Eight new PlayMode cases sample eight gait phases each, on both bodies, on either side of the stairs, at 30 and 90 Hz. The largest single step after release was 12.2 cm at 30 Hz and 5.1 cm at 90 Hz. The last held marker was at most 3.7 cm away. All 381 Metal tests passed. The local package passed deep strict verification after extraction.
+
+### Full macOS run at `d52e72c0`
+
+The bottle check on this packaged player measured 8.3 ms mean on both bodies, p95 9.1 ms for survivor_m and 8.8 ms for survivor_f. Both intervals had full focus. The last review replaces the hand study from the first increment with one that includes the later changes to the carry arm, grip and weapon switches.
 
 The default valley and region tour recorded 159 screenshots, zero failed checks and zero logged errors. All nine wall-clock samples kept focus. Means ranged from 8.3 to 8.5 ms, p95 from 8.6 to 9.1 ms. The camera near the stair landing can briefly lose the legs. At the store counter and open shelf the marker was within 1 cm of its target. On the way up the rail the marker error peaked at 5 cm and the palm angle at 10° across 246 frames above 95% engagement. Ladder grips reached 6 cm error in the transition to the uprights. The support figure for a rail or rung measures a moving rig marker and is not a fingertip measurement.
 

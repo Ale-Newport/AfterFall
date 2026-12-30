@@ -235,8 +235,21 @@ namespace Afterfall.Presentation
             // Give the loaded leg room to bend. A completely straight leg has no reach left on a slope.
             float drop = _plantL.Down ? Give(p, p.FootL, _legL.localPosition) : 0f;
             if (_plantR.Down) drop = Mathf.Max(drop, Give(p, p.FootR, _legR.localPosition));
+            // Begin bending the supporting knee as the other heel comes down.
+            // Waiting for the first locked frame lowers the hips in a single tick.
+            if (speed > .35f && _air < .18f)
+            {
+                if (phase > .82f) drop = Mathf.Max(drop, Prepare(p, p.FootL, _legL.localPosition, leftY, phase));
+                if (right > .82f) drop = Mathf.Max(drop, Prepare(p, p.FootR, _legR.localPosition, rightY, right));
+            }
             _yield = Mathf.Max(drop, _yield - dt * 1.15f);
             p.Pelvis.y -= _yield;
+        }
+
+        private static float Prepare(Pose p, Vector3 foot, Vector3 hip, float height, float phase)
+        {
+            foot.y = CharacterLayout.AnkleY + height;
+            return Give(p, foot, hip) * Ease((phase - .82f) / .18f);
         }
 
         private static float Give(Pose p, Vector3 foot, Vector3 hip)

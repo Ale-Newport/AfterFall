@@ -50,20 +50,25 @@ namespace Afterfall.Presentation
         private HandHold _railL, _railR;
         private bool _railOnL, _railOnR, _railDrivesL, _railDrivesR;
         private float _railWeightL, _railWeightR;
+        private ArmPose _railArmL, _railArmR;
+        private bool _onStairL, _onStairR;
+        private Quaternion _railChest;
 
         /// <summary>
         /// A handrail beside the survivor this frame (stairs): the hand on that side eases onto it and slides
         /// along it while this is called each frame, and lets go when it stops. The wheel and actions come first.
         /// </summary>
-        public void SetRail(bool right, HandHold hold)
+        public void SetRail(bool right, HandHold hold, bool stair = false)
         {
             if (right)
             {
+                _onStairR = stair;
                 _railR = hold;
                 _railOnR = true;
             }
             else
             {
+                _onStairL = stair;
                 _railL = hold;
                 _railOnL = true;
             }
@@ -153,18 +158,26 @@ namespace Afterfall.Presentation
             _ikWeightR = Mathf.Max(_gripWeight, reach);
 
             // A handrail, when nothing else has the hand (the wheel, reaching for something).
+            float lastL = _railWeightL, lastR = _railWeightR;
             _railWeightL = Mathf.MoveTowards(_railWeightL, _railOnL && !_seated && !_dead ? 1f : 0f, dt * RailEase);
             _railWeightR = Mathf.MoveTowards(_railWeightR, _railOnR && !_seated && !_dead && reach <= 0f ? 1f : 0f, dt * RailEase);
             _railOnL = _railOnR = false;
             _railDrivesL = _railWeightL > 0f && _gripWeight <= 0f;
             _railDrivesR = _railWeightR > 0f && _gripWeight <= 0f && reach <= 0f;
-            if (_railDrivesL)
+            if (!_railDrivesL) _onStairL = false;
+            if (!_railDrivesR) _onStairR = false;
+            // Past the last post the old target moves behind the shoulder. Solving
+            // against it during the fade can flip the elbow through the torso.
+            bool walking = _survivor && _skin != null && !_seated && !_dead && _act == BodyAction.None;
+            bool leavingL = walking && _onStairL && _railDrivesL && _railWeightL < lastL;
+            bool leavingR = walking && _onStairR && _railDrivesR && _railWeightR < lastR;
+            if (_railDrivesL && !leavingL)
             {
                 _holdL = _railL;
                 _ikTargetL = _railL.Point;
                 _ikWeightL = _railWeightL;
             }
-            if (_railDrivesR)
+            if (_railDrivesR && !leavingR)
             {
                 _holdR = _railR;
                 _ikTargetR = _railR.Point;
@@ -211,7 +224,7 @@ namespace Afterfall.Presentation
             PoseHands(_ikTargetL, _ikTargetR);
             if (_skin != null)
             {
-                _skin.Sync();
+                if (any || !(leavingL || leavingR)) _skin.Sync();
                 Vector3 missL = Vector3.zero, missR = Vector3.zero;
                 // A hand close in with the elbow folded (a ladder's rungs) needs more passes to settle.
                 bool gun = TwoHandsOnGun;
@@ -239,8 +252,24 @@ namespace Afterfall.Presentation
                     PoseHands(_ikTargetL + missL, _ikTargetR + missR);
                     _skin.Sync();
                 }
+                if (leavingL || leavingR)
+                {
+                    // Advance from the last local pose toward this frame's walking
+                    // arm, consuming the remaining weight at the original rate.
+                    float left = leavingL ? _railWeightL / lastL : 0f;
+                    float right = leavingR ? _railWeightR / lastR : 0f;
+                    if (leavingL) _railArmL.EaseInto(_armL, _foreL, _wristL, 1f - left);
+                    if (leavingR) _railArmR.EaseInto(_armR, _foreR, _wristR, 1f - right);
+                    if (!any) _chest.localRotation = Quaternion.Slerp(_chest.localRotation, _railChest, Mathf.Max(left, right));
+                    _skin.Sync();
+                }
                 if (_survivor) EaseIntoHold(dt);
                 else _skin.Curl(Curl(false), Curl(true));
+                if (leavingL) _ikWeightL = _railWeightL;
+                if (leavingR) _ikWeightR = _railWeightR;
+                if (_onStairL) _railArmL.Remember(_armL, _foreL, _wristL);
+                if (_onStairR) _railArmR.Remember(_armR, _foreR, _wristR);
+                if (_onStairL || _onStairR) _railChest = _chest.localRotation;
             }
             if (_held != null) _handInWrist = Quaternion.Inverse(_wristR.rotation) * Hand.rotation;
         }
@@ -390,6 +419,7 @@ namespace Afterfall.Presentation
             full.ToAngleAxis(out float angle, out Vector3 axis);
             if (angle < 0.01f || float.IsNaN(axis.x)) return;
             float limit = AtWater || (right && (_act == BodyAction.PickUp || _act == BodyAction.OpenDoor)) ? MaxPickLean : _act == BodyAction.Pour ? MaxPourLean : (right ? _railDrivesR : _railDrivesL) ? MaxRailLean : MaxReachLean;
+            if (_survivor && (right ? _onStairR : _onStairL)) limit = 24f;
             float max = Mathf.Min(angle, limit);
             // The smallest bend that brings the shoulder within reach (the distance falls as the bend grows).
             float lo = 0f, hi = max;

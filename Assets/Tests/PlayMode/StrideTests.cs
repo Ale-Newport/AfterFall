@@ -20,6 +20,42 @@ namespace Afterfall.Tests.PlayMode
             return HumanoidRig.Create(_body.transform, palette, false);
         }
 
+        [Test]
+        public void TheHandReleasesTheEndOfTheRailWithoutReachingBack(
+            [Values(false, true)] bool woman, [Values(false, true)] bool right, [Values(30, 90)] int rate)
+        {
+            var rig = Make(woman);
+            float dt = 1f / rate;
+            float peak = 0f, remaining = 0f, gap = 0f;
+            Vector3 side = right ? Vector3.right : Vector3.left;
+            Vector3 velocity = Vector3.forward * 2.4f;
+            for (int phase = 0; phase < 8; phase++)
+            {
+                Vector3 previous = Vector3.zero;
+                int count = rate + phase * rate / 15;
+                for (int i = 0; i < count + rate / 2; i++)
+                {
+                    float z = .18f + (i - count + 1) * 2.4f * dt;
+                    Vector3 feet = new Vector3(0, Mathf.Max(0, -z * .59f), z);
+                    _body.transform.position = feet;
+                    float at = Mathf.Min(z + .18f, 0);
+                    var point = side * .725f + new Vector3(0, .94f - at * .59f, at);
+                    rig.SetMoveDirection(velocity, dt);
+                    if (i < count) rig.SetRail(right, new HandHold(point, Vector3.down, side), stair: true);
+                    rig.Animate(velocity.magnitude, false, true, dt);
+                    Vector3 hand = rig.GripPoint(right) - feet;
+                    if (i == count - 1) gap = Mathf.Max(gap, Vector3.Distance(feet + hand, point));
+                    if (i >= count) peak = Mathf.Max(peak, Vector3.Distance(previous, hand));
+                    previous = hand;
+                }
+                remaining = Mathf.Max(remaining, rig.RailWeight(right));
+            }
+            TestContext.WriteLine($"{rig.ModelName} right {right} {rate} Hz, release peak {peak * 100:F1} cm, gap {gap * 100:F1} cm");
+            Assert.Less(gap, .05f);
+            Assert.AreEqual(0f, remaining);
+            Assert.Less(peak, rate == 30 ? .16f : .065f);
+        }
+
         [TestCase(false, 30)]
         [TestCase(true, 30)]
         [TestCase(false, 90)]

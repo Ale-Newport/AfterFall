@@ -1,5 +1,11 @@
 # Progress log
 
+## December 30, 2026 · Leaving a stair rail
+
+- The final replay caught a reach back toward the last post on both flights. Blend the arm and chest out in local space and let the knee bend as the heel approaches the floor. The rest of the cast retains its existing gait.
+- Repeated the apartment scene and the movement, stair and window recordings with both survivor bodies. Maximum palm travel approaching the landings fell from 75.8 to 12.3 cm per frame. The [benchmarks](performance/BENCHMARKS.md) separate this from contact gaps and foot drift.
+- Added checks on both stair exits in `tools/check_motion.py` and eight PlayMode cases. All 381 Metal cases and 3,248 headless cases passed, as did lint and the editor and player compile checks. The universal macOS ZIP passed deep signature verification after extraction.
+
 ## December 30, 2026 · Furnished interiors
 
 - New Kessel Coast games use plan 6, with groups arranged according to room use and a clear landing in front of each elevator. Existing saves keep their package and key space. A rounding tie in an office corridor now gives the same answer in Mono and .NET for new plans.

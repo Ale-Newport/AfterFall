@@ -487,7 +487,7 @@ namespace Afterfall.Presentation
             if (_railBuilding == null) return;
             if (!StairRails.Find(_railBuilding, transform.position, transform.forward, out HandHold hold, out bool right)) return;
             if (right && Rig.HoldsSomething) return;
-            Rig.SetRail(right, hold);
+            Rig.SetRail(right, hold, stair: true);
         }
 
         /// <summary>How long a blade or a tipped can goes on after its work is done: the stroke is ended, and the next of a row follows on without a break.</summary>

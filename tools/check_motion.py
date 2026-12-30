@@ -1,4 +1,4 @@
-"""Measure support drift in an AutoTour motion trace, optionally against matching control frames."""
+"""Check foot support and stair releases in an AutoTour trace, optionally against a control."""
 
 import argparse
 import csv
@@ -21,6 +21,26 @@ def slip(frames, stance, side):
 
     return max(dist(point(stance[0], k), point(i, k))
                for k in (side, side + "t") for i in stance) * 1000
+
+
+def stair_releases(frames):
+    """Peak palm travel relative to the body over the last 0.6 s of each 30 Hz stair walk."""
+    def palm(i, side):
+        f = frames[i]
+        return [float(f[side + "h" + k]) - float(f[k]) for k in "xyz"]
+
+    def walking(i):
+        return frames[i]["view"] == "player" and frames[i]["keys"] == "W"
+
+    peaks = []
+    for held, run in groupby(range(len(frames)), walking):
+        indices = list(run)
+        if held and len(indices) > 18:
+            peaks.append(max((dist(palm(i - 1, side), palm(i, side)), i, side)
+                             for i in indices[-18:] for side in "lr"))
+    if len(peaks) != 2:
+        raise ValueError("Expected the ascent and descent of the traverse route")
+    return peaks
 
 
 def main():
@@ -51,6 +71,11 @@ def main():
         peak = max(shifts)
         s, side = samples[shifts.index(peak)]
         print(f"{path}  mean {mean(shifts):.2f} mm, peak {peak:.2f} mm at {s[0]}-{s[-1]} ({side})")
+    if any(f["barrier"] == "True" for f in frames):
+        for travel, frame, side in stair_releases(frames):
+            print(f"Stair release peak {travel * 100:.1f} cm at {frame} ({side})")
+            if travel >= .20:
+                raise ValueError("Hand jumped at the end of the rail")
     return int(peak >= 30)
 
 
