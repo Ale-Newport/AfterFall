@@ -28,7 +28,7 @@
 
 You wake up in a house of your own on the last calm morning of Kessel Coast. People walk to work, trains keep their timetable and the radio talks about a hospital. Then district after district falls: people run, hide, are caught and get up again, the power goes, and what is left of the city belongs to a finite number of infected that hear every shot. You search houses, board up windows, learn trades, hotwire cars, and leave with the evacuation or stay and build a settlement that makes its own power, food and steel. Everything (inventories, wounds, machines, power grids, colonists, infected, saves) runs on one authoritative simulation that works with or without rendering, and 3,248 tests check it headlessly.
 
-> **Status: playable prototype in active development, for macOS and Windows.** The latest release is `v0.1.1`; `main` is far ahead of it, so build from source to see what is described here. The current build passes all 3,248 headless tests and all 441 PlayMode tests in Unity 6000.3.28f1. See the [verification log](docs/PROGRESS.md) and [macOS frame times](docs/performance/BENCHMARKS.md). The scripted tours exercise game commands. The movement replays also drive the player input bindings. A human playtest with mouse, keyboard and gamepad is still pending. Playtest reports are the most useful contribution right now.
+> **Status: playable prototype in active development, for macOS and Windows.** The latest release is `v0.1.1`; `main` is far ahead of it, so build from source to see what is described here. The current build passes all 3,248 headless tests and all 461 PlayMode tests in Unity 6000.3.28f1. See the [verification log](docs/PROGRESS.md) and [macOS frame times](docs/performance/BENCHMARKS.md). The scripted tours exercise game commands. The movement replays also drive the player input bindings. A human playtest with mouse, keyboard and gamepad is still pending. Playtest reports are the most useful contribution right now.
 
 | | |
 |---|---|
@@ -135,7 +135,7 @@ generator (+ fuel cans / charcoal) ⇢ cables ⇢ machine workshop → gears →
 
 ## Requirements
 
-- Unity Hub with **Unity 6000.3.28f1** (another 6000.3.x patch should also work) and the macOS or Windows build support module
+- Unity Hub with **Unity 6000.3.28f1** (another 6000.3.x patch should also work) and the build support module for your platform. For macOS, install **Mac Build Support (IL2CPP)** and the Xcode command line tools. The [Mac build guide](docs/TESTING.md#kessel-coast-and-native-player) covers the universal player and packaging.
 - macOS (Apple silicon or Intel) or Windows 10/11, keyboard and mouse or a gamepad
 - Optional, for headless verification: .NET SDK 10, Python 3
 

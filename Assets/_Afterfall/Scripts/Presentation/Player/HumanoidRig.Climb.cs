@@ -30,6 +30,18 @@ namespace Afterfall.Presentation
             SetGrips(handL, handR);
         }
 
+        // The procedural fist assumes the palm extends along the forearm. Instead solve
+        // to the model's wrist after turning the hand, then restore the grip orientation.
+        private void SeatClimbingHand(bool right, HandHold hold)
+        {
+            Transform fore = right ? _foreR : _foreL, wrist = right ? _wristR : _wristL;
+            Quaternion rotation = wrist.rotation;
+            Vector3 target = _skin.WristTarget(right, hold.Point, out Vector3 shoulder, out float upper, out float lower);
+            BendArm(right ? _armR : _armL, fore, right, shoulder, target, 1f, upper, lower);
+            wrist.localRotation = Quaternion.identity;
+            TurnHand(fore, wrist, rotation);
+        }
+
         /// <summary>How fully the body is in its climbing pose (0..1).</summary>
         public float ClimbWeight => _climbWeight;
 
@@ -51,7 +63,7 @@ namespace Afterfall.Presentation
             {
                 Pelvis = new Vector3(0f, ClimbPelvisY, 0.02f),
                 PelvisRot = new Vector3(6f, 0f, 0f),
-                ChestRot = new Vector3(3f - 12f * _climbBack + breath * 0.8f, 0f, 0f),
+                ChestRot = new Vector3(6f - 15f * _climbBack + breath * 0.8f, 0f, 0f),
                 HeadRot = new Vector3(-14f + 9f * _climbBack, 0f, 0f),
                 // Arms up toward the rungs (the hand IK finishes them).
                 ArmL = new Vector3(-118f, 0f, -10f),

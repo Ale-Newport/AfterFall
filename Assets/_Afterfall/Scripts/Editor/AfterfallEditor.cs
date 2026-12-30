@@ -180,11 +180,11 @@ namespace Afterfall.EditorTools
     /// <summary>Command-line build entry points: Unity -batchmode -quit -executeMethod Afterfall.EditorTools.BuildCommands.BuildMacOS</summary>
     public static class BuildCommands
     {
-        public static void BuildMacOS() => Build(BuildTarget.StandaloneOSX, "Builds/macOS/AFTERFALL.app");
+        public static void BuildMacOS() => BuildMacNative();
         public static void BuildMacDiagnostic() =>
             Build(BuildTarget.StandaloneOSX, "Builds/macOS/Diagnostic/AFTERFALL.app", BuildOptions.Development);
 
-        // Opt in per build. Keep the developer's editor preferences and the ordinary Mono target intact.
+        // Use IL2CPP for the shipped player without changing the backend for other targets.
         public static void BuildMacNative()
         {
             var target = UnityEditor.Build.NamedBuildTarget.Standalone;

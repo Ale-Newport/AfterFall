@@ -159,7 +159,17 @@ namespace Afterfall.Presentation
             Vector3 center = GripPoint(right), axis = Vector3.zero;
             float radius = 0f, weight = 0f;
             SkinnedBody.Contact kind = SkinnedBody.Contact.None;
-            if (right && _held != null && !NeedsFreeHand && _grasp.Model != null)
+            if (_climbing)
+            {
+                HandHold grip = right ? _holdR : _holdL;
+                kind = SkinnedBody.Contact.Handle;
+                axis = Vector3.Cross(grip.Palm, grip.Fingers).normalized;
+                center = grip.Point;
+                radius = Mathf.Lerp(Ladder.RungRadius, Ladder.StileRadius, grip.Stile);
+                weight = Ease(hold) * (1f - grip.Release);
+                closed = Mathf.Lerp(.08f, .72f, weight);
+            }
+            else if (right && _held != null && !NeedsFreeHand && _grasp.Model != null)
             {
                 center = _grasp.Model.TransformPoint(_grasp.Center);
                 axis = _grasp.Model.TransformDirection(_grasp.Axis);

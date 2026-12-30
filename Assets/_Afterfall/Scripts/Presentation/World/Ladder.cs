@@ -40,7 +40,10 @@ namespace Afterfall.Presentation
         public float TopY;
 
         /// <summary>Half the distance between the stiles.</summary>
-        public float HalfWidth = 0.22f;
+        public const float HalfWidth = 0.22f;
+        public const float RungRadius = .012f, StileRadius = .02f;
+        public const int RodSides = 10;
+        private const float RailStep = .21f;
 
         /// <summary>How high the stiles go (local): grab rails above the landing.</summary>
         public float StileTop;
@@ -83,7 +86,7 @@ namespace Afterfall.Presentation
         public Vector3 Stance(float y) => transform.TransformPoint(new Vector3(0f, y, BodyOut + TopOut * AtStiles(y)));
 
         /// <summary>How far a climber whose lower foot is <paramref name="y"/> up has come from the rungs onto the stiles with the hands (0..1): they lean back from them there.</summary>
-        public float AtStiles(float y) => Mathf.SmoothStep(0f, 1f, (y - TopY + 1.3f) / 0.5f);
+        public float AtStiles(float y) => Mathf.SmoothStep(0f, 1f, (y - TopY + 1.5f) / 0.5f);
 
         /// <summary>Facing the rungs.</summary>
         public Quaternion Facing => Quaternion.LookRotation(Flat(-transform.forward));
@@ -119,7 +122,7 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>
-        /// The rung (fractional while stepping) that the foot with <paramref name="parity"/> (0 left, 1 right) is
+        /// The starting rung that the foot with <paramref name="parity"/> (0 left, 1 right) is
         /// on at stage <paramref name="s"/>, and how far through a step it is (0 planted, 0..1 moving).
         /// </summary>
         private static float Step(float s, int parity, out float swing)
@@ -127,42 +130,54 @@ namespace Afterfall.Presentation
             float u = (s - parity) * 0.5f;
             float m = Mathf.Floor(u), f = u - m;
             swing = f < 0.5f ? 0f : (f - 0.5f) * 2f;
-            return parity + 2f * m + 2f * Mathf.SmoothStep(0f, 1f, swing);
+            return parity + 2f * m;
         }
 
         private Vector3 Foot(float s, int parity, float ground, float side)
         {
-            float rung = Step(s, parity, out float swing);
+            float rung = Step(s, parity, out float swing) + 2f * Mathf.SmoothStep(0f, 1f, swing);
             float h = Mathf.Clamp(FirstRung + rung * Spacing, ground, TopY);
             float lift = Mathf.Sin(swing * Mathf.PI);
             // The ball of the foot on the rung, the ankle above and behind it; a moving foot swings out round the rung.
             return transform.TransformPoint(new Vector3(side * 0.11f, h + 0.095f + lift * 0.05f, 0.12f + lift * 0.1f));
         }
 
+        // A shorter stride on the grab rails keeps the next hold within reach as the torso leans
+        // back. On the final pair of steps both hands have reached the ends and stay there.
+        private float GripHeight(float rung)
+        {
+            float h = FirstRung + rung * Spacing;
+            if (h <= TopY) return h;
+            float above = (h - TopY) / Spacing;
+            return Mathf.RoundToInt(above) >= 4 ? StileTop - .08f : TopY + above * RailStep;
+        }
+
         private HandHold Hand(float s, int parity, float side)
         {
-            float rung = Step(s, parity, out float swing) + HandRungs;
-            float h = FirstRung + rung * Spacing;
-            // Above the top rung the hand takes the stile (a grab rail) instead, from the side.
-            float stile = Mathf.Clamp01((h - TopY) / Spacing);
-            float highest = StileTop - 0.12f;
-            h = Mathf.Min(h, highest);
-            // A hand lifts off to move on; one that is as high up the stile as it goes stays closed round it.
-            float from = FirstRung + (parity + 2f * Mathf.Floor((s - parity) * 0.5f) + HandRungs) * Spacing;
-            float goes = Mathf.Min(from + 2f * Spacing, highest) - Mathf.Min(from, highest);
-            float pull = Mathf.Sin(swing * Mathf.PI) * 0.09f * Mathf.Clamp01(goes / Spacing);
-            float lateral = Mathf.Lerp(0.15f, HalfWidth + 0.035f, stile);
-            var local = new Vector3(side * lateral, h + 0.015f * (1f - stile), 0.03f + pull);
+            float from = Step(s, parity, out float swing) + HandRungs;
+            float start = GripHeight(from), end = GripHeight(from + 2f);
+            float h = Mathf.Lerp(start, end, Mathf.SmoothStep(0f, 1f, swing));
+            float stile = Mathf.Clamp01((h - TopY) / RailStep);
+            float lift = Mathf.Sin(swing * Mathf.PI) * Mathf.Clamp01((end - start) / Spacing);
+            float pull = .06f * lift;
+            float lateral = Mathf.Lerp(0.15f, HalfWidth, stile);
+            var local = new Vector3(side * lateral, h, pull);
             // On a rung, an overhand grip: the fingers go on from the forearm (the reach from about where the
             // shoulder is) over the rung, the palm onto it: down for a rung at shoulder height, toward the
             // ladder for one overhead. On a stile the palm faces in and the fingers go round it.
             float y = FirstRung + (s - 1f) * Spacing;
             Vector3 reach = local - new Vector3(side * 0.18f, y + ShoulderUp, ShoulderOut);
-            Vector2 f = new Vector2(reach.y, reach.z).normalized;
-            Vector3 rungFingers = new Vector3(0f, f.x, f.y), rungPalm = new Vector3(0f, f.y, -f.x);
-            Vector3 palm = Vector3.Slerp(rungPalm, -side * Vector3.right, stile);
+            // Lead the reach upward so a folded elbow can stay below the wrist.
+            Vector2 f = new Vector2(reach.y + .23f, reach.z).normalized;
+            Vector3 rungFingers = new Vector3(0f, f.x, f.y);
+            // Roll around the fingers, keeping them in the plane of the reach during the transfer.
             Vector3 fingers = Vector3.Slerp(rungFingers, Vector3.back, stile);
-            return new HandHold(transform.TransformPoint(local), transform.TransformDirection(palm), transform.TransformDirection(fingers));
+            Vector3 palm = Vector3.Slerp(Vector3.Cross(fingers, Vector3.right), -side * Vector3.right, stile);
+            return new HandHold(transform.TransformPoint(local), transform.TransformDirection(palm), transform.TransformDirection(fingers))
+            {
+                Stile = stile,
+                Release = Mathf.SmoothStep(0f, 1f, lift * 1.6f)
+            };
         }
 
         private static Vector3 Flat(Vector3 v)

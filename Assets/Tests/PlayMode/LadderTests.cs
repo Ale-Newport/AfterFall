@@ -8,6 +8,54 @@ namespace Afterfall.Tests.PlayMode
     public class LadderTests
     {
         [Test]
+        public void BothArmsFollowTheLadder([Values(false, true)] bool woman, [Values(false, true)] bool down,
+            [Values(30, 60, 120)] int hz)
+        {
+            var stands = new GameObject("Rotated silo");
+            var climber = new GameObject("Climber");
+            try
+            {
+                var ladder = stands.AddComponent<Ladder>();
+                stands.transform.SetPositionAndRotation(new Vector3(284f, 18f, 124f), Quaternion.Euler(0, 37f, 0));
+                ladder.TopY = 9f;
+                ladder.StileTop = 10.1f;
+                var palette = PlayerCharacter.SurvivorPalette;
+                palette.Female = woman;
+                var rig = HumanoidRig.Create(climber.transform, palette, false);
+                float dt = 1f / hz;
+                int count = Mathf.RoundToInt(ladder.TopY / (PlayerCharacter.ClimbSpeed * dt));
+                float worst = 0f, palm = 0f, at = 0f, wrist = 0f;
+                for (int i = -hz / 2; i <= count; i++)
+                {
+                    float y = Mathf.Max(0, i) * PlayerCharacter.ClimbSpeed * dt;
+                    if (down) y = ladder.TopY - y;
+                    climber.transform.SetPositionAndRotation(ladder.Stance(y), ladder.Facing);
+                    ladder.Limbs(y, 0f, out var l, out var r, out var a, out var b);
+                    rig.SetClimb(l, r, a, b, ladder.AtStiles(y));
+                    rig.Animate(0f, false, true, dt);
+                    if (rig.ClimbWeight < .99f) continue;
+                    for (int h = 0; h < 2; h++)
+                    {
+                        var hold = h == 0 ? a : b;
+                        float error = Vector3.Distance(rig.GripPoint(h != 0), hold.Point);
+                        if (error > worst) { worst = error; at = y; }
+                        palm = Mathf.Max(palm, Vector3.Angle(rig.PalmDirection(h != 0), hold.Palm));
+                        wrist = Mathf.Max(wrist, rig.WristBend(h != 0));
+                    }
+                }
+                TestContext.WriteLine($"{rig.ModelName} down={down} {hz} Hz, grip {worst * 1000:F3} mm at {at:F3} m, palm {palm:F2}, wrist {wrist:F1}");
+                Assert.Less(worst, .001f);
+                Assert.Less(wrist, 65f);
+                Assert.Less(palm, 1f);
+            }
+            finally
+            {
+                Object.DestroyImmediate(climber);
+                Object.DestroyImmediate(stands);
+            }
+        }
+
+        [Test]
         public void OverTheLastRungs_TheHandsCloseRoundTheUprights_WithTheArmsNotFoldedUp()
         {
             var stands = new GameObject("Ladder");
@@ -32,7 +80,7 @@ namespace Afterfall.Tests.PlayMode
                     {
                         HandHold hold = right ? handR : handL;
                         string where = $"{(right ? "right" : "left")} hand, {ladder.TopY - y:0.00} m below the landing";
-                        Assert.Less(Vector3.Distance(rig.GripPoint(right), hold.Point), 0.06f, where);
+                        Assert.Less(Vector3.Distance(rig.GripPoint(right), hold.Point), .001f, where);
                         if (ladder.AtStiles(y) < 1f) continue;
                         Assert.Greater(Vector3.Distance(rig.ShoulderPosition(right), hold.Point), 0.3f, where + ": the shoulder is too near its hold");
                         // Round the upright from the side, and not before it.
@@ -62,8 +110,10 @@ namespace Afterfall.Tests.PlayMode
                 for (float y = ladder.TopY - 0.3f; y <= ladder.TopY; y += 0.01f)
                 {
                     ladder.Limbs(y, 0f, out _, out _, out HandHold left, out HandHold right);
-                    Assert.AreEqual(0.03f, left.Point.z, 0.002f);
-                    Assert.AreEqual(0.03f, right.Point.z, 0.002f);
+                    Assert.AreEqual(Ladder.HalfWidth, left.Point.x, .001f);
+                    Assert.AreEqual(-Ladder.HalfWidth, right.Point.x, .001f);
+                    Assert.AreEqual(0f, left.Point.z, 0.002f);
+                    Assert.AreEqual(0f, right.Point.z, 0.002f);
                 }
             }
             finally

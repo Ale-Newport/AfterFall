@@ -1,5 +1,49 @@
 # Reconstruction benchmarks
 
+## December 30, 2026 · Silo grip and macOS shutdown
+
+Apple M2 Max, macOS 27.2.1, Unity 6000.3.28f1, Metal. The control is the game at `c5c62ec9`. Its standard tour measured a 6 cm miss and 12 Mono thread finalization notices after the last line of the report. The two 30 Hz control clips also recorded 12 notices each.
+
+### From the first rung to the landing
+
+Repeated the [ladder checks](../TESTING.md#silo-ladder) against both rigs. In PlayMode the 9 m ladder is rotated by 37° at (284, 18, 124). The test walks every step at 0.6 m/s in both directions at 30, 60 and 120 Hz. The values below are the maximum distances between the skinned hand’s grip marker and its target, including the hand moving to the next hold. A transfer deliberately clears the steel. The former solver could miss in either direction at a folded elbow. On the second body the brief peak at 7.51 m was easy to miss at 30 Hz.
+
+| Model | Control up / down (mm) | New up / down (mm) | Peak palm error | Peak wrist bend |
+|---|---:|---:|---:|---:|
+| survivor_m | 55.358 / 55.367 | 0.066 / 0.063 | 0.03° | 59.8° |
+| survivor_f | 129.609 / 132.325 | 0.062 / 0.062 | 0.03° | 62.6° |
+
+The physical contact check bakes the visible mesh at 3 and 9 m. For each distal finger bone it takes the nearest vertex assigned to that bone against the ten-sided section drawn by the silo builder. Negative values mean penetration. The 40 samples cover both hands, both survivors and both sections. These are two planted poses, not a continuous skin collision survey.
+
+| Model | Rung (mm) | Upright (mm) |
+|---|---:|---:|
+| survivor_m | −0.96 to −0.11 | −1.16 to +0.88 |
+| survivor_f | −1.07 to +0.50 | −1.12 to +1.56 |
+
+Millbrook Valley, Survival seed 20261107. At 1600 × 900 on the regular clock the isolated scene sampled 1,784 frames up and 1,796 down. From the first full support the worst errors were 0.06 and 0.07 mm, with 0.03° palm error. The largest ankle miss going up was 5.83 mm and the shoulder stayed at least 0.36 m from its hold on the uprights. The survivor stood on the landing and returned to the foot. At 1280 × 720, locked 30 Hz and full scale, both models peaked at 0.06 mm over 450 frames each way. Each recording follows the upper 2.4 m for 120 frames from each side. The landing briefly masks a hand in the reverse view. The logs include those frames.
+
+### Packaged player and shutdown
+
+The standard Mac build used the project’s IL2CPP entry point and three job workers. The executable, UnityPlayer and GameAssembly each contained arm64 and x86_64. Checked the ZIP checksum and verified its ad hoc signature before and after extraction. The extracted app ran on Apple silicon. The raw log reached input shutdown in all eight runs (the isolated scene before packaging, both motion studies, one full tour and four regional tours). Every run had zero failed checks, logged errors, thread finalization notices, exceptions and JobTempAlloc notices. As a negative control the new scene runner rejected the prior Mono build after a successful ladder trip with zero tour errors and 12 notices.
+
+The 1600 × 900 tour in the extracted player decoded all 159 expected PNGs and left the save folder unchanged. It measured 0.06 mm at worst in 1,301 frames up and 1,060 down. The standalone player and the Unity Editor have separate runtimes. The Editor on this Mac still uses Mono and issued eight thread notices during the six-worker build, three in PlayMode and one in EditMode. An intermediate headless test batch also waited in `mono_domain_try_unload` after writing the XML and was stopped. Both final test batches exited successfully. The build had the same 24 shader warnings noted in earlier measurements.
+
+### Frame times at fixed 3D scale
+
+These are wall times at 1600 × 900. The first four intervals come from the full tour while EditMode ran in another project copy. The last five come from a single replay with the Editor closed and the same player, seed, resolution and region stages. All 1,754 replay frames had focus and full scale. The full tour and the first three regional replays lost focus in one or more regional stages. Those intervals were excluded. Background load varied, with a one-minute system load average of 49.59 just after the final replay. Treat the results as observed timings on a shared machine. They do not isolate the cost of the new backend.
+
+| Stage | Frames | Mean ms | p95 ms | Maximum ms | Over 16.67 ms |
+|---|---:|---:|---:|---:|---:|
+| Valley camp | 600 | 8.3 | 8.9 | 9.5 | 0 |
+| Strategic view | 357 | 8.4 | 9.4 | 15.5 | 0 |
+| Settlement rain | 323 | 9.3 | 12.4 | 14.2 | 0 |
+| Settlement at night | 251 | 11.9 | 17.0 | 25.4 | 26 |
+| Region camp | 358 | 11.2 | 13.5 | 30.9 | 3 |
+| Ashford | 456 | 8.8 | 12.2 | 43.8 | 6 |
+| Eastgate | 317 | 9.4 | 13.8 | 52.0 | 11 |
+| Pinecrest | 313 | 9.6 | 20.6 | 38.8 | 18 |
+| Northgate | 310 | 9.7 | 15.4 | 41.8 | 15 |
+
 ## December 30, 2026 · Second camera pass
 
 The control is the previous Mac delivery (`b20292e5`, code `04e88901`). Motion uses the same Millbrook Valley player, Survival seed 20261107, 1280 × 720, 30 Hz and input sequence. Local media, traces and reports are under `Builds/Polish/`. The recorder queues virtual input through the usual bindings even if a window loses focus. Timing runs count actual foreground frames independently.

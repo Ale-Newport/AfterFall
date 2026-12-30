@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs the in-Unity checks: EditMode tests, PlayMode tests, a macOS build and the scripted tour.
-# Needs Unity 6000.3.28f1 with an activated license. Results go to Logs/unity-checks/.
+# Building needs Unity 6000.3.28f1 with macOS IL2CPP support and the Xcode command line tools.
 # Usage: tools/run-unity-checks.sh [editmode|playmode|build|tour|scene <names> ...]   (default: the first four)
 #   scene combat,streets               only those tour scenes, on the coast (AFTERFALL_TOUR_WORLD=valley|region|basin for another world)
 #   AFTERFALL_BUILD_DIRECTORY=<dir>    where the app is built and toured (default Builds/macOS)
@@ -53,15 +53,17 @@ run_tour() {
   local name="$1"
   shift
   local dir="$PWD/$OUT/$name" quiet="${AFTERFALL_TOUR_QUIET_MINUTES:-20}"
-  local report="$dir/tour-report.txt" started=$SECONDS waiter fails errors
+  local report="$dir/tour-report.txt" started=$SECONDS waiter fails errors notices
+  local log="$PWD/$OUT/$name-player.log"
   if [ ! -d "$APP" ]; then
     echo "$name: no app at $APP, run the build step first"
     return 1
   fi
   rm -rf "$dir"
+  rm -f "$log"
   # The tour's checks are timed by the clock: keep the display (and so the frame rate) awake while it runs.
   caffeinate -diu open -W -n "$APP" --args -afterfall-tour "$dir" "$@" \
-    -screen-fullscreen 0 -screen-width 1600 -screen-height 900 -logFile "$PWD/$OUT/$name-player.log" &
+    -screen-fullscreen 0 -screen-width 1600 -screen-height 900 -logFile "$log" &
   waiter=$!
   while kill -0 "$waiter" 2>/dev/null; do
     sleep 2
@@ -75,7 +77,15 @@ run_tour() {
     pkill -f -- "-afterfall-tour $dir "
     break
   done
-  wait "$waiter"
+  wait "$waiter" || return 1
+  # Unity writes thread teardown diagnostics after the last line of the tour report.
+  if [ ! -s "$log" ]; then
+    echo "$name: no player log at $log"
+    return 1
+  fi
+  notices=$(grep -c 'may have been prematurely finalized' "$log" || true)
+  echo "$name: $notices Mono thread finalization notices"
+  if [ "$notices" != 0 ]; then return 1; fi
   if [ ! -f "$report" ]; then
     echo "$name: no report, see $OUT/$name-player.log"
     return 1

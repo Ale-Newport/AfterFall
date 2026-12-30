@@ -423,9 +423,25 @@ run_basin_route batch-stress -afterfall-tour-atlas -afterfall-tour-extremes \
 
 The batch player reported Metal at 640 × 480 and failed to capture the screen. A line beginning with `Captured` only confirms that the tour requested the screenshot. Check the files, every error and the arrival, navigation and terrain assertions separately. The timing comparison rejects these logs. Use an unlocked desktop for a full acceptance run.
 
+## Silo ladder
+
+Run `AFTERFALL_TOUR_WORLD=valley tools/run-unity-checks.sh scene ladder` for a round trip on the normal clock. The report measures every sampled frame from full support through the last rung, with separate peaks for the climb, the uprights and the descent. A hand must be within 1 mm of the moving hold with its palm within 1°. `LadderTests` checks both directions at 30, 60 and 120 Hz. `GraspTests.FingersWrapSiloSteel` measures all five pads against the polygonal steel on each hand of each survivor.
+
+For a close side view, run the following from the project root after building. Set `body=survivor_f` for the other model. The two JPEG sequences run at 30 frames per second.
+
+```sh
+body=survivor_m
+out="$PWD/Logs/ladder-$body"
+mkdir -p "$out"
+"${AFTERFALL_BUILD_DIRECTORY:-Builds/macOS}/AFTERFALL.app/Contents/MacOS/AFTERFALL" \
+  -afterfall-tour "$out" -afterfall-tour-world valley -afterfall-tour-seed 20261107 \
+  -afterfall-tour-scene ladder_motion -afterfall-tour-body "$body" -afterfall-tour-fixed-scale \
+  -afterfall-tour-patience 2 -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile "$out.log"
+```
+
 ## Kessel Coast and native player
 
-Use Unity 6000.3.28f1 with the macOS IL2CPP module and Xcode command line tools. Set `UNITY` to that editor executable. The native entry point selects IL2CPP for this build and restores the prior scripting backend afterwards. The regular macOS build uses the configured backend. Run the [geography checks](../tools/geography/README.md#kessel-coast-world-version-3) to export the same seed, plans and route graph.
+Use Unity 6000.3.28f1 with the macOS IL2CPP module and Xcode command line tools. Set `UNITY` to that editor executable. The standard Mac menu, `BuildMacOS`, `BuildMacNative` and `tools/run-unity-checks.sh build` all select IL2CPP for this build and restore the prior scripting backend afterwards. For a development build with the configured backend, use `BuildMacDiagnostic`. Run the [geography checks](../tools/geography/README.md#kessel-coast-world-version-3) to export the same seed, plans and route graph.
 
 ```sh
 mkdir -p Logs/coast
@@ -464,7 +480,7 @@ On macOS the unattended Editor checks in `tools/run-unity-checks.sh` select zero
 
 Run `tools/check-unity-exit.sh` on macOS to generate an independent shutdown control in a new subdirectory of `Logs/`. The script uses the version in ProjectVersion.txt or the executable in UNITY. It compares cold and warm starts, three workers and no graphics. A final run adds one Editor script to enter and leave Play Mode. Check both transition markers, the exit code and the cleanup marker. This covers the two assembly reloads separately from shutdown with no game code or packages. Successful execution means the batch processes completed. Read the printed counts and inspect the raw logs for diagnostics.
 
-On macOS, `BuildMacNative` invokes [the native entry build](../tools/finish-mac-player.sh) after the IL2CPP build. It requires the Xcode command line tools. The universal executable calls Unity's PlayerMain directly, after registering a process-local App Nap preference. This may increase power use behind another window. Explicit command-line and user preferences take precedence. The packaged native player uses three Unity job workers by default in boot.config. An explicit project value takes precedence at build time. Confirm the job queue count in the player log before comparing runs. The development Mono build remains a separate target.
+On macOS, both standard build commands invoke [the native entry build](../tools/finish-mac-player.sh) after the IL2CPP build. It requires the Xcode command line tools. The universal executable calls Unity's PlayerMain directly, after registering a process-local App Nap preference. This may increase power use behind another window. Explicit command-line and user preferences take precedence. The packaged native player uses three Unity job workers by default in boot.config. An explicit project value takes precedence at build time. Confirm the job queue count in the player log before comparing runs. The package script checks the native assembly, both architectures and the signature. The scene and tour commands wait for shutdown, then reject a missing log or any Mono thread finalization notice in the player log. The batch Editor has its own Mono log.
 
 For native measurements run `Contents/MacOS/AFTERFALL` directly, without `Jugar.command`, `caffeinate` or extra preference arguments. Use the same entry point for both graphics profiles. Retain the unmodified player as an additional control for launch behaviour. The [Mac packaging script](../tools/package-macos.sh) ships the application alone. Verify the extracted bundle with `codesign --verify --deep --strict AFTERFALL.app`. Local ad hoc signing does not provide notarization.
 

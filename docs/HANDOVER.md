@@ -12,6 +12,12 @@ Take AFTERFALL as far as it will go: production quality in the spirit of a big o
 2. The newest section of [PROGRESS.md](PROGRESS.md), then [ARCHITECTURE.md](ARCHITECTURE.md) and [TESTING.md](TESTING.md).
 3. `.claude/handover/` in the main checkout (kept out of git): the findings, tasks, reports and tools this page names.
 
+## December 30 · Silo and macOS player
+
+- [x] Reproduced the grip miss on each model, solved the wrist from the skinned arm and checked the fingers against the steel. Verified the climb and descent at three rates, on the ordinary clock and in two close views. See [the ladder tests](TESTING.md#silo-ladder).
+- [x] Made the existing native player the standard Mac build. The package checks both architectures and its signature. The scene and tour commands reject Mono thread notices after shutdown. The negative control caught all 12 and the eight native runs had none.
+- [x] Verified the extracted build on Metal, all 159 screenshots, the save directory and the five regional timings in focus. See [the measurements](performance/BENCHMARKS.md#december-30-2026--silo-grip-and-macos-shutdown). Local builds, motion and raw logs are under `Builds/Silo/`.
+
 ## December 30 · Second camera pass
 
 The control for this pass is the previously delivered Mac build at `b20292e5`. Local recordings live under `Builds/Polish/`.

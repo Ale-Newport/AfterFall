@@ -30,6 +30,20 @@ namespace Afterfall.Presentation
         private readonly List<Link> _links = new List<Link>();
         private Transform _pelvis, _body;
         private Vector3 _pelvisOffset;
+        private Transform _upperL, _upperR, _lowerL, _lowerR;
+
+        // A folded elbow leaves little room for a difference between the rig and the model.
+        // Measure the animated bones after Sync, including the hand's oriented offset.
+        internal Vector3 WristTarget(bool right, Vector3 grip, out Vector3 shoulder, out float upper, out float lower)
+        {
+            Transform marker = right ? Grip : GripL;
+            Vector3 elbow = (right ? _lowerR : _lowerL).position;
+            Vector3 hand = marker.parent.position;
+            shoulder = (right ? _upperR : _upperL).position;
+            upper = Vector3.Distance(shoulder, elbow);
+            lower = Vector3.Distance(elbow, hand);
+            return grip - (marker.position - hand);
+        }
 
         /// <summary>The middle of a handle closed into a hand: before the palm, where the fingers begin (metres off the bones).</summary>
         public const float GraspDepth = 0.027f;
@@ -86,6 +100,10 @@ namespace Afterfall.Presentation
 
             var body = new SkinnedBody { _pelvis = B("pelvis"), _body = j.Body, Chest = B("spine_03"), Head = B("head"), Neck = B("neck_01") };
             body._pelvisOffset = j.Body.InverseTransformPoint(B("pelvis").position);
+            body._upperL = B("upperarm_l");
+            body._upperR = B("upperarm_r");
+            body._lowerL = B("lowerarm_l");
+            body._lowerR = B("lowerarm_r");
             body.Add(B("pelvis"), j.Body);
             body.Add(B("spine_01"), j.Body);
             body.Add(B("spine_02"), j.Body, j.Chest, 0.5f);

@@ -11,6 +11,8 @@ namespace Afterfall.Presentation
     {
         public Vector3 Point, Palm, Fingers;
         public bool Drawer;
+        // Progress from a rung to a stile and how far the fingers open during the swing.
+        public float Stile, Release;
 
         public HandHold(Vector3 point, Vector3 palm, Vector3 fingers, bool drawer = false)
         {
@@ -18,6 +20,7 @@ namespace Afterfall.Presentation
             Palm = palm;
             Fingers = fingers;
             Drawer = drawer;
+            Stile = Release = 0f;
         }
 
         public bool Oriented => Palm.sqrMagnitude > 1e-6f && Fingers.sqrMagnitude > 1e-6f;
@@ -231,7 +234,13 @@ namespace Afterfall.Presentation
             {
                 if (any || !(leavingL || leavingR)) _skin.Sync();
                 Vector3 missL = Vector3.zero, missR = Vector3.zero;
-                // A hand close in with the elbow folded (a ladder's rungs) needs more passes to settle.
+                bool onLadder = _climbing && _gripWeight >= 1f;
+                if (onLadder)
+                {
+                    SeatClimbingHand(false, _holdL);
+                    SeatClimbingHand(true, _holdR);
+                    _skin.Sync();
+                }
                 bool gun = TwoHandsOnGun;
                 bool strikes = _strokeWeight > 0f;
                 int passes = AtEye || AtWater || _sip > 0f ? 8 : _survivor && (_act == BodyAction.PickUp || PullingDrawer) ? 5 : _climbing || _act == BodyAction.OpenDoor ? 5 : gun || strikes || _leafOn || _onStairL || _onStairR ? 6 : 2;
@@ -239,7 +248,7 @@ namespace Afterfall.Presentation
                 // With the arm folded right up a whole correction overshoots, from one side to the other.
                 float both = _climbing ? 0.7f : _act == BodyAction.Scoop ? 0.5f : 1f;
                 float take = AtEye || _sip > 0f ? 0.5f : both, takeL = _atReady && _loading > 0f ? .63f : both;
-                for (int i = 0; any && i < passes; i++)
+                for (int i = 0; any && !onLadder && i < passes; i++)
                 {
                     if (_across > 0f) _ikTargetL = Vector3.Lerp(_ikTargetL, AcrossAt, _across);
                     else if (gun && _act != BodyAction.Shove) PlaceSupport();
@@ -450,6 +459,11 @@ namespace Afterfall.Presentation
             Vector3 gripLocal = right ? CharacterLayout.Grip : new Vector3(-CharacterLayout.Grip.x, CharacterLayout.Grip.y, CharacterLayout.Grip.z);
             float l1 = (elbowNow - shoulder).magnitude;
             float l2 = fore.TransformVector(gripLocal).magnitude;
+            BendArm(arm, fore, right, shoulder, target, weight, l1, l2);
+        }
+
+        private void BendArm(Transform arm, Transform fore, bool right, Vector3 shoulder, Vector3 target, float weight, float l1, float l2)
+        {
             if (l1 < 1e-4f || l2 < 1e-4f) return;
 
             Vector3 to = target - shoulder;
@@ -461,6 +475,12 @@ namespace Afterfall.Presentation
             // The elbow points down, outward and slightly back from the chest; well back with a long shaft held at the hip.
             float side = right ? 1f : -1f;
             Vector3 poleDir = _chest.TransformDirection(Vector3.Lerp(new Vector3(side * 0.7f, -1f, -0.45f), new Vector3(side * 0.75f, -0.1f, -1f), right ? _elbowBack : 0f));
+            if (_climbing)
+            {
+                // Let the elbow drop under a rung and draw back as the palm turns onto a stile.
+                float stile = (right ? _holdR : _holdL).Stile;
+                poleDir = _chest.TransformDirection(new Vector3(side * .42f, stile - 1f, -stile));
+            }
             Vector3 pole = Vector3.ProjectOnPlane(poleDir, dir);
             if (pole.sqrMagnitude < 1e-6f) pole = Vector3.ProjectOnPlane(-_chest.forward, dir);
             pole.Normalize();

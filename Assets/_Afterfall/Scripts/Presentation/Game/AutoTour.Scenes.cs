@@ -96,6 +96,8 @@ namespace Afterfall.Presentation
             _scenes["room_routes"] = CoastalRooms;
             _scenes["room_fittings"] = gc => InspectCoastColliders(gc.Session.World.Layout);
             _scenes["apartments"] = ApartmentScene;
+            _scenes["ladder"] = LadderScene;
+            _scenes["ladder_motion"] = LadderMovie;
             string world = ArgumentOf(WorldFlag) ?? "coast";
             float t0 = Time.realtimeSinceStartup;
             if (!int.TryParse(ArgumentOf("-afterfall-tour-seed"), out int seed)) seed = 20261107;

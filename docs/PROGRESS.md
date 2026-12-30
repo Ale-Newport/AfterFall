@@ -1,5 +1,11 @@
 # Progress log
 
+## December 30, 2026 · Silo hand placement and Mac shutdown
+
+- Solved both wrists using the skinned shoulder and arm lengths. The fingers open on the swing and close around the steel. At 30, 60 and 120 Hz in both directions the worst grip error fell from 55.367 to 0.066 mm on survivor_m and from 132.325 to 0.062 mm on survivor_f. All 40 fingertip measurements were between −1.16 and +1.56 mm.
+- Made IL2CPP the standard Mac build and checked the package signature and both architectures. The runner now checks the raw log after exit. It rejected the previous Mono player with 12 notices and zero tour errors. Eight native runs had zero notices. The Unity Editor still emits its own during domain reloads and teardown.
+- Passed lint, both compiler checks, 461 PlayMode tests on Metal and 3,247 ordinary EditMode tests. Both explicit cases passed separately under .NET 10. The extracted app completed the 159-capture tour without failed checks or logged errors. Its 2,361 ladder samples peaked at 0.06 mm. Repeated all five regional timing windows in focus with the Editor closed. See [measurements and limits](performance/BENCHMARKS.md#december-30-2026--silo-grip-and-macos-shutdown).
+
 ## December 30, 2026 · Office and public interiors
 
 - Gave offices four finishes by building, floor and unit. Added a floor drawing, gallery prints, accounts boards and wood paneling. Matched the town hall, library, clinics and schools to their actual uses. Reserved the full width of the library display. No changes to the plan version, save keys, floor access or interactions.

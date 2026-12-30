@@ -66,6 +66,48 @@ namespace Afterfall.Tests.PlayMode
             }
         }
 
+        [Test]
+        public void FingersWrapSiloSteel([Values(true, false)] bool woman, [Values(true, false)] bool right,
+            [Values(3f, 9f)] float height)
+        {
+            var rig = Survivor(woman);
+            var frame = new GameObject("Silo");
+            try
+            {
+                frame.transform.rotation = Quaternion.Euler(0, PropBuilder.SiloLadderAngle, 0);
+                var ladder = frame.AddComponent<Ladder>();
+                ladder.TopY = 9f;
+                ladder.StileTop = 10.1f;
+                _body.transform.SetPositionAndRotation(ladder.Stance(height), ladder.Facing);
+                ladder.Limbs(height, 0, out var l, out var r, out var a, out var b);
+                for (int i = 0; i < 30; i++)
+                {
+                    rig.SetClimb(l, r, a, b, ladder.AtStiles(height));
+                    rig.Animate(0f, false, true, Step);
+                }
+                bool stile = height == ladder.TopY;
+                // Recreate the cross section drawn by MeshBuilder.Cylinder in silo space.
+                Vector3 center = stile ? frame.transform.right * (right ? -Ladder.HalfWidth : Ladder.HalfWidth)
+                    : Vector3.up * (height + (right ? 6 : 5) * Ladder.Spacing);
+                Vector3 axis = stile ? Vector3.up : frame.transform.right;
+                Quaternion toRod = Quaternion.Inverse(Quaternion.FromToRotation(Vector3.up, axis));
+                float radius = stile ? Ladder.StileRadius : Ladder.RungRadius;
+                float sector = 2f * Mathf.PI / Ladder.RodSides;
+                float Gap(Vector3 vertex)
+                {
+                    Vector3 local = toRod * (vertex - center);
+                    float angle = Mathf.Repeat(Mathf.Atan2(local.z, local.x), sector) - sector * .5f;
+                    Vector2 offset = new Vector2(Mathf.Cos(angle), Mathf.Abs(Mathf.Sin(angle))) * new Vector2(local.x, local.z).magnitude;
+                    float across = offset.x - radius * Mathf.Cos(sector * .5f);
+                    float past = offset.y - radius * Mathf.Sin(sector * .5f);
+                    return 1000f * (past <= 0f ? across : new Vector2(across, past).magnitude);
+                }
+                Measure(rig, right, Gap,
+                    stile ? "stile" : "rung", "thumb", "index", "middle", "ring", "pinky");
+            }
+            finally { Object.DestroyImmediate(frame); }
+        }
+
         private static float Box(Vector3 p, Vector3 center, Vector3 extent)
         {
             Vector3 q = p - center;

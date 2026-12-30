@@ -122,7 +122,7 @@ namespace Afterfall.Presentation
                 }
             }
             // Hands and feet take the rungs as the body arrives at the ladder, and leave them as it steps off.
-            OnRungs = _climbStage == ClimbStage.On || (_climbStage == ClimbStage.Mount && _climbT > 0.5f);
+            OnRungs = _climbStage == ClimbStage.On || (_climbStage == ClimbStage.Mount && (1f - _climbT) * _climbDuration <= .25f);
             if (OnRungs)
             {
                 l.Limbs(_climbY, _climbBottom, out Vector3 ankleL, out Vector3 ankleR, out HandHold handL, out HandHold handR);

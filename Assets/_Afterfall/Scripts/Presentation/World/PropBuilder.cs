@@ -2818,7 +2818,7 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>Where the silo's caged ladder stands round its shell (degrees from +z toward +x).</summary>
-        private const float SiloLadderAngle = 50f;
+        public const float SiloLadderAngle = 50f;
 
         /// <summary>The landing at the ladder's top: an arc of walkway from this far past the ladder, this long (degrees), 0.22 to 1.22 m out from the shell.</summary>
         private const float SiloLandingFrom = 9f, SiloLandingArc = 55f, SiloLandingIn = 0.22f, SiloLandingOut = 1.22f;
@@ -2937,18 +2937,18 @@ namespace Afterfall.Presentation
             for (int sx = -1; sx <= 1; sx += 2)
             {
                 // The stiles go on 1.1 m above the landing: grab rails for stepping off.
-                PropGeo.Rod(steel, baseP + side * (sx * 0.22f) + Vector3.up * 0.3f, baseP + side * (sx * 0.22f) + Vector3.up * (deckY + 1.1f), 0.02f, 6);
+                PropGeo.Rod(steel, baseP + side * (sx * Ladder.HalfWidth) + Vector3.up * 0.3f, baseP + side * (sx * Ladder.HalfWidth) + Vector3.up * (deckY + 1.1f), Ladder.StileRadius, Ladder.RodSides);
                 for (int k = 0; k < 6; k++)
                 {
                     float y = 0.8f + k * (h - 0.8f) / 5f;
-                    PropGeo.Rod(steel, radial * (r + 0.03f) + side * (sx * 0.22f) + Vector3.up * y, baseP + side * (sx * 0.22f) + Vector3.up * y, 0.012f, 4);
+                    PropGeo.Rod(steel, radial * (r + 0.03f) + side * (sx * Ladder.HalfWidth) + Vector3.up * y, baseP + side * (sx * Ladder.HalfWidth) + Vector3.up * y, 0.012f, 4);
                 }
             }
             // Rungs every 0.3 m from 0.3 m, the top one level with the landing (Ladder works the climb out from these).
             for (int k = 0; 0.3f + k * Ladder.Spacing <= deckY + 0.01f; k++)
             {
                 float y = 0.3f + k * Ladder.Spacing;
-                PropGeo.Rod(steel, baseP - side * 0.22f + Vector3.up * y, baseP + side * 0.22f + Vector3.up * y, 0.012f, 4);
+                PropGeo.Rod(steel, baseP - side * Ladder.HalfWidth + Vector3.up * y, baseP + side * Ladder.HalfWidth + Vector3.up * y, Ladder.RungRadius, Ladder.RodSides);
             }
             // Safety cage: hoops 0.74 m deep (room for a climber with a pack) on struts from the stiles, and
             // bars along it; it stops below the landing so the climber can step off sideways.
