@@ -40,6 +40,24 @@ An initial attempt passed a flat-floor test but slipped 105.79 mm on the stairs 
 
 The four-second bottle samples bracketing the traversal work went from 8.3 / 8.8 ms to 8.4 / 8.6 ms on the male body and from 8.3 / 8.5 to 8.4 / 8.8 ms on the female body (mean / p95). These are normal-clock samples. JPEG capture times are excluded.
 
+### Reaches, tools and firearms
+
+Added two control routes with the same original player presentation. `work` has 166 frames per body with the cabinet, fuel can and door. `load` has 240 frames and shows the other side of the three weapons. Review these along with `actions` and `weapons`. During the firearm run a branch briefly hides the rifle. The closer camera in `load` keeps the support hand visible.
+
+| Peak palm travel in one 30 Hz frame relative to the moving root | Male, control → new | Female, control → new |
+|---|---:|---:|
+| Ground pickup | 43.0 → 12.1 cm | 39.0 → 12.7 cm |
+| High pickup | 82.5 → 20.1 cm | 78.2 → 19.0 cm |
+| Pistol sequence | 38.5 → 17.6 cm | 36.9 → 17.6 cm |
+| Shotgun sequence | 51.3 → 21.8 cm | 50.8 → 20.1 cm |
+| Rifle sequence | 52.2 → 24.7 cm | 51.7 → 22.4 cm |
+
+Take the larger movement of the two grip markers, excluding cuts between cases. This measures hand speed and discontinuities together. Some movements are faster now. For example, the drawer has a full pull and release and peaks at 32.5 and 30.9 cm, up from 17.7 and 17.0 cm reaching to the lid. The closer handle changes the approach on four frames of the work route. The action clock and contact fraction are unchanged. The other three routes matched every recorded action state.
+
+In 60 Hz PlayMode samples, the six pickup targets at 7, 90 and 182 cm came within 1.0 mm of the grip marker. The torso dropped 43 cm on the low reach. During reload the support marker came within 20.6–23.2 mm of the feed point, leaving space for the cartridge or magazine. Barrel error after settling was below 0.1°. A first pass swung the butt into the shoulder on reload. Keeping it in front of the shoulder and rotating around the stock corrected this. In the 30 Hz axe test the other hand now catches the shaft during the rise, with a peak step of 33.4 cm. The short windup and equipment changes are still quick. The test does not measure continuous finger clearance on a moving tool.
+
+The four-second field sample preceding the firearm run measured 8.3 / 8.9 ms and 8.4 / 8.9 ms mean / p95 respectively with both survivors, against the control rows above. Capture and encoding time do not enter these figures.
+
 ## December 29, 2026 · Final repair pass
 
 ### Millbrook Valley and Greater Millbrook

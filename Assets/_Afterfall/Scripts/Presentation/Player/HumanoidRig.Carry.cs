@@ -251,6 +251,7 @@ namespace Afterfall.Presentation
                 upright = Quaternion.Slerp(upright, fixedTo, Ease(_carryTurn));
             }
             upright = Dipped(upright);
+            if (_sip > 0f) upright = Quaternion.Slerp(upright, _atMouth, _sip);
             if (_sights)
             {
                 _eyed = Mathf.MoveTowards(_eyed, AtEye && !_actStopping && !lies ? 1f : 0f, dt * 5f);

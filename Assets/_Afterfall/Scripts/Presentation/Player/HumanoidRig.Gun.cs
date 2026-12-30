@@ -42,10 +42,14 @@ namespace Afterfall.Presentation
         private void SetGun(ItemDefinition item, ItemModelMeshes.Built kit)
         {
             _gun = item?.Firearm != null && kit != null;
-            _gunWeight = _recoil = 0f;
+            _gunWeight = _recoil = _loading = _loadT = 0f;
+            _atReady = false;
+            _feed = null;
             _atRest = _held.localRotation;
             if (!_gun) return;
             _longGun = item.Subcategory == "rifle" || item.Subcategory == "shotgun";
+            _pump = item.Subcategory == "shotgun";
+            _box = !string.IsNullOrEmpty(item.Firearm.Magazine);
             float end = kit.Mesh.bounds.max.x;
             _muzzle = new Vector3(end, _longGun ? 0.05f : 0.07f, 0f);
             // The other hand: under the fore-end, or round the first one.
@@ -61,10 +65,13 @@ namespace Afterfall.Presentation
             _gunAsked = false;
             _gunWeight = Mathf.MoveTowards(_gunWeight, up ? 1f : 0f, dt / (up ? RaiseSeconds : LowerSeconds));
             _recoil *= Mathf.Exp(-13f * dt);
+            _atReady = _survivor && _skin != null && _gun && _held != null && !_seated && !_climbing && !_down && !_dead &&
+                _swing < 0f && (free || _act == BodyAction.Reload) && !_railDrivesL && !_railDrivesR;
             if (!_gun || _held == null) return b;
             float w = Ease(_gunWeight);
             _held.localRotation = Quaternion.Slerp(_atRest, GunHold, w);
-            if (w <= 0f) return b;
+            if (_atReady) b = ReadyGun(b, w);
+            else if (w <= 0f) return b;
 
             Vector3 d = transform.InverseTransformDirection(_gunDirection);
             _gunPitch = Mathf.Clamp(-Mathf.Asin(Mathf.Clamp(d.y, -1f, 1f)) * Mathf.Rad2Deg, -65f, 65f);
@@ -82,16 +89,29 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>The line the raised weapon lies along (world), thrown up by the last shot.</summary>
-        private Quaternion GunLine => transform.rotation * Quaternion.Euler(_gunPitch - 7f * _recoil, _gunYaw, 0f);
+        private Quaternion GunLine
+        {
+            get
+            {
+                float kick = _atReady ? (_pump ? 10f : _longGun ? 6f : 12f) : 7f;
+                Quaternion line = Quaternion.Euler(_gunPitch - kick * _recoil, _gunYaw, 0f);
+                return transform.rotation * (_atReady ? Quaternion.Slerp(_readyLine, line, Ease(_gunWeight)) : line);
+            }
+        }
 
         /// <summary>Gives both hands their places on the raised weapon (they replace whatever the hands were to hold).</summary>
         private void PlaceGunHands()
         {
-            if (_gunWeight <= 0f || !_gun || _dead || _held == null) return;
+            if (!TwoHandsOnGun || _dead) return;
             float w = Ease(_gunWeight);
             Quaternion line = GunLine;
             Vector3 grip = _longGun ? new Vector3(0.12f, -0.093f, 0.352f) : new Vector3(0.05f, 0.08f, 0.5f);
-            grip.z -= 0.05f * _recoil;
+            if (_atReady)
+            {
+                grip = Vector3.Lerp(_readyGrip, grip, w);
+                w = 1f;
+            }
+            grip.z -= (_pump ? .071f : .05f) * _recoil;
             _ikTargetR = transform.TransformPoint(_gunPivot) + line * grip;
             _ikWeightR = w;
             _holdR = new HandHold(_ikTargetR, Vector3.zero, Vector3.zero);
@@ -102,15 +122,22 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>The other hand's place, read off the weapon as the first hand holds it now.</summary>
-        private void PlaceSupport() => _ikTargetL = _held.TransformPoint(_support);
+        private void PlaceSupport()
+        {
+            _ikTargetL = _held.TransformPoint(_support);
+            if (!_atReady || _loading <= 0f) return;
+            _holdL.Palm = GunLine * (_longGun ? new Vector3(.32f, 1f, 0f) : new Vector3(1f, 0f, .2f));
+            _holdL.Fingers = GunLine * (_longGun ? new Vector3(1f, -.32f, .35f) : new Vector3(.25f, -.15f, 1f));
+            LoadWithLeft();
+        }
 
         /// <summary>Turns the wrist so the barrel lies along the line of aim. False when no firearm is raised.</summary>
         private bool TurnGun(Transform fore, Transform wrist)
         {
-            if (_gunWeight <= 0f || !_gun || _held == null) return false;
+            if (!TwoHandsOnGun) return false;
             Quaternion barrel = GunLine * Quaternion.Euler(0f, -90f, 0f);
             Quaternion hold = _handInWrist * _held.localRotation;
-            Quaternion desired = Quaternion.Slerp(wrist.rotation, barrel * Quaternion.Inverse(hold), Ease(_gunWeight));
+            Quaternion desired = Quaternion.Slerp(wrist.rotation, barrel * Quaternion.Inverse(hold), _atReady ? 1f : Ease(_gunWeight));
             TurnHand(fore, wrist, Quaternion.RotateTowards(wrist.rotation, desired, MaxHandTurn));
             return true;
         }

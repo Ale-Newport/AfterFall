@@ -14,7 +14,7 @@ namespace Afterfall.Presentation
 {
     /// <summary>
     /// Record the actual controller and both skinned bodies at 30 Hz. Use -afterfall-tour-scene motion with
-    /// -afterfall-tour-motion hands,steps,traverse,treads,sill,actions,weapons and optionally -afterfall-tour-body survivor_f.
+    /// -afterfall-tour-motion hands,steps,traverse,treads,sill,actions,work,weapons,load and optionally -afterfall-tour-body survivor_f.
     /// Each reel has its own frame numbers and world-space trace. Time the scene separately from capture.
     /// </summary>
     public sealed partial class AutoTour
@@ -76,6 +76,12 @@ namespace Afterfall.Presentation
                         Vector3 focus = body.position + Vector3.up * .74f;
                         Look(side, focus - viewAxis * 1.47f + Vector3.Cross(Vector3.up, viewAxis) * .46f - Vector3.up * .06f, focus);
                     }
+                    else if (shot == "mechanism")
+                    {
+                        side.fieldOfView = 42f;
+                        Vector3 focus = body.position + Vector3.up * 1.18f + body.forward * .3f;
+                        Look(side, focus - body.right * .86f + body.forward * .17f + Vector3.up * .32f, focus);
+                    }
                     else if (shot == "window") { /* The camera stays outside the frame. */ }
                     else if (side.enabled)
                     {
@@ -121,7 +127,7 @@ namespace Afterfall.Presentation
                 Time.captureDeltaTime = 1f / 30;
                 foreach (string part in parts.Split(','))
                 {
-                    if (part != "hands" && part != "steps" && part != "actions" && part != "weapons" && part != "traverse" && part != "treads" && part != "sill")
+                    if (part != "hands" && part != "steps" && part != "actions" && part != "weapons" && part != "traverse" && part != "treads" && part != "sill" && part != "work" && part != "load")
                     {
                         Check(false, $"Unknown reel {part}");
                         continue;
@@ -257,6 +263,52 @@ namespace Afterfall.Presentation
                                 Hold(use.Item1);
                                 player.Act(use.Item2, player.transform.position + forward * .75f + Vector3.up);
                                 yield return Film(46, use.Item2 == BodyAction.Chop ? "side" : "upper");
+                            }
+                        }
+                        if (part == "work")
+                        {
+                            var dresser = new GameObject("Drawer study");
+                            try
+                            {
+                                var def = session.Content.Buildings.Values.First(d => d.Id == "loot_drawers");
+                                dresser.transform.SetPositionAndRotation(player.transform.position + forward * .84f, Quaternion.LookRotation(-forward));
+                                StructureVisuals.Build(dresser.transform, def, null, true);
+                                Shapes.SetLayerRecursive(dresser, Layers.Structure);
+                                var piece = dresser.AddComponent<StructureView>();
+                                piece.Game = gc;
+                                piece.Def = def;
+                                piece.BuiltComplete = true;
+                                yield return Film(7, "side");
+                                player.TakeFrom(piece, false);
+                                yield return Film(38, "side");
+                            }
+                            finally { Destroy(dresser); }
+                            StandAndLook(gc, spot, spot + forward * 5f);
+                            Hold("jerrycan");
+                            yield return Film(14, "side");
+                            yield return Film(29, "side", false, false, Key.W);
+                            yield return Film(15, "side");
+                            Hold("");
+                            PlacedPlan apt = session.World.Layout.Plans.First();
+                            Structure door = session.World.Structures.Values.First(x => x.SeedKey == apt.Plan.Id + ":door:entrance");
+                            viewAxis = Quaternion.Euler(0, apt.Yaw, 0) * Vector3.forward;
+                            StandAndLook(gc, apt.ToWorld(-3f, apt.Plan.Depth * .5f + 1.2f, 0).ToUnity(), door.Position.ToUnity());
+                            yield return Seconds(1.5f);
+                            yield return Film(6, "side");
+                            gc.Sync.StructureViewOf(door.Id).Interact(gc);
+                            yield return Film(57, "side");
+                            Check(door.DoorOpen, "The hand released the entrance latch");
+                        }
+                        if (part == "load")
+                        {
+                            foreach (string gun in new[] { "pistol", "shotgun", "assault_rifle" })
+                            {
+                                Hold(gun);
+                                yield return Film(18, "mechanism");
+                                yield return Film(1, "mechanism", false, false, Key.R);
+                                yield return Film(49, "mechanism");
+                                Hold("");
+                                yield return Film(12, "mechanism");
                             }
                         }
                         if (part == "weapons")

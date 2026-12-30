@@ -307,8 +307,13 @@ namespace Afterfall.Presentation
             _heldOpen = read;
             if (_held != null)
             {
-                _held.gameObject.SetActive(false);
-                Destroy(_held.gameObject);
+                if (_survivor && _gun && item == null && !_dead && !_climbing && _visible) StowGun();
+                else
+                {
+                    _held.gameObject.SetActive(false);
+                    Destroy(_held.gameObject);
+                }
+                _feed = null;
             }
             _take = 0f;
             ChangeHands();
@@ -505,7 +510,11 @@ namespace Afterfall.Presentation
             if (_umbrellaUp && _held != null)
                 _held.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f) * Quaternion.Euler(-12f, 0f, 0f) * Quaternion.Euler(0f, 0f, 90f);
             TurnCarried(dt);
-            if (_survivor && _skin != null) Articulate(dt);
+            if (_survivor && _skin != null)
+            {
+                Articulate(dt);
+                ShowRound();
+            }
             ShowFlame();
             FitBoxes();
             _face?.Update(dt, false, _swing >= 0f);

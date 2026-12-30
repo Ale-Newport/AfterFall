@@ -1,0 +1,151 @@
+using System.Linq;
+using Afterfall.Domain.Content;
+using Afterfall.Persistence;
+using Afterfall.Presentation;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Afterfall.Tests.PlayMode
+{
+    public class HandlingTests
+    {
+        private ContentDatabase _content;
+        private GameObject _body;
+        private const float Step = 1f / 60;
+
+        [OneTimeSetUp]
+        public void Load() => _content = ContentJson.Load(ContentJson.FromLookup(name => Resources.Load<TextAsset>("Content/" + name)?.text));
+
+        [TearDown]
+        public void Clean() => Object.DestroyImmediate(_body);
+
+        private HumanoidRig Make(bool woman, string item = null)
+        {
+            _body = new GameObject("Survivor");
+            var palette = PlayerCharacter.SurvivorPalette;
+            palette.Female = woman;
+            var rig = HumanoidRig.Create(_body.transform, palette, false);
+            if (item != null) rig.SetHeldItem(_content.Items.Get(item));
+            for (int i = 0; i < 30; i++) rig.Animate(0f, false, true, Step);
+            return rig;
+        }
+
+        [Test]
+        public void AReachComesToRestAtTheGameplayContact([Values(false, true)] bool woman, [Values(.07f, .9f, 1.82f)] float height)
+        {
+            var rig = Make(woman);
+            _body.transform.position = new Vector3(166, 19, 210);
+            var point = _body.transform.position + new Vector3(.04f, height, .34f);
+            var pelvis = rig.GetComponentsInChildren<Transform>().First(b => b.name == "pelvis");
+            float standing = pelvis.position.y;
+            rig.PlayAction(BodyAction.PickUp, point);
+            float peak = 0f, gap = 1f, drop = 0f;
+            Vector3 last = rig.GripPoint(true);
+            float hit = BodyActions.Duration(BodyAction.PickUp) * BodyActions.Contact(BodyAction.PickUp);
+            for (int i = 1; i < 75; i++)
+            {
+                rig.Animate(0f, false, true, Step);
+                Vector3 now = rig.GripPoint(true);
+                if (Vector3.Distance(last, now) > .143f) TestContext.WriteLine($"pickup spike {i} {last} {now}");
+                peak = Mathf.Max(peak, Vector3.Distance(last, now));
+                last = now;
+                if (i != Mathf.CeilToInt(hit / Step)) continue;
+                gap = Vector3.Distance(point, now);
+                drop = standing - pelvis.position.y;
+            }
+            TestContext.WriteLine($"{rig.ModelName} pickup {height} m, gap {gap * 1000f:F1} mm, peak {peak * 1000f:F1} mm, drop {drop * 1000f:F1} mm");
+            Assert.Less(gap, .01f);
+            Assert.Less(peak, .12f);
+            if (height > 1.3f) Assert.Less(drop, .048f);
+            if (height < .2f) Assert.Greater(drop, .3f);
+        }
+
+        [Test]
+        public void LeftHandSeatsTheRoundBeforeReturningToSupport([Values(false, true)] bool woman,
+            [Values("pistol", "shotgun", "assault_rifle")] string id)
+        {
+            var rig = Make(woman, id);
+            var gun = rig.Hand.Find("Held_" + id);
+            var model = gun.GetChild(0);
+            Vector3 seat = id == "shotgun" ? new Vector3(.107f, -.017f, 0f) :
+                id == "assault_rifle" ? new Vector3(.096f, -.048f, 0f) : new Vector3(-.013f, -.052f, 0f);
+            Vector3 support = model.InverseTransformPoint(rig.GripPoint(false));
+            Vector3 last = rig.GripPoint(false);
+            float hip = 2f, gap = 1f, peak = 0f;
+            float butt = model.TransformPoint(new Vector3(-.36f, -.018f, 0f)).z;
+            for (int i = 0; i < 28; i++)
+            {
+                rig.AimGun(Vector3.forward);
+                rig.Animate(0f, false, true, Step);
+                if (Vector3.Distance(last, rig.GripPoint(false)) > .14f) TestContext.WriteLine($"raise spike {i} {last} {rig.GripPoint(false)}");
+                peak = Mathf.Max(peak, Vector3.Distance(last, rig.GripPoint(false)));
+                last = rig.GripPoint(false);
+            }
+            Assert.Greater(rig.GunRaised, .99f);
+            float aim = Vector3.Angle(model.right, Vector3.forward);
+            rig.PlayAction(BodyAction.Reload);
+            float hit = BodyActions.Duration(BodyAction.Reload) * BodyActions.Contact(BodyAction.Reload);
+            for (int i = 1; i < 98; i++)
+            {
+                rig.Animate(0f, false, true, Step);
+                Vector3 hand = rig.GripPoint(false);
+                if (Vector3.Distance(last, hand) > .14f) TestContext.WriteLine($"loading spike {i} {last} {hand}");
+                peak = Mathf.Max(peak, Vector3.Distance(last, hand));
+                last = hand;
+                if (i > 12 && i < 34) hip = Mathf.Min(hip, hand.y);
+                if (i == 28) Assert.IsTrue(gun.Find("Loading").gameObject.activeInHierarchy);
+                if (i == Mathf.CeilToInt(hit / Step))
+                {
+                    gap = Vector3.Distance(hand, model.TransformPoint(seat));
+                    butt = Mathf.Min(butt, model.TransformPoint(new Vector3(-.36f, -.018f, 0f)).z);
+                    TestContext.WriteLine($"seat {model.InverseTransformPoint(hand)}");
+                }
+            }
+            TestContext.WriteLine($"{rig.ModelName} load {id}, gap {gap * 1000f:F1} mm, peak {peak * 1000f:F1} mm, hip {hip:F2} m, barrel {aim:F1} deg, heel {butt:F3}");
+            Assert.Less(gap, .03f);
+            if (id != "pistol") Assert.Greater(butt, .03f);
+            Assert.Less(hip, 1.08f);
+            Assert.Less(aim, 6f);
+            Assert.Less(peak, .12f);
+            Assert.IsFalse(gun.Find("Loading").gameObject.activeSelf);
+            Assert.Less(Vector3.Distance(support, model.InverseTransformPoint(last)), .05f);
+        }
+
+        [Test]
+        public void TheFreeHandJoinsTheAxeFromItsPreviousPosition([Values(false, true)] bool woman)
+        {
+            var rig = Make(woman, "canned_potato");
+            var last = rig.GripPoint(false);
+            rig.PlayAction(BodyAction.Chop, new Vector3(0f, 1f, .75f));
+            rig.SetHeldItem(_content.Items.Get("metal_axe"));
+            float peak = 0f;
+            for (int i = 0; i < 7; i++)
+            {
+                rig.Animate(0f, false, true, 1f / 30f);
+                Vector3 next = rig.GripPoint(false);
+                TestContext.WriteLine($"axe {i} {next} change {Vector3.Distance(last, next):F3}");
+                peak = Mathf.Max(peak, Vector3.Distance(last, next));
+                last = next;
+            }
+            TestContext.WriteLine($"{rig.ModelName} axe rise peak {peak * 1000f:F1} mm");
+            Assert.Less(peak, .36f);
+        }
+
+        [Test]
+        public void RimComesToTheMouth([Values(false, true)] bool woman, [Values("water_bottle", "canned_potato")] string id)
+        {
+            var rig = Make(woman, id);
+            var model = rig.Hand.Find("Held_" + id).GetChild(0);
+            var bounds = model.GetComponent<MeshFilter>().sharedMesh.bounds;
+            var head = rig.GetComponentsInChildren<Transform>().First(b => b.name == "head");
+            BodyAction action = id == "water_bottle" ? BodyAction.Drink : BodyAction.Eat;
+            rig.PlayAction(action);
+            int steps = Mathf.CeilToInt(BodyActions.Duration(action) * BodyActions.Contact(action) / Step);
+            for (int i = 0; i < steps; i++) rig.Animate(0f, false, true, Step);
+            Vector3 rim = model.TransformPoint(new Vector3(bounds.center.x, bounds.max.y, bounds.center.z));
+            TestContext.WriteLine($"{rig.ModelName} {id} rim {rim} head {head.position} pitch {Vector3.Angle(model.up, Vector3.up):F1} deg");
+            Assert.That(Vector3.Distance(head.position, rim), Is.InRange(.072f, .2f));
+            Assert.Greater(Vector3.Angle(model.up, Vector3.up), action == BodyAction.Drink ? 90f : 45f);
+        }
+    }
+}

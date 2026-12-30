@@ -55,10 +55,12 @@ namespace Afterfall.Presentation
         private void EaseIntoHold(float dt)
         {
             if (_carryChange >= 1f) return;
-            _carryChange = _act != BodyAction.None || _seated || _climbing ? 1f : Mathf.MoveTowards(_carryChange, 1f, dt * 5.5f);
-            float k = Ease(_carryChange);
+            float rate = _act == BodyAction.Shoot ? 13f : _act == BodyAction.None ? 5.5f :
+                1f / Mathf.Clamp(BodyActions.Duration(_act) * BodyActions.Contact(_act) * .78f, .07f, .19f);
+            _carryChange = _seated || _climbing ? 1f : Mathf.MoveTowards(_carryChange, 1f, dt * rate);
+            float k = _strokeTwo && _strokeWeight > 0f ? _carryChange : Ease(_carryChange);
             _chest.localRotation = Quaternion.Slerp(_fromChest, _chest.localRotation, k);
-            _fromLeft.EaseInto(_armL, _foreL, _wristL, k);
+            if (!RaisingTool) _fromLeft.EaseInto(_armL, _foreL, _wristL, k);
             _fromRight.EaseInto(_armR, _foreR, _wristR, k);
             _skin.Sync();
         }
@@ -92,6 +94,7 @@ namespace Afterfall.Presentation
                 // Keep all four knuckles below the shoulder of a bottle.
                 model.localPosition = -bounds.center + new Vector3(SkinnedBody.GraspDepth - .022f - _grasp.Radius,
                     shape == "bottle" ? bounds.size.y * .1f : 0f, 0f);
+                _rim = model.localPosition + model.localRotation * new Vector3(bounds.center.x, bounds.max.y, bounds.center.z);
             }
             else if (_carry == Carry.Hung)
             {
@@ -158,16 +161,34 @@ namespace Afterfall.Presentation
                 center = _grasp.Model.TransformPoint(_grasp.Center);
                 axis = _grasp.Model.TransformDirection(_grasp.Axis);
                 kind = _grasp.Kind;
+                if (kind == SkinnedBody.Contact.Trigger && _act == BodyAction.Shoot &&
+                    Mathf.Abs(ActionProgress - BodyActions.Contact(_act)) < .17f) kind = SkinnedBody.Contact.Press;
                 radius = _grasp.Radius;
                 weight = Ease((_take - .36f) / .64f);
                 closed = Mathf.Lerp(.025f, .72f, weight);
             }
-            else if (!right && _gun && _gunWeight > 0f && _held != null && !NeedsFreeHand)
+            else if (!right && _strokeTwo && _strokeWeight > 0f && _held != null)
+            {
+                kind = SkinnedBody.Contact.Handle;
+                axis = _held.right;
+                center = _ikTargetL;
+                radius = .0145f;
+                weight = Ease(_ikWeightL);
+            }
+            else if (!right && _atReady && _loading > .05f && Feeding > .2f)
+            {
+                closed = Mathf.Lerp(.15f, _box ? .68f : .53f, Feeding);
+                kind = SkinnedBody.Contact.Handle;
+                axis = _pump ? _grasp.Model.right : _grasp.Model.up;
+                radius = _pump ? .011f : _longGun ? .02f : .015f;
+                weight = Feeding;
+            }
+            else if (!right && TwoHandsOnGun && !NeedsFreeHand)
             {
                 kind = _longGun ? SkinnedBody.Contact.ForeEnd : SkinnedBody.Contact.Support;
                 center = _held.TransformPoint(_support + new Vector3(0f, .034f, -.014f));
                 axis = _held.right;
-                weight = Ease((_gunWeight - .25f) / .75f);
+                weight = _atReady ? Ease((_take - .36f) / .64f) : Ease((_gunWeight - .25f) / .75f);
                 radius = .025f;
             }
             else if (surface)

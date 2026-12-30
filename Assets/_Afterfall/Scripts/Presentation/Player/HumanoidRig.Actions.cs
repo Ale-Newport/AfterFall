@@ -201,6 +201,12 @@ namespace Afterfall.Presentation
                 return;
             }
             bool same = action == _act && !_actStopping;
+            if (_survivor && _skin != null && (!same || !BodyActions.Held(action)))
+            {
+                _leaving = transform.InverseTransformPoint(GripPoint(true));
+                _leavingL = transform.InverseTransformPoint(GripPoint(false));
+                ChangeHands();
+            }
             _act = action;
             if (!same || !BodyActions.Held(action)) _actT = 0f;
             _actStopping = false;
@@ -329,6 +335,15 @@ namespace Afterfall.Presentation
                     r.Pelvis.y -= Mathf.Clamp((0.9f - tg.y) * 0.4f, 0f, 0.25f);
                     AimArm(ref r, true, tg);
                     r.HeadRot.x += lean * 0.4f;
+                    if (_survivor && !AtEye && !_seated)
+                    {
+                        float stoop = Ease((1.05f - tg.y) / .58f);
+                        r.Pelvis.z -= stoop * .063f;
+                        r.Pelvis.y -= stoop * .11f;
+                        r.ChestRot.x += stoop * 12f;
+                        r.HeadRot.y = Mathf.Clamp(35f * tg.x, -19f, 19f);
+                        r.HeadRot.x = Mathf.Clamp((1.43f - tg.y) * 28f, -23f, 26f);
+                    }
                     return Blend(b, r, Env(t, 0.35f, 0.35f));
                 }
                 case BodyAction.OpenDoor:
@@ -366,6 +381,7 @@ namespace Afterfall.Presentation
                     // Squat as low as the thing lies: right down for a stone, less for the top of a pile.
                     Vector3 tg = ActionTarget(0.12f, 0.45f);
                     float high = Mathf.Clamp01((tg.y - 0.12f) / 0.4f);
+                    if (_survivor && _skin != null) return TakeAtHeight(b, tg, t);
                     Pose low = b;
                     low.Pelvis = new Vector3(b.Pelvis.x, Hips(b, Mathf.Lerp(0.42f, 0.24f, high)), b.Pelvis.z - 0.06f);
                     low.PelvisRot = new Vector3(Mathf.Lerp(18f, 12f, high), b.PelvisRot.y, 0f);
@@ -456,6 +472,18 @@ namespace Afterfall.Presentation
                         // Chewing: the head nods a little in time with the jaw.
                         mouth.HeadRot.x += Mathf.Sin(t * 30f) * 2f * Env(t, 0.4f, 0.2f);
                     }
+                    if (_survivor)
+                    {
+                        float look = Env(t, .14f, .52f) * (1f - Ease((t - .14f) / .2f));
+                        mouth.ForeR += 22f;
+                        mouth.ArmR.x += 16f;
+                        mouth.ArmL.z -= 5f;
+                        mouth.HeadRot.x += 4f * Mathf.Sin((t - .49f) * 12f);
+                        mouth = Blend(b, mouth, Env(t, .43f, .32f));
+                        mouth.HeadRot.x += 15f * look;
+                        mouth.HeadRot.y += 12f * look;
+                        return mouth;
+                    }
                     return Blend(b, mouth, Env(t, 0.38f, 0.3f));
                 }
                 case BodyAction.Throw:
@@ -525,6 +553,12 @@ namespace Afterfall.Presentation
                     Pose s = ToolSwing(b, t);
                     s.ArmL = Vector3.Lerp(new Vector3(-150f, 20f, -4f), new Vector3(-50f, 18f, -4f), Mathf.Clamp01((t - 0.3f) / 0.2f));
                     s.ForeL = Mathf.Lerp(-70f, -18f, Mathf.Clamp01((t - 0.3f) / 0.2f));
+                    if (_survivor)
+                    {
+                        float join = Env(t, .3f, .34f);
+                        s.ArmL = Vector3.Lerp(b.ArmL, s.ArmL, join);
+                        s.ForeL = Mathf.Lerp(b.ForeL, s.ForeL, join);
+                    }
                     if (act == BodyAction.Mine)
                     {
                         s.ChestRot.x += 10f * Env(t, 0.4f, 0.4f);

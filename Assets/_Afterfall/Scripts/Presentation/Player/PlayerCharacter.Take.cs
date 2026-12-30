@@ -27,6 +27,15 @@ namespace Afterfall.Presentation
         {
             if (Rig == null || piece == null) return 0f;
             Vector3 here = transform.position, point = piece.TakePoint(here);
+            if (Vehicle == null && piece.CanPull(here))
+            {
+                float side = piece.transform.InverseTransformPoint(here).x > 0f ? 1f : -1f;
+                Vector3 knob = piece.DrawerKnob(side).Point;
+                float delay = TakeFrom(knob, thenSearch, () => piece != null ? piece.DrawerKnob(side) :
+                    new HandHold(knob, Vector3.zero, Vector3.zero));
+                piece.PullDrawer(delay);
+                return delay;
+            }
             if (!piece.FromFront || Vehicle != null || piece.Gets(here, point) && Off(here, point) < FurnitureReach.Arm) return TakeFrom(point, thenSearch);
             if (!FindWay(piece, here, out point, out Vector3 spot, out FurnitureReach.Way way)) return TakeFrom(Along(here, piece.Outside(here)), thenSearch);
             float walk = Mathf.Min(way.Length / ApproachSpeed, 2.5f);

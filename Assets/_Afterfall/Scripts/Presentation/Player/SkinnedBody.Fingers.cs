@@ -5,7 +5,7 @@ namespace Afterfall.Presentation
 {
     public sealed partial class SkinnedBody
     {
-        internal enum Contact { None, Plane, Handle, Vessel, Trigger, Support, ForeEnd, Edge, Pinch, Cradle }
+        internal enum Contact { None, Plane, Handle, Vessel, Trigger, Press, Support, ForeEnd, Edge, Pinch, Cradle }
 
         /// <summary>The hand closes from the little finger inwards. Solve on the skin's actual joint lengths, after the arm IK.</summary>
         internal void Articulate(bool right, Contact kind, float curl, float weight, Vector3 center, Vector3 axis, float radius)
@@ -72,9 +72,9 @@ namespace Afterfall.Presentation
                     {
                         direction = thumb ? f * .58f + n * .81f + t * .28f : f * (1f - .54f * i) + n * (.3f + .32f * i);
                     }
-                    else if (kind == Contact.Trigger && digit == 1)
+                    else if ((kind == Contact.Trigger || kind == Contact.Press) && digit == 1)
                     {
-                        direction = f + n * (i == 0 ? .5f : .14f) + t * .042f;
+                        direction = kind == Contact.Press ? f * (1f - .43f * i) + n * (.53f + .27f * i) : f + n * (i == 0 ? .5f : .14f) + t * .042f;
                     }
                     else
                     {
@@ -87,7 +87,7 @@ namespace Afterfall.Presentation
                         // meets the surface at the pad rather than leaving its tip sticking out along the tangent.
                         float pad = (i == 0 ? .0095f : .008f) + (thumb ? .002f : digit == 4 ? -.0015f : 0f);
                         float reach = (thumb ? .022f : digit == 4 ? .014f : .019f);
-                        if (kind == Contact.Vessel || kind == Contact.Trigger) pad += .003f;
+                        if (kind == Contact.Vessel || kind == Contact.Trigger || kind == Contact.Press) pad += .003f;
                         if (kind == Contact.ForeEnd) pad += digit == 4 ? .0005f : .0055f;
                         if (kind == Contact.Trigger && i == 0) pad += .002f;
                         if (kind == Contact.Handle) pad += .002f;

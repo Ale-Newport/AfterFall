@@ -178,6 +178,8 @@ namespace Afterfall.Presentation
                 if ((_railDrivesR || _act == BodyAction.Reach && NeedsFreeHand) && _holdR.Oriented) _ikTargetR += _holdR.Palm.normalized * .009f;
             }
 
+            GuideReach();
+            BringToMouth();
             PlacePoundingHands();
             PlaceKindlingHands();
             PlaceHandsInWater();
@@ -212,13 +214,13 @@ namespace Afterfall.Presentation
                 _skin.Sync();
                 Vector3 missL = Vector3.zero, missR = Vector3.zero;
                 // A hand close in with the elbow folded (a ladder's rungs) needs more passes to settle.
-                bool gun = _gun && _gunWeight > 0f && _held != null;
+                bool gun = TwoHandsOnGun;
                 bool strikes = _strokeWeight > 0f;
-                int passes = AtEye || AtWater ? 8 : _climbing || _act == BodyAction.OpenDoor ? 5 : gun || strikes ? 6 : 2;
+                int passes = AtEye || AtWater || _sip > 0f ? 8 : _survivor && _act == BodyAction.PickUp ? 5 : _climbing || _act == BodyAction.OpenDoor ? 5 : gun || strikes ? 6 : 2;
                 float most = _act == BodyAction.Bat ? MostMissedWithABat : MostMissed;
                 // With the arm folded right up a whole correction overshoots, from one side to the other.
                 float both = _climbing ? 0.7f : _act == BodyAction.Scoop ? 0.5f : 1f;
-                float take = AtEye ? 0.5f : both, takeL = both;
+                float take = AtEye || _sip > 0f ? 0.5f : both, takeL = _atReady && _loading > 0f ? .63f : both;
                 for (int i = 0; any && i < passes; i++)
                 {
                     if (_across > 0f) _ikTargetL = Vector3.Lerp(_ikTargetL, AcrossAt, _across);

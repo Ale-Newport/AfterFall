@@ -313,15 +313,17 @@ namespace Afterfall.Presentation
         /// reach, the right hand reaches it palm down, then (with <paramref name="thenSearch"/>, while a window
         /// is open) the hands search there. Returns the seconds until the hand is on it.
         /// </summary>
-        public float TakeFrom(Vector3 point, bool thenSearch)
+        public float TakeFrom(Vector3 point, bool thenSearch) => TakeFrom(point, thenSearch, null);
+
+        private float TakeFrom(Vector3 point, bool thenSearch, System.Func<HandHold> track)
         {
             if (Rig == null) return 0f;
-            System.Func<HandHold> hold = () =>
+            System.Func<HandHold> hold = track ?? (() =>
             {
                 Vector3 away = point - transform.position;
                 away.y = 0f;
                 return new HandHold(point, Vector3.down, away.sqrMagnitude > 1e-4f ? away.normalized : transform.forward);
-            };
+            });
             float walk = Vehicle != null ? 0f : PlanApproach(point, TakeStandOff);
             _searchIn = null;
             if (walk > 0f)

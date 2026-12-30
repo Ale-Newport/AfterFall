@@ -58,6 +58,8 @@ namespace Afterfall.Presentation
 
         /// <summary>How far before the chest a fist can be with the other hand still on the same handle (metres).</summary>
         private const float TwoHandsOut = 0.48f;
+        private bool RaisingTool => _survivor && _skin != null && _strokeAt < .288f &&
+            (_act == BodyAction.Chop || _act == BodyAction.Mine);
 
         /// <summary>How far from square to the shaft the other hand may take it (radians).</summary>
         private const float MostSlant = 0.75f;
@@ -268,6 +270,17 @@ namespace Afterfall.Presentation
                 x = Mathf.Clamp(_held.InverseTransformPoint(before).x, 0.16f, _weaponEnd * 0.62f);
             }
             _ikTargetL = _held.TransformPoint(new Vector3(x, 0f, 0f));
+            if (RaisingTool)
+            {
+                float u = Mathf.Clamp01(_strokeAt / .288f);
+                float lift = Mathf.Lerp(u, Ease(u), .42f);
+                Vector3 via = transform.TransformPoint(new Vector3(-.115f, 1.32f, .55f));
+                Vector3 up = transform.TransformPoint(new Vector3(.095f, 1.67f, .17f));
+                Vector3 end = Vector3.Lerp(up, _ikTargetL, Ease((u - .53f) / .47f));
+                _ikTargetL = Vector3.Lerp(Vector3.Lerp(transform.TransformPoint(_leavingL), via, lift),
+                    Vector3.Lerp(via, end, lift), lift);
+                _ikWeightL = 1f;
+            }
             // It takes the shaft as the forearm comes to it, the thumb towards the head of the weapon: a wrist bent square to
             // the shaft would shorten the arm. A thrust is steered from below.
             Vector3 along = _held.right, reach = -_foreL.up;

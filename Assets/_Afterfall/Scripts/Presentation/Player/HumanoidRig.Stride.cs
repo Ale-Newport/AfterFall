@@ -91,6 +91,14 @@ namespace Afterfall.Presentation
             p.HeadRot += new Vector3(-lean * .63f + 5f * _effort, -.6f * twist, -.65f * bank);
             p.Pelvis.z += .0018f * brake - .028f * _strain;
             p.Pelvis.y += .065f * _crouch - .025f * _strain - .018f * _effort;
+            if (_carry == Carry.Hung && _held != null && _act == BodyAction.None)
+            {
+                float burden = Mathf.InverseLerp(.2f, .52f, _hungDrop) * Ease(_take);
+                p.ChestRot.z += 6f * burden;
+                p.HeadRot.z -= 5f * burden;
+                p.Pelvis.x -= .021f * burden;
+                p.ArmL.z -= 8f * burden;
+            }
             float limp = _limping * contact * Mathf.Max(0f, Mathf.Sin(phase + .45f));
             p.Pelvis.y -= .044f * limp;
             p.Pelvis.x += .03f * limp;

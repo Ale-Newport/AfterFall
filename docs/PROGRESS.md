@@ -1,5 +1,11 @@
 # Progress log
 
+## December 30, 2026 · Using objects and weapons
+
+- The height of the target drives the bend, gaze, reach, hold and return. The top drawer follows the hand during a search from the front. The door retains its original collision and navigation timing. Drink and food poses guide the rim or a bite up to the face. The free arm counterbalances a heavy can.
+- A pistol comes up between both hands. The long guns shoulder at a low ready position. The trigger finger moves on the shot, recoil depends on the weapon and the loading hand brings a magazine or shell from the belt to the feed point. The axe hand closes on the shaft during the rise.
+- Replayed the pickup, drawer, door, tool and firearm sequences on both survivor meshes. The coast combat and carried item scenes and the valley apartments completed without errors. [Measurements](performance/BENCHMARKS.md) separate grip marker error, interframe travel and timing.
+
 ## December 30, 2026 · Steps, landings and windows
 
 - Added survivor-only body compensation for turns, starts, braking, slope, burden, fatigue and injury. The foot takes its ground sample at contact and the visible leg holds the load while the hips move over it. A sudden change of direction no longer drives the leading boot back through the trailing one.
