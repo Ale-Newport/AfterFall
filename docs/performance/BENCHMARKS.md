@@ -1,5 +1,24 @@
 # Reconstruction benchmarks
 
+## December 30, 2026 · Close camera review
+
+### Hand contact
+
+Unity 6000.3.28f1, macOS Mono player on Apple M2 Max, Metal. Millbrook Valley, Survival seed 20261107, clear at 10 a.m. on the field. The motion scene uses 1280 × 720, with a four-second wall-clock sample before recording. Compare only matching rows. The 1600 × 900 apartment and fight checks use separate cameras and do not enter these timings.
+
+The control has the presentation from `5ac69110` with the capture code added. Each survivor has 342 frames of hands, 319 of movement, 270 of actions and 414 of firearms. Local files are under `Builds/Astra/before` and `Builds/Astra/after`. The combined movies show the control on the left and the new player on the right, with the two survivors in separate rows.
+
+| Bottle, normal clock | Control mean / p95 | New mean / p95 |
+|---|---:|---:|
+| survivor_m | 8.7 / 11.8 ms | 8.6 / 11.2 ms |
+| survivor_f | 8.7 / 9.7 ms | 8.6 / 10.2 ms |
+
+These short samples show ordinary run-to-run variation. For the bottle, the worst distal penetration in model coordinates fell from 26.5 mm to 1.0 mm on survivor_m and from 23.3 mm to zero on survivor_f. The original objects inherited body scale. The new objects have unit world scale. Across the hands reel, peak left palm displacement between adjacent frames fell from 91.5 to 37.6 cm and 90.9 to 35.1 cm respectively. The fastest motion is now the abrupt pistol raise, which needs separate attention with the weapon transitions. The selected object still appears during the opening gesture.
+
+In PlayMode, 106 distances on the baked skin ranged from −4.81 to +9.51 mm. The low and high readings were the support thumb and little finger on the rifle. The test samples the nearest vertex assigned to each contacting distal phalanx against the grip section. It covers both bodies, nine objects and a horizontal counter. It does not bound penetration for the entire hand, every frame or every catalog item. The pistol support hand cups the other hand. The index is off the trigger in this measurement.
+
+The apartment run opened the counter and shelf immediately and measured the grip marker 1 cm from each surface with the palm facing down. On the first flight it measured a worst marker gap of 4 cm and a 5° palm error over 233 frames at full weight. The marker is in front of the palm bones. These are separate from pad distances. The entrance knob was within 1 cm and 21°. Opening it restored a complete agent path to floor two. The gallery rendered 388 items on 65 pages. No outside model or clip is used in this change.
+
 ## December 29, 2026 · Final repair pass
 
 ### Millbrook Valley and Greater Millbrook

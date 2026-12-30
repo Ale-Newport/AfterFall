@@ -398,6 +398,11 @@ namespace Afterfall.Presentation.Art.Items
             // Grip at the origin; the stock runs back along −X, the barrel forward along +X.
             Prim.Extrude(m, Xf.Identity, new[] { -0.36f, -0.07f, -0.28f, -0.075f, -0.04f, -0.03f, 0.01f, -0.04f, 0.03f, 0.0f, l * 0.45f - 0.1f, 0.0f, l * 0.45f - 0.1f, 0.035f, -0.36f, 0.04f }, 0.04f, stock, stock);
             m.Surface = ItemSurface.Metal;
+            // Leave room under the receiver for the palm and three fingers. The trigger sits forward of the grip.
+            Prim.Extrude(m, Xf.Identity, new[] { -.026f, -.123f, .009f, -.123f, .028f, -.019f, -.012f, -.015f }, .03f, fit, fit);
+            Prim.Box(m, Xf.Move(.044f, -.056f, 0f), .047f, .005f, .012f, metal);
+            Prim.Box(m, Xf.Move(.065f, -.026f, 0f), .005f, .06f, .012f, metal);
+            Prim.Box(m, Xf.Move(.039f, -.023f, 0f) * Xf.RotZ(-12f), .007f, .046f, .007f, fit);
             Prim.Box(m, Xf.Move(0.04f, 0.045f, 0f), 0.16f, 0.035f, 0.03f, metal);
             float bx = 0.12f, ex = l - 0.36f;
             if (a.Flag("double"))
@@ -412,7 +417,10 @@ namespace Afterfall.Presentation.Art.Items
             if (a.Flag("pump"))
             {
                 m.Surface = ItemSurface.Plain;
-                Prim.RoundBox(m, Xf.Move(l * 0.42f, 0.03f, 0f), 0.16f, 0.03f, 0.035f, 0.6f, fit, 10);
+                float slide = Math.Min(.22f, ex * .39f);
+                Prim.RoundBox(m, Xf.Move(slide, .014f, 0f), .158f, .041f, .044f, .42f, fit, 10);
+                for (int i = -5; i <= 5; i++)
+                    Prim.RoundBox(m, Xf.Move(slide + .012f * i, .014f, 0f), .005f, .044f, .047f, .45f, fit.Darker(.2f), 8);
             }
             if (a.Flag("magazine"))
             {

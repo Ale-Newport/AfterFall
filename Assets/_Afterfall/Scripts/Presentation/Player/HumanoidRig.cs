@@ -105,7 +105,7 @@ namespace Afterfall.Presentation
         }
 
         private Transform _body, _chest, _head, _armL, _armR, _foreL, _foreR, _wristL, _wristR, _legL, _legR, _shinL, _shinR, _footL, _footR, _hand, _held;
-        private bool _shambling;
+        private bool _shambling, _survivor;
         private bool _fallForward;
         private int _variant;
         private float _hipX;
@@ -163,7 +163,7 @@ namespace Afterfall.Presentation
         {
             _shambling = shambling;
             _fallForward = shambling || p.Backpack;
-            _backpack = !shambling && p.Backpack;
+            _survivor = _backpack = !shambling && p.Backpack;
             _variant = ((p.Variant % 3) + 3) % 3;
             _runner = p.Runner;
             _bitten = p.Bitten;
@@ -238,7 +238,7 @@ namespace Afterfall.Presentation
                 Body = _body, Chest = _chest, Head = _head, ArmL = _armL, ArmR = _armR, ForeL = _foreL, ForeR = _foreR, WristL = _wristL, WristR = _wristR,
                 LegL = _legL, LegR = _legR, ShinL = _shinL, ShinR = _shinR, FootL = _footL, FootR = _footR, Hand = _hand
             };
-            SkinnedBody body = SkinnedBody.Bind(transform, go.transform, joints);
+            SkinnedBody body = SkinnedBody.Bind(transform, go.transform, joints, _survivor);
             if (body == null)
             {
                 Destroy(go);
@@ -297,14 +297,22 @@ namespace Afterfall.Presentation
         /// Shows a model of the held tool, weapon or item in the right fist; one that is being <paramref name="read"/> lies open in
         /// both hands.
         /// </summary>
-        public void SetHeldItem(ItemDefinition item, bool read = false)
+        public void SetHeldItem(ItemDefinition item, bool read = false, bool inUse = false)
         {
             // Asked for every frame.
+            _usingItem = inUse && item != null;
             string id = item == null ? "" : item.Id;
             if (read == _heldOpen && id == _heldItem) return;
             _heldItem = id;
             _heldOpen = read;
-            if (_held != null) Destroy(_held.gameObject);
+            if (_held != null)
+            {
+                _held.gameObject.SetActive(false);
+                Destroy(_held.gameObject);
+            }
+            _take = 0f;
+            ChangeHands();
+            _grasp = default;
             _held = null;
             _umbrellaUp = _gun = false;
             _carry = Carry.Fist;
@@ -350,6 +358,7 @@ namespace Afterfall.Presentation
             MeasureWeapon();
             SetGun(item, kit);
             Balance();
+            if (_survivor && _skin != null) FitGrip(item, kit);
             // Take the carrying pose right away (the next Animate may be a frame away, or never for a still).
             Animate(_lastSpeed, _lastCrouching, _lastGrounded, 0f);
         }
@@ -494,6 +503,7 @@ namespace Afterfall.Presentation
             if (_umbrellaUp && _held != null)
                 _held.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f) * Quaternion.Euler(-12f, 0f, 0f) * Quaternion.Euler(0f, 0f, 90f);
             TurnCarried(dt);
+            if (_survivor && _skin != null) Articulate(dt);
             ShowFlame();
             FitBoxes();
             _face?.Update(dt, false, _swing >= 0f);
@@ -591,7 +601,7 @@ namespace Afterfall.Presentation
             {
                 // Carry the tool ready at the hip.
                 pose.ArmR = new Vector3(-12f - armAmp * s * 0.22f - _crouch * 12f, -4f, 8f);
-                pose.ForeR = -42f - run * 25f;
+                pose.ForeR = _grasp.Upright ? -62f - run * 20f : -42f - run * 25f;
             }
             return pose;
         }

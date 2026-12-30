@@ -1,6 +1,6 @@
 # Handover: where the work stands and what comes next
 
-Updated December 29, 2026. Start with the first open item. Record new evidence here and in the progress log.
+Updated December 30, 2026. Start with the first open item. Record new evidence here and in the progress log.
 
 ## The goal
 
@@ -12,11 +12,21 @@ Take AFTERFALL as far as it will go: production quality in the spirit of a big o
 2. The newest section of [PROGRESS.md](PROGRESS.md), then [ARCHITECTURE.md](ARCHITECTURE.md) and [TESTING.md](TESTING.md).
 3. `.claude/handover/` in the main checkout (kept out of git): the findings, tasks, reports and tools this page names.
 
-## Where the work stands
+## December 30 · Close camera review
+
+Work in this section comes before section 5. Keep the four increments separate on main.
+
+- [x] Record a control with the original presentation at `5ac69110` and the new capture harness. The eight 30 Hz reels and world coordinates are under `Builds/Astra/before/` on the build Mac.
+- [x] Hands. Reviewed the four-way comparison in `Builds/Astra/hands.mp4` and the gallery. The full PlayMode run passed 327 cases before the final arm transition. The final focused run passed 77 including two new switching checks. Both compile checks, lint, 744 selected .NET tests and the apartment, carry and combat routes passed. See [measurements](performance/BENCHMARKS.md). The pistol raise is still fast. Include the switch and support hand in the weapon review.
+- [ ] Locomotion. Measure stance drift and review starts, braking, turns, steps, landings and traversal.
+- [ ] Actions and firearms. Match the reach and return to existing contact times, then check firing and reloading using the input bindings.
+- [ ] Interiors. Compare the same rooms, routes, light states and seeds. Preserve plans and saves. Repeat the complete checks on the final player.
+
+## Previous repair round
 
 The five repair branches are integrated. Both desktop players built at `abee6e3b`. Both C# compile checks, all 108 shader passes, lint, 3,244 headless tests and 306 PlayMode tests passed. Unity EditMode passed 3,243 tests with two explicit skips. Both explicit tests passed separately under .NET. The initial 23 scene groups exposed six failed checks and two additional visible problems. All affected groups passed on repeat.
 
-The repairs reached `main` at `319b90dd`. The two local review packages and 17 screenshots are in `Builds/review-abee6e3b/` on the build Mac. The next steps are the hands-on checks in section 4 and the Pillow update in section 3 once a patch exists. The feature list in section 5 is a separate round.
+The repairs reached `main` at `319b90dd`. The two local review packages and 17 screenshots are in `Builds/review-abee6e3b/` on the build Mac. After the close camera work, resume the hands-on checks in section 4 and the Pillow update in section 3 once a patch exists. The feature list in section 5 is a separate round.
 
 ## The plan
 

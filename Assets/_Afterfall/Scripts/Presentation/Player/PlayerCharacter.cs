@@ -114,7 +114,9 @@ namespace Afterfall.Presentation
             p._gc = gc;
             p._cc = cc;
             p._yaw = yaw;
-            p.Rig = HumanoidRig.Create(go.transform, SurvivorPalette, false);
+            var palette = SurvivorPalette;
+            if (AutoTour.SecondSurvivor) palette.Female = true;
+            p.Rig = HumanoidRig.Create(go.transform, palette, false);
             p.Rig.GroundFeet = true;
             p.ShowPack();
             p.Flight = go.AddComponent<FreeFlight>();
@@ -265,7 +267,7 @@ namespace Afterfall.Presentation
             if (itemId.Length > 0 && !_gc.Session.Content.Items.TryGet(itemId, out def)) return;
             _inUse = def;
             _inUseUntil = Time.time + seconds;
-            Rig.SetHeldItem(def);
+            Rig.SetHeldItem(def, inUse: true);
         }
 
         /// <summary>What is seen in the hand now: what an action or a job uses, an open book while reading, or the thing picked on the hotbar.</summary>
@@ -281,7 +283,7 @@ namespace Afterfall.Presentation
                         _gc.Session.Player.Inventory.GetSlot(fuel.To.Slot).ItemId == FuelRules.Jerrycan)
                         _inUse = _gc.Session.Content.Items.Get(FuelRules.Jerrycan);
                 }
-                Rig.SetHeldItem(_inUse);
+                Rig.SetHeldItem(_inUse, inUse: true);
             }
             else if (HoldsBook(out ItemDefinition book)) Rig.SetHeldItem(book, true);
             else Rig.SetHeldItem(_gc.Session.EquippedItem);

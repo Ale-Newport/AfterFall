@@ -56,13 +56,10 @@ namespace Afterfall.Presentation.Art.Items
             foreach (float s in new[] { -1f, 1f })
                 foreach (float t in new[] { -1f, 1f })
                     Prim.Box(m, Xf.Move(0f, H * 0.5f, s * (D * 0.5f + 0.001f)) * Xf.RotZ(t * ang), diag, 0.02f, 0.004f, paint.Darker(0.07f));
-            // Three handles in a row along the top, each on two short posts.
-            foreach (float x in new[] { -0.115f, -0.03f, 0.055f })
-            {
-                Prim.Rod(m, Xf.Identity, new P3(x - 0.035f, H + 0.04f, 0f), new P3(x + 0.035f, H + 0.04f, 0f), 0.009f, 10, paint);
-                foreach (float e in new[] { -1f, 1f })
-                    Prim.Box(m, Xf.Move(x + e * 0.035f, H + 0.018f, 0f), 0.01f, 0.044f, 0.022f, paint);
-            }
+            // A clear span for the hand. The posts used to run through the middle and ring fingers.
+            Prim.Rod(m, Xf.Identity, new P3(-.097f, H + .04f, 0f), new P3(.074f, H + .04f, 0f), .01f, 14, paint);
+            foreach (float x in new[] { -.097f, .074f })
+                Prim.Box(m, Xf.Move(x, H + .018f, 0f), .012f, .044f, .022f, paint);
             // The spout at the corner, leaning out, with its cap and locking lever.
             Xf spout = Xf.Move(0.125f, H - 0.012f, 0f) * Xf.RotZ(-28f);
             Prim.Cylinder(m, spout, 0.022f, 0.045f, 16, fit, fit);

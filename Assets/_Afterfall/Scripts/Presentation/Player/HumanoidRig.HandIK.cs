@@ -171,6 +171,13 @@ namespace Afterfall.Presentation
                 _ikWeightR = _railWeightR;
             }
 
+            // The marker normally sits at the center of a handle. On a flat support put the skin on the plane.
+            if (_survivor && _skin != null)
+            {
+                if (_railDrivesL && _holdL.Oriented) _ikTargetL += _holdL.Palm.normalized * .009f;
+                if ((_railDrivesR || _act == BodyAction.Reach && NeedsFreeHand) && _holdR.Oriented) _ikTargetR += _holdR.Palm.normalized * .009f;
+            }
+
             PlacePoundingHands();
             PlaceKindlingHands();
             PlaceHandsInWater();
@@ -229,7 +236,8 @@ namespace Afterfall.Presentation
                     PoseHands(_ikTargetL + missL, _ikTargetR + missR);
                     _skin.Sync();
                 }
-                _skin.Curl(Curl(false), Curl(true));
+                if (_survivor) EaseIntoHold(dt);
+                else _skin.Curl(Curl(false), Curl(true));
             }
             if (_held != null) _handInWrist = Quaternion.Inverse(_wristR.rotation) * Hand.rotation;
         }
@@ -294,6 +302,12 @@ namespace Afterfall.Presentation
             Quaternion relaxed = fk;
             Vector3 along = fore.TransformDirection(Vector3.down);
             Vector3 medial = _chest.TransformDirection(right ? Vector3.left : Vector3.right);
+            if (right && _survivor && _grasp.Upright && !NeedsFreeHand && _carryTurn <= .999f)
+            {
+                // Keep the thumb along the vessel. Release this constraint as the wrist tips it to drink.
+                Vector3 horizontal = Vector3.ProjectOnPlane(along, transform.up);
+                if (horizontal.sqrMagnitude > .02f) along = Vector3.Slerp(along, horizontal.normalized, 1f - Ease(_carryTurn));
+            }
             if (Aim(right, along, medial, out Quaternion r)) relaxed = r;
             // A fist strikes with the wrist nearly straight, however far the elbow is still bent.
             if (_act == BodyAction.Punch) hold.Fingers = Vector3.Slerp(along, hold.Fingers, 0.3f);

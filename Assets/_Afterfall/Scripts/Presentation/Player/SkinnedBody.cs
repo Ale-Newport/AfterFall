@@ -12,7 +12,7 @@ namespace Afterfall.Presentation
     /// bone takes its driver joint's change of rotation since rest; the spine and neck blend between
     /// neighbouring joints, and the pelvis follows the procedural pelvis.
     /// </summary>
-    public sealed class SkinnedBody
+    public sealed partial class SkinnedBody
     {
         private struct Link
         {
@@ -53,7 +53,7 @@ namespace Afterfall.Presentation
         public Transform Neck { get; private set; }
 
         /// <summary>Binds <paramref name="model"/> (a child of <paramref name="rig"/>) to the joints at rest; null if bones are missing.</summary>
-        public static SkinnedBody Bind(Transform rig, Transform model, Joints j)
+        public static SkinnedBody Bind(Transform rig, Transform model, Joints j, bool articulate = false)
         {
             var bones = new Dictionary<string, Transform>();
             foreach (Transform t in model.GetComponentsInChildren<Transform>(true)) bones[t.name] = t;
@@ -102,7 +102,7 @@ namespace Afterfall.Presentation
                 body.AddAimed(B("upperarm_" + s), B("lowerarm_" + s), arm);
                 Quaternion foreAim = body.AddAimed(B("lowerarm_" + s), B("hand_" + s), fore);
                 body.Add(B("hand_" + s), wrist, null, 0f, foreAim);
-                body.BindHand(bones, B("hand_" + s), s, wrist, foreAim);
+                body.BindHand(bones, B("hand_" + s), s, wrist, foreAim, articulate);
                 body.AddAimed(B("thigh_" + s), B("calf_" + s), thigh);
                 body.AddAimed(B("calf_" + s), B("foot_" + s), shin);
                 body.Add(B("foot_" + s), foot);
@@ -150,7 +150,7 @@ namespace Afterfall.Presentation
         /// Works out where the palm faces and the fingers point (from the middle finger and the thumb, so it
         /// holds whatever the model's rest pose), in the wrist joint's space, and keeps the finger chains for curling.
         /// </summary>
-        private void BindHand(Dictionary<string, Transform> bones, Transform hand, string s, Transform wrist, Quaternion aim)
+        private void BindHand(Dictionary<string, Transform> bones, Transform hand, string s, Transform wrist, Quaternion aim, bool articulate)
         {
             bool right = s == "r";
             if (!bones.TryGetValue("middle_01_" + s, out Transform mid)) return;
@@ -158,7 +158,10 @@ namespace Afterfall.Presentation
             Vector3 f = mid.position - hand.position;
             if (thumb != null && f.sqrMagnitude > 1e-8f)
             {
-                Vector3 t = Vector3.ProjectOnPlane(thumb.position - hand.position, f);
+                // The thumb stands out of the palm. Measure the roll across the knuckles instead.
+                Vector3 across = articulate && bones.TryGetValue("index_01_" + s, out Transform index) && bones.TryGetValue("pinky_01_" + s, out Transform little)
+                    ? index.position - little.position : thumb.position - hand.position;
+                Vector3 t = Vector3.ProjectOnPlane(across, f);
                 // Palms facing the thighs, thumbs point forward: the palm is f × t on the right, t × f on the left.
                 Vector3 n = right ? Vector3.Cross(f, t) : Vector3.Cross(t, f);
                 if (n.sqrMagnitude > 1e-8f)

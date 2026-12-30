@@ -91,6 +91,8 @@ namespace Afterfall.Presentation
             RegisterFleetScenes();
             RegisterCarsScenes();
             RegisterBusesScenes();
+            _scenes["motion"] = MotionScene;
+            _scenes["apartments"] = ApartmentScene;
             string world = ArgumentOf(WorldFlag) ?? "coast";
             float t0 = Time.realtimeSinceStartup;
             _boot.StartNewGame(DifficultyPreset.Survival, 20261107, GameMode.Survival, world == "valley" ? 1 : world == "region" ? 2 : 3, world == "coast", setup: TourRules());

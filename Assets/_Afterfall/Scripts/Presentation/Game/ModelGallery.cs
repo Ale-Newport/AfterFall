@@ -523,28 +523,30 @@ namespace Afterfall.Presentation
 
             // Every tool and weapon in hand.
             ItemDefinition[] tools = _boot.Content.Items.All.Where(i => i.Tool != null && i.Tool.Type != ToolType.None).OrderBy(i => i.Id).ToArray();
-            GameObject held = Subject("held");
-            for (int i = 0; i < tools.Length; i++)
+            // Keep the hands large enough to see, and inside the skinned mesh culling distance.
+            const int perPage = 6;
+            for (int first = 0; first < tools.Length; first += perPage)
             {
-                var holder = new GameObject(tools[i].Id).transform;
-                holder.SetParent(held.transform, false);
-                holder.localPosition = new Vector3(i * 1.1f, 0f, 0f);
-                HumanoidRig rig = HumanoidRig.Create(holder, PlayerCharacter.SurvivorPalette, false);
-                rig.Animate(0f, false, true, 0.02f);
-                rig.SetHeldItem(tools[i]);
+                GameObject held = Subject("held");
+                int count = Mathf.Min(perPage, tools.Length - first);
+                for (int i = 0; i < count; i++)
+                {
+                    var holder = new GameObject(tools[first + i].Id).transform;
+                    holder.SetParent(held.transform, false);
+                    holder.localPosition = new Vector3(i * 1.25f, 0f, 0f);
+                    HumanoidRig rig = HumanoidRig.Create(holder, PlayerCharacter.SurvivorPalette, false);
+                    rig.SetHeldItem(tools[first + i]);
+                    rig.Animate(0f, false, true, .4f);
+                }
+                yield return Shoot("characters/_held_items" + (first == 0 ? "" : $"_{1 + first / perPage:00}"), held, 12f, 5f, 1.37f);
+                for (int i = 0; first == 0 && i < Mathf.Min(4, count); i++)
+                {
+                    Transform hand = held.transform.GetChild(i).GetComponentInChildren<HumanoidRig>().Hand;
+                    yield return Shoot("characters/held_" + tools[i].Id, hand.gameObject, 58f, 12f);
+                }
+                Destroy(held);
+                yield return null;
             }
-            yield return Shoot("characters/_held_items", held, 30f, 10f, 1.3f);
-            for (int i = 0; i < Mathf.Min(4, tools.Length); i++)
-            {
-                Transform hand = held.transform.GetChild(i).GetComponentInChildren<HumanoidRig>().Hand;
-                var closeup = new GameObject("closeup");
-                closeup.transform.SetParent(held.transform, false);
-                closeup.transform.position = hand.position;
-                Shapes.Part(closeup.transform, "Frame", MeshFactory.Cube, MaterialLibrary.Lit(Color.white), Vector3.zero, Vector3.one * 0.9f).GetComponent<Renderer>().enabled = false;
-                yield return Shoot("characters/held_" + tools[i].Id, closeup, 40f, 12f);
-                Destroy(closeup);
-            }
-            Destroy(held);
             Line($"Characters: {rigs.Count} rigs, {tools.Length} held items");
         }
 
@@ -594,6 +596,7 @@ namespace Afterfall.Presentation
                 HumanoidRig rig = HumanoidRig.Create(holder, PlayerCharacter.SurvivorPalette, false);
                 rig.Animate(0f, false, true, 0.02f);
                 rig.SetHeldItem(new ItemDefinition { Id = "gallery_" + inHand[i], Name = inHand[i], Art = new ItemArt { Shape = inHand[i] } });
+                rig.Animate(0f, false, true, .4f);
             }
             yield return Shoot("items/_held_kit", held, 30f, 10f, 1.3f);
             Destroy(held);

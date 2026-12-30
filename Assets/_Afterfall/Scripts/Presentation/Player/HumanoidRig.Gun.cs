@@ -49,7 +49,7 @@ namespace Afterfall.Presentation
             float end = kit.Mesh.bounds.max.x;
             _muzzle = new Vector3(end, _longGun ? 0.05f : 0.07f, 0f);
             // The other hand: under the fore-end, or round the first one.
-            _support = _longGun ? new Vector3(Mathf.Min(0.3f, end * 0.45f), -0.01f, 0f) : new Vector3(0.015f, -0.02f, 0.03f);
+            _support = _longGun ? new Vector3(Mathf.Min(0.22f, end * 0.39f), -.02f, .014f) : new Vector3(-.01f, -.023f, .035f);
         }
 
         private Pose RaiseGun(Pose b, float dt)
@@ -90,13 +90,13 @@ namespace Afterfall.Presentation
             if (_gunWeight <= 0f || !_gun || _dead || _held == null) return;
             float w = Ease(_gunWeight);
             Quaternion line = GunLine;
-            Vector3 grip = _longGun ? new Vector3(0.17f, -0.03f, 0.4f) : new Vector3(0.05f, 0.08f, 0.5f);
+            Vector3 grip = _longGun ? new Vector3(0.12f, -0.093f, 0.352f) : new Vector3(0.05f, 0.08f, 0.5f);
             grip.z -= 0.05f * _recoil;
             _ikTargetR = transform.TransformPoint(_gunPivot) + line * grip;
             _ikWeightR = w;
             _holdR = new HandHold(_ikTargetR, Vector3.zero, Vector3.zero);
             _ikWeightL = w;
-            _holdL = _longGun ? new HandHold(_ikTargetR, line * new Vector3(0.25f, 1f, 0f), line * new Vector3(0.55f, 0f, 0.8f)) :
+            _holdL = _longGun ? new HandHold(_ikTargetR, line * new Vector3(.32f, 1f, 0f), line * new Vector3(1f, -.32f, .35f)) :
                 new HandHold(_ikTargetR, line * new Vector3(1f, 0f, 0.2f), line * new Vector3(0.25f, -0.15f, 1f));
             PlaceSupport();
         }

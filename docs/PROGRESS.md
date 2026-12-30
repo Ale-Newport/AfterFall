@@ -1,5 +1,12 @@
 # Progress log
 
+## December 30, 2026 · Hands in motion
+
+- The macOS tour records four 30 Hz sequences per survivor with virtual keyboard and mouse input, skinned foot and toe positions, palm markers and action state. Recorded 2,690 frames before changing the rig. The two bodies use the same controller, route, seed and camera directions.
+- The player measures the palm across the knuckles, opens before closing, wraps digits around the grip section and opposes the thumb. Item dimensions stay the same on both bodies. The left hand supports a ribbed fore-end. The hand carrying a key pinches the bow. A jerrycan has room between its posts for four fingers.
+- Reaching puts away an unrelated hotbar item and leaves an action's own tool visible. Switching equipment eases both solved arms into the new pose. Gallery pages frame six survivors at a time.
+- The new PlayMode measurements cover the high-detail skin on both survivors. The counter, shelf, stair rail, door, driving and ladder checks cover contact in use. See [measurements and limitations](performance/BENCHMARKS.md).
+
 ## December 29, 2026 · The last five repair branches
 
 The first review of the integrated player found two problems the pictures made clear. The fishing line ended in wet gravel, and the camera lost the prize sheep while it turned. A cast now follows the view toward a point with at least 10 cm of water. The tour checks both the water depth and the height of the float, and frames the sheep before and after shearing. At a pump, the hand follows the inventory slot as the first fuel changes the empty can into a filled one.
