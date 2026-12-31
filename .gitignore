@@ -121,3 +121,7 @@ tools/unity-compile-check/.build/
 # Python bytecode (tools/item-catalog and other scripts)
 __pycache__/
 *.pyc
+
+# Rebuilt from tools/mac-editor on Apple silicon, Editor only.
+/Assets/_Afterfall/Scripts/Editor/AfterfallMonoExit.dylib
+/Assets/_Afterfall/Scripts/Editor/AfterfallMonoExit.dylib.meta

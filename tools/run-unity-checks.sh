@@ -10,7 +10,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
 UNITY="${UNITY:-/Applications/Unity/Hub/Editor/6000.3.28f1/Unity.app/Contents/MacOS/Unity}"
-# Avoid Mono worker teardown races on macOS. Keep the player and interactive Editor unchanged.
+# Keep unattended Editor checks at the same worker count across runs.
 editor_args=(-batchmode)
 if [[ "$(uname -s)" == Darwin ]]; then
   editor_args+=(-job-worker-count "${AFTERFALL_EDITOR_WORKERS:-0}" -disableManagedDebugger)
@@ -22,18 +22,27 @@ steps=("$@")
 [ ${#steps[@]} -eq 0 ] && steps=(editmode playmode build tour)
 status=0
 
+# Refresh before launch so a previously imported binary cannot be preloaded
+# for the entire test run after a source update.
+prepare_editor() {
+  if [[ "$(uname -s)" == Darwin ]]; then
+    tools/mac-editor/prepare.sh "${UNITY%/MacOS/Unity}"
+  fi
+}
+
 run_tests() {
   local platform="$1" name="$2"
   # A run that does not compile writes no results: never report the previous run's file instead.
-  rm -f "$OUT/$name.xml"
+  rm -f "$OUT/$name.xml" "$OUT/$name.log"
+  prepare_editor || return 1
   "$UNITY" "${editor_args[@]}" -projectPath . -runTests -testPlatform "$platform" \
     -testResults "$PWD/$OUT/$name.xml" -logFile "$OUT/$name.log"
   local code=$?
-  if [[ -f "$OUT/$name.log" ]]; then
-    echo "$name: $(grep -c 'may have been prematurely finalized' "$OUT/$name.log" || true) Mono thread finalization notices"
+  if [[ "$(uname -s)" == Darwin ]]; then
+    tools/mac-editor/check-log.sh "$OUT/$name.log" || code=1
   fi
   if [ -f "$OUT/$name.xml" ]; then
-    python3 - "$OUT/$name.xml" <<'EOF'
+    python3 - "$OUT/$name.xml" <<'EOF' || return 1
 import sys, xml.etree.ElementTree as ET
 run = ET.parse(sys.argv[1]).getroot()
 print(f"{sys.argv[1]}: {run.get('passed')} passed, {run.get('failed')} failed, {run.get('skipped')} skipped of {run.get('total')}")
@@ -41,9 +50,12 @@ for case in run.iter('test-case'):
     if case.get('result') == 'Failed':
         msg = case.find('./failure/message')
         print(f"  FAILED {case.get('fullname')}: {(msg.text or '').strip()[:300] if msg is not None else ''}")
+if run.get('result') != 'Passed' or not int(run.get('passed', 0)):
+    sys.exit(1)
 EOF
   else
     echo "$name: no results file (exit $code); see $OUT/$name.log"
+    return 1
   fi
   return $code
 }
@@ -110,8 +122,14 @@ while [ ${#steps[@]} -gt 0 ]; do
     editmode) run_tests EditMode editmode || status=1 ;;
     playmode) run_tests PlayMode playmode || status=1 ;;
     build)
+      rm -f "$OUT/build.log"
+      prepare_editor || exit 1
       "$UNITY" "${editor_args[@]}" -quit -projectPath . -executeMethod Afterfall.EditorTools.BuildCommands.BuildMacOS -logFile "$OUT/build.log" \
-        && echo "build: $APP" || { echo "build: FAILED, see $OUT/build.log"; exit 1; } ;;
+        || { echo "build: FAILED, see $OUT/build.log"; exit 1; }
+      if [[ "$(uname -s)" == Darwin ]]; then
+        tools/mac-editor/check-log.sh "$OUT/build.log" || exit 1
+      fi
+      echo "build: $APP" ;;
     tour) run_tour tour || status=1 ;;
     scene)
       names="${steps[0]:-}"

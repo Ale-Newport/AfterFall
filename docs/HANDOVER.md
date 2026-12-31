@@ -1,6 +1,6 @@
 # Handover: where the work stands and what comes next
 
-Updated December 30, 2026. Start with the first open item. Record new evidence here and in the progress log.
+Updated December 31, 2026. Start with the first open item. Record new evidence here and in the progress log.
 
 ## The goal
 
@@ -11,6 +11,11 @@ Take AFTERFALL as far as it will go: production quality in the spirit of a big o
 1. `CLAUDE.md` in the main checkout (kept out of git): binding rules for architecture, code and commits. In short: finished and verified work goes straight to `main`, never force-push, no attribution to an AI anywhere, no secrets, no assets with an unclear license, never claim something was seen or tested in Unity when it was not.
 2. The newest section of [PROGRESS.md](PROGRESS.md), then [ARCHITECTURE.md](ARCHITECTURE.md) and [TESTING.md](TESTING.md).
 3. `.claude/handover/` in the main checkout (kept out of git): the findings, tasks, reports and tools this page names.
+
+## December 31 · Mac Editor shutdown
+
+- [x] Traced and fixed the Mono thread notices in the pinned Apple silicon Editor. The two suites, two six-worker builds and two graphical cycles through Main.unity finished with zero notices. The local raw logs and counts are under `Builds/EditorExit/reports/`. See [the controls](performance/BENCHMARKS.md#december-31-2026--mac-editor-shutdown).
+- [x] Verified the [graphical launcher and debugger behavior](TESTING.md#mac-editor-shutdown). The project launcher leaves the C# debugger listener off for that session. Standard Hub launches retain debugger support and can log a separate socket message on exit. Recheck the native plug-in against Mono before a Unity upgrade.
 
 ## December 30 · Silo and macOS player
 

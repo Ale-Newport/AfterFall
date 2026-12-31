@@ -1,5 +1,26 @@
 # Reconstruction benchmarks
 
+## December 31, 2026 · Mac Editor shutdown
+
+Apple M2 Max, macOS 27.2.1, Unity 6000.3.28f1, arm64, Metal. Counted `may have been prematurely finalized` in the complete Editor logs after process exit. The first five rows compare independent empty projects from [the shutdown check](../TESTING.md#mac-editor-shutdown). The last three compare the December 30 AFTERFALL logs with the same tests and build settings on this Mac.
+
+| Editor run | Workers | Before | With plug-in |
+|---|---:|---:|---:|
+| Cold import | 0 | 1 | 0 |
+| Warm import | 3 | 3 | 0 |
+| Warm serial | 0 | 1 | 0 |
+| No graphics | 0 | 1 | 0 |
+| Enter and leave Play Mode | 0 | 3 | 0 |
+| EditMode, 3,247 passed and 2 explicit | 0 | 1 | 0 |
+| PlayMode, 461 passed | 0 | 3 | 0 |
+| Mac IL2CPP build | 6 | 8 | 0 in both runs |
+
+A temporary thread trace matched the six job workers and the preload manager to seven messages. An eighth appeared before batch shutdown on builds where the analytics dispatcher entered Mono on a CloudJob worker. Tracing that worker in a graphical session showed the same small ID at registration, stop and exit after the fix. Removed the probes before the final test and build runs. The counts depend on which workers entered Mono.
+
+Imported AFTERFALL without a Library cache at three workers. Verified both domain reloads in the graphical control and twice in the full project using the Mac launcher at the default worker count. A first graphical attempt waited on a modal and another timed out before Play Mode. Neither counts as a pass. The successful runs explicitly opened Main.unity and recorded all four ordered state changes, Mono cleanup and exit code zero. None of the 13 corrected Editor logs had thread notices, debugger listener errors or temporary allocator diagnostics. With the managed debugger enabled, a separate run had zero thread notices and one `Unable to listen on` message on exit. The launcher leaves the listener off for that process. The raw controls, XML, logs, scene driver and `shutdown.csv` are under `Builds/EditorExit/reports/` locally.
+
+Both universal IL2CPP builds passed strict signature verification and excluded the Editor plug-in. Both still reported the 24 shader warnings recorded in earlier builds. The 1600 × 900 Millbrook Valley ladder run on Metal measured 0.06 mm maximum grip error in 1,750 frames up and 1,452 down. The player logged zero errors and zero thread notices and left the save folder unchanged.
+
 ## December 30, 2026 · Silo grip and macOS shutdown
 
 Apple M2 Max, macOS 27.2.1, Unity 6000.3.28f1, Metal. The control is the game at `c5c62ec9`. Its standard tour measured a 6 cm miss and 12 Mono thread finalization notices after the last line of the report. The two 30 Hz control clips also recorded 12 notices each.

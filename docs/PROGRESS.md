@@ -1,5 +1,11 @@
 # Progress log
 
+## December 31, 2026 · Mac Editor shutdown
+
+- Traced Mono's thread ID through native thread teardown. The Editor-only plug-in now detaches the affected workers while the ID is valid. It builds from source on Apple silicon and checks the loaded Mono version. It leaves the installed Editor, managed debugging preferences and player binaries alone.
+- The [Mac launcher](../tools/open-mac-editor.command) opens a session without the C# debugger listener. Batch and graphical checks inspect the full logs after exit. The [shutdown controls](performance/BENCHMARKS.md#december-31-2026--mac-editor-shutdown) reproduced the original notices and rejected a separate listener message when the debugger was enabled.
+- Passed lint, both compiler checks, 3,247 ordinary EditMode tests, 461 PlayMode tests on Metal and both explicit cases under .NET 10. Verified two graphical runs through Main.unity, two signed IL2CPP builds and the standalone ladder scene. All finished without Mono notices. The maximum measured hand error remained 0.06 mm.
+
 ## December 30, 2026 · Silo hand placement and Mac shutdown
 
 - Solved both wrists using the skinned shoulder and arm lengths. The fingers open on the swing and close around the steel. At 30, 60 and 120 Hz in both directions the worst grip error fell from 55.367 to 0.066 mm on survivor_m and from 132.325 to 0.062 mm on survivor_f. All 40 fingertip measurements were between −1.16 and +1.56 mm.

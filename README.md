@@ -136,6 +136,7 @@ generator (+ fuel cans / charcoal) ⇢ cables ⇢ machine workshop → gears →
 ## Requirements
 
 - Unity Hub with **Unity 6000.3.28f1** (another 6000.3.x patch should also work) and the build support module for your platform. For macOS, install **Mac Build Support (IL2CPP)** and the Xcode command line tools. The [Mac build guide](docs/TESTING.md#kessel-coast-and-native-player) covers the universal player and packaging.
+- On Apple silicon, install the Xcode command line tools before opening the project. The pinned Editor builds a local [Mono shutdown plug-in](docs/TESTING.md#mac-editor-shutdown) on first import. The plug-in stays out of player builds.
 - macOS (Apple silicon or Intel) or Windows 10/11, keyboard and mouse or a gamepad
 - Optional, for headless verification: .NET SDK 10, Python 3
 
@@ -147,7 +148,7 @@ git clone https://github.com/Ale-Newport/AfterFall.git && cd AfterFall && ./tool
 
 `setup-dev.sh` enables Git LFS for this repository only and installs the commit-msg hook.
 
-1. Open the folder in Unity Hub (**Add project from disk**) using Unity 6000.3.28f1.
+1. Open the folder in Unity Hub (**Add project from disk**) using Unity 6000.3.28f1. For a Mac session without a C# debugger listener, double-click [open-mac-editor.command](tools/open-mac-editor.command). It checks the full Editor log on exit. Use Hub when attaching a debugger.
 2. On first import, the editor opens `Assets/_Afterfall/Scenes/Main.unity` and validates the content files.
 3. Press **Play**, or use **AFTERFALL → Play Main Scene** (⌘⇧P / Ctrl+Shift+P).
 4. Choose **New Game**, pick a difficulty and start.
