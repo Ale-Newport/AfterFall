@@ -377,7 +377,7 @@ namespace Afterfall.Presentation
             foreach (KeyValuePair<int, GameObject> kv in e.Floors)
                 if (e.Ride < 0 && (kv.Key < e.WantFrom || kv.Key > e.WantTo))
                 {
-                    Destroy(kv.Value);
+                    RetirePart(kv.Value);
                     e.Floors.Remove(kv.Key);
                     _gc.Sync?.ShowFittings(e.Id);
                     Reshell(e);
@@ -466,7 +466,7 @@ namespace Afterfall.Presentation
         {
             ref GameObject part = ref e.Above;
             if (floor < e.From) part = ref e.Below;
-            if (part != null) Destroy(part);
+            RetirePart(part);
             part = null;
             Reshell(e);
         }
@@ -549,7 +549,7 @@ namespace Afterfall.Presentation
             AddLifts(go.transform, e, f);
             Shapes.SetLayerRecursive(go, Layers.Prop);
             bool again = e.Floors.TryGetValue(f, out GameObject old);
-            if (again) Destroy(old);
+            if (again) RetirePart(old);
             go.SetActive(true);
             if (!again) PlanBuilder.Arrive(go);
             e.Floors[f] = go;
@@ -583,6 +583,15 @@ namespace Afterfall.Presentation
             e.Building = -1;
         }
 
+        // Destroy runs after the update. A lift arrival or a physics query in this frame
+        // must not hit the old shell's solid cap inside the newly occupied floor.
+        internal static void RetirePart(GameObject part)
+        {
+            if (part == null) return;
+            part.SetActive(false);
+            Destroy(part);
+        }
+
         /// <summary>
         /// The outside around the built floors (always a run of consecutive floors): only the part that
         /// changed is redrawn, the facade below when the lowest floor changed, above when the highest did.
@@ -602,13 +611,13 @@ namespace Afterfall.Presentation
             }
             if (from != e.From || e.Below == null)
             {
-                if (e.Below != null) Destroy(e.Below);
+                RetirePart(e.Below);
                 e.Below = Part(e, PlanBuilder.ShellPart.Below, from, to);
                 e.From = from;
             }
             if (to != e.To || e.Above == null)
             {
-                if (e.Above != null) Destroy(e.Above);
+                RetirePart(e.Above);
                 e.Above = Part(e, PlanBuilder.ShellPart.Above, from, to);
                 e.To = to;
             }

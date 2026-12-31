@@ -1196,6 +1196,7 @@ namespace Afterfall.Presentation
                 k.Span(S.Paint, new Vector3(-hx + 0.02f, y - 0.05f, hz - 0.035f), new Vector3(hx - 0.02f, y + 0.008f, hz - 0.02f), strip, 0.003f);
             }
             if (!k.Detail) return;
+            ShelfLabels(k, hx, sy, hz, levels);
             Color[] goods =
             {
                 Paint(0.62f, 0.16f, 0.12f), Paint(0.8f, 0.64f, 0.2f), Paint(0.2f, 0.32f, 0.55f), Paint(0.26f, 0.45f, 0.26f),
@@ -1262,6 +1263,51 @@ namespace Afterfall.Presentation
         /// The back of a store shelf, which stands free in the aisle: a grooved panel set in between posts and rails, with
         /// hooks and the few packets left on them.
         /// </summary>
+        // Faded end labels and the price rail stay on the metalwork, including
+        // the shelf with the large empty reach volume in front of the goods.
+        private static void ShelfLabels(StructureKit k, float hx, float height, float hz, float[] levels)
+        {
+            Color stock = Paint(.92f, .84f, .61f), ink = Paint(.17f, .21f, .19f);
+            Color dye = k.Variant % 2 == 0 ? Paint(.58f, .18f, .09f) : Paint(.1f, .36f, .32f);
+            for (int i = 0; i < levels.Length; i++)
+            {
+                float y = levels[i] - .02f;
+                k.Box(S.Paint, new Vector3(0, y, hz - .018f), new Vector3(hx * 1.94f, .044f, .006f), dye);
+                for (int j = -2; j <= 2; j++)
+                {
+                    if (k.Rand(877 + i * 5 + j) < .24f) continue;
+                    float x = j * hx * .375f;
+                    k.Box(S.Paint, new Vector3(x, y, hz - .013f), new Vector3(.123f, .04f, .005f), stock);
+                    k.Box(S.Paint, new Vector3(x - .012f, y, hz - .008f), new Vector3(.071f, .013f, .005f), ink);
+                }
+            }
+            for (int s = -1; s <= 1; s += 2)
+            {
+                // Screen-printed tins and taped-over prices. A missing label leaves
+                // only the two paler stripes where the paper protected the enamel.
+                void Label(float u, float v, float w, float h, float depth, Color color)
+                {
+                    Vector3 middle = new Vector3(s * (hx + depth), height + v, u * hz);
+                    Vector3 a = Vector3.back * (w * hz * .5f * s), b = Vector3.up * (h * .5f);
+                    k.Layer(S.Paint, color).Quad(middle - a - b, middle + a - b, middle + a + b, middle - a + b);
+                }
+                Label(0, -.096f, 1.93f, .083f, .002f, dye);
+                Label(0, -.764f, 1.82f, .049f, .002f, dye);
+                if (k.Rand(913 + s) < .21f) continue;
+                Label(0, -.442f, 1.6f, .548f, .002f, stock);
+                Label(0, -.431f, 1.48f, .489f, .004f, dye);
+                for (int i = -1; i < 2; i++)
+                {
+                    float x = .425f * i;
+                    Label(x, -.404f, .356f, .206f, .006f, stock);
+                    Label(x, -.386f, .351f, .078f, .008f, i == 0 ? ink : dye);
+                    Label(x, -.321f, .356f, .016f, .008f, ink);
+                }
+                Label(0, -.593f, 1.17f, .085f, .006f, stock);
+                Label(-.08f, -.593f, .81f, .022f, .008f, ink);
+            }
+        }
+
         private static void ShelfBack(StructureKit k, float hx, float sy, float hz, Color paint)
         {
             float face = -hz + 0.055f, low = 0.12f, high = sy - 0.03f;

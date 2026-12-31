@@ -240,7 +240,7 @@ namespace Afterfall.Presentation
         private static Mesh Hull((string Name, Vector3[] Points, int[] Faces) solid)
         {
             var mesh = new Mesh { name = solid.Name, vertices = solid.Points, triangles = solid.Faces };
-            Physics.BakeMesh(mesh.GetInstanceID(), true);
+            Physics.BakeMesh(mesh.GetEntityId(), true);
             return mesh;
         }
 

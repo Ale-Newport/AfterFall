@@ -476,6 +476,38 @@ run_coast_check stress -afterfall-tour-atlas -afterfall-tour-extremes \
 
 Read each tour-report.txt and the corresponding log through shutdown. Look for assertions, missing captures, timeouts, exceptions, JobTempAlloc and thread finalization messages. A clean exit code alone is insufficient. The first seven player commands use Kessel Coast. The last two use the original basin. Compare repeated stages on the same player before drawing conclusions from timings.
 
+### Interior walks on Metal
+
+Use the same player, seed, camera, scale and lighting for both versions. The following Bash procedure runs a first pass and can replay its exact tracks from the nine offsets in each `Track` line. Use a fresh output directory for every pass. Let each player close before opening the next one.
+
+```bash
+walk_interiors() {
+  local app="$1" seed="$2" dir="$3" control="${4:-}" tag room offsets
+  local -a tracks=()
+  mkdir -p "$dir" || return 1
+  if [[ -n "$control" ]]; then
+    while read -r tag room offsets; do
+      if [[ "$tag" == Track ]]; then tracks+=("-afterfall-tour-track-$room" "$offsets"); fi
+    done < "$control/tour-report.txt"
+    [[ ${#tracks[@]} == 14 ]] || return 1
+  fi
+  caffeinate -diu open -W -n "$app" --args -afterfall-tour "$dir" -afterfall-tour-scene room_walk \
+    -afterfall-tour-world coast -afterfall-tour-seed "$seed" -afterfall-tour-fixed-scale "${tracks[@]}" \
+    -screen-fullscreen 0 -screen-width 1600 -screen-height 900 -logFile "$dir.log" || return 1
+  grep -q '^Errors logged: 0$' "$dir/tour-report.txt" && ! grep -q '^FAIL' "$dir/tour-report.txt" &&
+    [[ $(grep -c '^Walked ' "$dir/tour-report.txt") == 21 ]]
+}
+# Set CONTROL and CANDIDATE to absolute .app paths.
+for seed in 20261107 20261108; do
+  walk_interiors "$CONTROL" "$seed" "$PWD/Logs/base-$seed" || break
+  walk_interiors "$CANDIDATE" "$seed" "$PWD/Logs/candidate-$seed" "$PWD/Logs/base-$seed" || break
+done
+```
+
+Check the route IDs, the nine offsets within 1 mm, the distance and floor error for each walk and the save-folder check. Each room should contain 144 images at 30 Hz. Frames 0–47 show daylight, 48–95 show night with the local lamp schedule, and 96–143 show loss of power. The script tests walking before applying the recorded camera. Compare frame times only when the focus and full-scale counts match the total frame count.
+
+The URP project version must agree with the material upgrade that Unity saved. Test mode can run the upgrader without saving it. After a URP update open a graphical copy and inspect the material and project changes together before committing. The Play Mode suite checks that the actual resource shaders are supported on the active graphics device.
+
 ### Mac Editor shutdown
 
 For a graphical session in Unity Hub, open the menu for AFTERFALL, choose [Add command line arguments](https://docs.unity.com/en-us/hub/project-manage), add [`-disableManagedDebugger`](https://docs.unity3d.com/6000.3/Documentation/Manual/EditorCommandLineArguments.html) and save. Hub stores this setting per local project path. It does not travel with a Git checkout. Remove that argument and reopen the project when attaching a C# debugger. Other projects keep their own settings.

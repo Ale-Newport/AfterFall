@@ -11,7 +11,7 @@ namespace Afterfall.Presentation
         {
             switch (d.Kind)
             {
-                case "desk": case "bench": case "sideboard": case "armchair":
+                case "dining": case "desk": case "bench": case "sideboard": case "armchair":
                 case "sofa": case "kitchen": case "prep": case "shop_rack":
                 case "nightstand": case "whiteboard": case "bathtub": case "toilet": break;
                 default: return;
@@ -54,8 +54,52 @@ namespace Afterfall.Presentation
                 Part(Fabric, dye * .67f, x - width * .23f, y - height * .5f, z + .018f, .021f, height, .008f);
             }
 
+            void Sprigs(float x, float y, float z, bool dry)
+            {
+                var leaf = new Color(.26f, .43f, .16f);
+                Rim(dye, x, y, z, .061f, .078f, .144f);
+                Rim(Paper, x, y + .144f, z, .078f, .041f, .044f);
+                Rim(dye, x, y + .188f, z, .041f, .039f, .046f);
+                Rim(Ink, x, y + .234f, z, .032f, .032f, .002f);
+                Vector3 root = o + turn * new Vector3(x, y + .232f, z);
+                MeshBuilder bouquet = kit[Porcelain];
+                for (int i = 0; i < (dry ? 5 : 8); i++)
+                {
+                    float angle = (i * 137.5f + id % 120) * Mathf.Deg2Rad;
+                    Vector3 outwards = turn * new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
+                    Vector3 side = Vector3.Cross(Vector3.up, outwards);
+                    Color foliage = dry ? Sail * .64f : leaf;
+                    Vector3 tip = root + Vector3.up * (.153f + (i * 3 + id % 5) % 5 * .028f) + outwards * (.054f + .029f * (i % 3));
+                    bouquet.Color = foliage * .69f;
+                    bouquet.Cylinder(root, tip, .004f, .002f, 4);
+                    Vector3 stem = Vector3.Lerp(root, tip, .47f);
+                    Vector3 end = stem + outwards * .081f + Vector3.up * .016f;
+                    Vector3 middle = (end + stem) * .5f + Vector3.up * .026f;
+                    bouquet.Color = foliage;
+                    bouquet.Quad(stem, middle + side * .019f, end, middle - side * .019f);
+                    bouquet.Quad(stem, middle - side * .019f, end, middle + side * .019f);
+                    bouquet.Color = dry ? Sun : i % 3 == 0 ? Paper : Rust;
+                    Vector3 normal = (outwards + Vector3.up).normalized;
+                    bouquet.Cylinder(tip, tip + normal * .028f, .012f, dry ? .016f : .039f, 6);
+                    bouquet.Color = dry ? Rust : Sun;
+                    bouquet.Cylinder(tip + normal * .028f, tip + normal * .037f, .013f, .009f, 6);
+                }
+                bouquet.Color = Color.white;
+            }
+
             switch (d.Kind)
             {
+                case "dining":
+                    // The gap between the four existing placemats is 22 cm.
+                    Part(Linen, dye, 0, .758f, 0, .194f, .006f, .8f);
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        Part(Linen, dye, 0, .677f, s * .402f, .194f, .166f, .007f);
+                        Part(Linen, Paper, 0, .63f, s * .407f, .194f, .018f, .004f);
+                        Part(Linen, Paper, s * .077f, .762f, 0, .011f, .003f, .8f);
+                    }
+                    Sprigs(0, .761f, 0, rushed || room.Household.Contains("Mechanic"));
+                    break;
                 case "desk":
                     // A recessed screen, foot and keyboard. Leave the leading edge clear.
                     Part(Steel, Ink, 0, .985f, -.19f, .56f, .326f, .047f);
@@ -91,6 +135,27 @@ namespace Afterfall.Presentation
                         Part(Wood, Color.white, -.43f, .925f, -.061f, .49f, .031f, .271f, 6);
                         for (int j = 0; j < 3; j++) Rim(Paper, -.45f, .941f + .021f * j, -.044f, .09f, .108f, .021f);
                     }
+                    if (d.Kind == "prep")
+                    {
+                        // An open recipe book, a bookmark and a crock of wooden spoons.
+                        Part(Linen, Rust, .34f, .959f, 0, .39f, .02f, .285f);
+                        for (int s = -1; s <= 1; s += 2)
+                        {
+                            float u = .34f + s * .092f;
+                            Part(Porcelain, Paper, u, .981f, 0, .178f, .024f, .271f);
+                            for (int row = 0; row < 5; row++)
+                                Part(Porcelain, row == 0 ? dye : Ink, u, .995f, row * .042f - .094f,
+                                    row == 4 ? .079f : .123f, .004f, row == 0 ? .032f : .008f);
+                        }
+                        Part(Linen, Rust, .34f, .993f, .098f, .013f, .006f, .151f);
+                        Rim(dye, .751f, .915f, -.071f, .074f, .085f, .208f);
+                        for (int j = -1; j <= 1; j++)
+                        {
+                            float u = .751f + j * .043f, z = -.071f + j * .037f;
+                            Part(Wood, Color.white, u, 1.191f, z, .014f, .211f + j * .048f, .016f);
+                            Part(Wood, Color.white, u, 1.315f + j * .023f, z, .064f, .084f, .024f, j * 40, .011f);
+                        }
+                    }
                     if (rushed || (id & 2) != 0) Fold(-.55f, .917f, .355f, .29f, .365f);
                     break;
                 case "sofa":
@@ -100,7 +165,17 @@ namespace Afterfall.Presentation
                 case "bench":
                     for (int i = -1; i <= 1; i++)
                         Part(Wood, Color.gray, 0, .47f, i * .111f, 1.599f, .004f, .009f);
-                    if ((id & 3) == 1) Papers(.536f, .473f, -.018f);
+                    if (room.Name == "Waiting" || (id & 3) == 1) Papers(.536f, .473f, -.018f);
+                    if (room.Name == "Waiting")
+                    {
+                        for (int s = -1; s <= 1; s += 2)
+                        {
+                            Part(Trim, Ink, s * .736f, .548f, 0, .026f, .157f, .357f);
+                            Part(Wood, Color.white, s * .736f, .642f, 0, .07f, .048f, .396f, 0, .013f);
+                        }
+                        // A queue ticket caught under the side of the stack.
+                        Part(Porcelain, Sun, .371f, .479f, .062f, .126f, .006f, .078f, 17);
+                    }
                     break;
                 case "whiteboard":
                     for (int i = 0; i < 5; i++)

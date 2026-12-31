@@ -11,6 +11,31 @@ namespace Afterfall.Tests.PlayMode
     /// <summary>The outsides of city buildings whose floors are not built yet.</summary>
     public class BuildingShellTests
     {
+        [Test]
+        public void LiftArrivalClearsTheOldCapBeforeTheFirstStep()
+        {
+            var block = new PropPlacement { Kind = "city_tower", Position = new Vec3(1403f, 0f, 6966f), Size = new Vec3(21.6f, 65.7f, 18f) };
+            BuildingPlan plan = BuildingPlans.Get(BuildingPlans.CityBlockPlanId(block));
+            var shell = new GameObject("Above floor 1");
+            try
+            {
+                shell.transform.position = new Vector3(164f, 300f, -82f);
+                PlanBuilder.BuildShellPart(shell.transform, plan, PlanBuilder.ShellPart.Above, 0, 1);
+                StreamedMeshes.TakeOwnership(shell);
+                Physics.SyncTransforms();
+                Vector3 foot = shell.transform.position + Vector3.up * (plan.FloorY(2) + .05f);
+                bool Blocked() => Physics.CheckCapsule(foot + Vector3.up * .45f, foot + Vector3.up * 1.6f, .3f,
+                    ~0, QueryTriggerInteraction.Ignore);
+                Assert.IsTrue(Blocked(), "The upper shell must close the unbuilt floor.");
+                CityBuildingViews.RetirePart(shell);
+                Assert.IsFalse(Blocked(), "A retired cap still blocks the room on the arrival frame.");
+            }
+            finally
+            {
+                if (shell != null && shell.activeSelf) Object.Destroy(shell);
+            }
+        }
+
         // On a facade the vertex alpha says which joinery a house has. On any other material it is how much of the sky
         // reaches the surface, so a facade's code there paints the wall black.
         [TestCase("city_shed", 28f, 7f, 18f)]

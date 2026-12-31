@@ -1,5 +1,26 @@
 # Reconstruction benchmarks
 
+## December 31, 2026 · Furnished interiors
+
+Apple M2 Max, macOS 27.2.1, Unity 6000.3.28f1, Metal, IL2CPP, 1600 × 900. Compared the same survivor on Kessel Coast in seeds 20261107 and 20261108 with the pre-interior build. For each of 14 rooms the route ID, all nine track coordinates, three printed walking distances and the floor height error matched the reference. Each version recorded 2,016 frames at a fixed 30 Hz. A fixed recording rate is not a frame-time benchmark.
+
+The first control attempt found no free walk in Queen's Tower room 2B. The unchanged repeat succeeded. A separate physics test reproduced a blocked capsule above a retired shell and confirmed clearance in the same frame after deactivation. The walk now waits for the floor and its lighting, synchronizes transforms and still checks the original clearance and travel thresholds.
+
+The packaged game was extracted from the ZIP and its signature verified. The standard tour of the same build produced 159 screenshots, zero failed checks, zero logged errors and an unchanged save folder. The 42 walks exercised a kitchen, living room, two flats, two stores, two offices, two hotel rooms, the town hall, the library and two bathrooms. This is a sample of the [two plan surveys](../world/COVERAGE.md#interior-wall-survey-december-31). The second bathroom is tight enough that the actor fills the camera near the end. The still comparison uses frame 5 for that room, 24 elsewhere, with offsets of 48 and 96 for night and outage.
+
+The Editor had serialized the URP upgrade on the material assets but the project still recorded version 9. Compared all 20 material assets with the graphical copy and carried over the version 10 project settings it saved. The next batch run had zero upgrader reimports, unsupported shader messages or C# warnings. The resource shader test passed on Metal. Neither the final build nor its player logged shader compiler warnings or Mono finalization notices.
+
+The first full-scale playthrough lost focus in both offices. Repeated both seeds and retained the complete four-second windows with every frame in focus at 100% render scale. The table uses the repeat for the first seed, the initial full-scale house visit for the second seed and the repeat for its office. These are elapsed wall times outside fixed-step recording.
+
+| Seed and room | Control p95 | New p95 | New frames | Median draws before → after |
+|---|---:|---:|---:|---:|
+| 20261107 kitchen | 11.4 ms | 13.4 ms | 319 | 1,074 → 1,094 |
+| 20261107 office | 10.0 ms | 17.7 ms | 263 | 1,633 → 1,680 |
+| 20261108 living room | 12.7 ms | 21.7 ms | 298 | 871 → 881 |
+| 20261108 office | 14.8 ms | 24.6 ms | 296 | 1,386 → 1,402 |
+
+All 1,800 control and 1,176 retained candidate frames ran at full scale. None of the candidate samples exceeded 50 ms, but three p95 values exceeded the 16.67 ms target. Other applications were active during the comparison. GPU p95 in the second office ranged from 6.88 ms to 31.23 ms across visits, including the excluded background window. The measurements do not isolate the cost of the new meshes. Check the same tracks on an idle Mac before using these figures to estimate graphics headroom.
+
 ## December 31, 2026 · Metal compilation and Hub
 
 Apple M2 Max, macOS 27.2.1, Unity 6000.3.28f1. Compared the six-worker IL2CPP build with the previous two six-worker logs. Metal reported 13 warnings in street lighting, four in wall reflections, two in car lighting, one in the character rim and four in Effekseer flipbook indexing. The new build compiled the changed shaders locally and logged zero shader warnings in 853 seconds. Both branches of the separate shader check passed across 108 pass and keyword combinations. A signed frame offset comparison covered 262,272 combinations with 1 to 128 columns. Verified the universal app signature and the absence of the Editor plug-in.

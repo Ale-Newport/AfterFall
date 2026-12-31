@@ -259,6 +259,15 @@ namespace Afterfall.Presentation
             foreach (float x in new[] { -hx + 0.03f, hx - 0.03f })
                 foreach (float z in new[] { -hz + 0.05f, hz - 0.05f })
                     k.Span(S.TimberV, new Vector3(x - 0.03f, 0f, z - 0.03f), new Vector3(x + 0.03f, 0.12f, z + 0.03f), Scale(wood, 0.7f));
+            if (k.Detail)
+            {
+                // Inset panels, a rounded cap and a brass line on the headboard.
+                k.Box(S.TimberV, new Vector3(0, .978f, -hz + .045f), new Vector3(sx, .044f, .09f), wood, .012f);
+                for (int i = -2; i <= 2; i++)
+                    k.Box(S.TimberV, new Vector3(i * sx * .192f, .799f, -hz + .074f),
+                        new Vector3(sx * .17f, .268f, .015f), Scale(wood, .68f), .006f);
+                k.Box(S.Metal, new Vector3(0, .942f, -hz + .077f), new Vector3(sx * .938f, .012f, .011f), T(.81f));
+            }
             Color sheet = Rel(new Color(0.82f, 0.8f, 0.74f), StructurePalette.Fabric);
             k.Span(S.Fabric, new Vector3(-hx + 0.05f, 0.32f, -hz + 0.08f), new Vector3(hx - 0.05f, 0.5f, hz - 0.08f), sheet, 0.05f);
             foreach (float x in new[] { -hx * 0.48f, hx * 0.48f })

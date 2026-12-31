@@ -812,14 +812,28 @@ namespace Afterfall.Presentation
             if (WallSpace.Over(p, f.DefId, f.LootTable, f.Floor, f.X, f.Z, f.Yaw, null, out _, out float gap) == WallFitting.None) return;
             var turn = Quaternion.Euler(0, f.Yaw, 0);
             Vector3 back = new Vector3(f.X, p.FloorY(f.Floor), f.Z) - turn * Vector3.forward * gap;
-            var timber = kit[Wood];
-            timber.Color = new Color(.75f, .71f, .63f);
-            timber.Box(back + turn * new Vector3(0, 1.88f, .15f), new Vector3(.99f, .73f, .3f), turn);
-            for (int side = -1; side <= 1; side += 2)
+            CabinetDoors(kit, back, turn, 2, .99f, 1.515f, 2.245f, Frontage.Style(p) & 7);
+        }
+
+        private static void CabinetDoors(PlanKit kit, Vector3 back, Quaternion turn, int doors, float width, float bottom, float top, int tone)
+        {
+            float h = top - bottom, w = width / doors, y = (bottom + top) * .5f;
+            void Part(M material, Color tint, float u, float v, float depth, float x, float height, float z)
             {
-                timber.Color = Color.white;
-                timber.Box(back + turn * new Vector3(side * .247f, 1.88f, .312f), new Vector3(.48f, .71f, .04f), turn);
-                kit[Steel].Box(back + turn * new Vector3(side * .052f, 1.68f, .345f), new Vector3(.02f, .14f, .032f), turn);
+                MeshBuilder m = kit[material];
+                m.Color = tint;
+                m.Box(back + turn * new Vector3(u, v, depth), new Vector3(x, height, z), turn);
+                m.Color = Color.white;
+            }
+            Part(Wood, Color.gray, 0, y, .15f, width, h, .30f);
+            Color dye = Color.Lerp(Enamels[tone], Paper, .44f);
+            for (int j = 0; j < doors; j++)
+            {
+                float u = (j - (doors - 1) * .5f) * w;
+                Part(Wood, Color.white, u, y, .312f, w - .014f, h - .02f, .04f);
+                Part(Trim, dye * .69f, u, y, .335f, w - .107f, h - .132f, .008f);
+                Part(Porcelain, dye, u, y, .341f, w - .14f, h - .162f, .008f);
+                Part(Steel, Paper, u + (j % 2 == 0 ? 1 : -1) * (w * .5f - .04f), bottom + .163f, .345f, .02f, .14f, .032f);
             }
         }
 
@@ -1176,6 +1190,7 @@ namespace Afterfall.Presentation
                 case "sofa":
                 {
                     M cloth = d.Variant == 0 ? Fabric : FabricOf(d.Variant);
+                    if (p.DomesticRevision) Throw(kit, o, r, (d.Variant ^ Frontage.Style(p)) & 0x7fffffff);
                     Box(cloth, new Vector3(0f, 0.19f, 0f), new Vector3(1.96f, 0.29f, 0.80f), 0.04f, 0.84f);
                     for (int i = -1; i <= 1; i++)
                         Box(cloth, new Vector3(i * 0.55f, 0.38f, 0.055f), new Vector3(0.54f, 0.17f, 0.71f), 0.04f);
@@ -1199,7 +1214,22 @@ namespace Afterfall.Presentation
                 }
                 case "tv":
                     Box(Wood, new Vector3(0f, 0.25f, 0f), new Vector3(1.4f, 0.5f, 0.4f), 0.01f, 0.8f);
-                    Box(Steel, new Vector3(0f, 0.85f, 0f), new Vector3(1.1f, 0.65f, 0.06f), 0.01f, 0.25f);
+                    Box(Steel, new Vector3(0, .85f, 0), new Vector3(1.1f, .65f, .06f), .01f, .25f);
+                    Box(Glass, new Vector3(0, .85f, .033f), new Vector3(1.034f, .583f, .009f), .003f, .52f);
+                    Box(Steel, new Vector3(0, .514f, 0), new Vector3(.394f, .032f, .215f), .007f, .33f);
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        Box(Wood, new Vector3(side * .487f, .253f, .211f), new Vector3(.384f, .397f, .026f));
+                        Box(Steel, new Vector3(side * .344f, .339f, .235f), new Vector3(.039f, .039f, .032f));
+                    }
+                    Box(Steel, new Vector3(0, .253f, .207f), new Vector3(.548f, .395f, .016f), 0, .18f);
+                    for (int row = 0; row < 2; row++)
+                    {
+                        float slot = .08f + row * .197f;
+                        Box(Wood, new Vector3(0, slot, .222f), new Vector3(.553f, .028f, .062f));
+                        Box(Trim, new Vector3(0, slot + .068f, .219f), new Vector3(.412f, .106f, .037f), .005f, .45f);
+                        Box(Steel, new Vector3(-.052f, slot + .067f, .243f), new Vector3(.25f, .015f, .014f), 0, .16f);
+                    }
                     break;
                 case "plant":
                     PottedPlant(kit, o, r, d.Variant);
@@ -1215,7 +1245,22 @@ namespace Afterfall.Presentation
                         Box(FabricOf((n + d.Variant) % 6 + 1), new Vector3(x, .797f, -.26f), new Vector3(.29f, .054f, .36f));
                         Box(Porcelain, new Vector3(x, .826f, -.26f), new Vector3(.26f, .008f, .33f), .002f);
                     }
-                    Box(Steel, new Vector3(0, .85f, -.51f), new Vector3(.12f, .16f, .12f));
+                    if (p.Use == Programme.Library)
+                    {
+                        // A pull-chain reading lamp on the back of the desk.
+                        Round(Brass, new Vector3(0, .77f, -.535f), .045f, .119f, .094f);
+                        Round(Brass, new Vector3(0, .815f, -.535f), .313f, .019f, .012f);
+                        Box(Brass, new Vector3(0, 1.127f, -.483f), new Vector3(.029f, .028f, .132f));
+                        var shade = kit[Porcelain];
+                        shade.Color = new Color(.082f, .363f, .248f);
+                        shade.Box(o + r * new Vector3(0, 1.144f, -.375f), new Vector3(.382f, .135f, .175f), r, .047f);
+                        shade.Color = Paper;
+                        shade.Box(o + r * new Vector3(0, 1.081f, -.375f), new Vector3(.348f, .022f, .14f), r, .009f);
+                        shade.Color = Color.white;
+                        Round(Brass, new Vector3(.146f, .936f, -.353f), .145f, .005f, .005f);
+                        Round(Brass, new Vector3(.146f, .915f, -.353f), .03f, .013f, .009f);
+                    }
+                    else Box(Steel, new Vector3(0, .85f, -.51f), new Vector3(.12f, .16f, .12f));
                     break;
                 case "display":
                     foreach (float x in new[] { -.735f, .735f })
@@ -1272,7 +1317,7 @@ namespace Afterfall.Presentation
                     Box(Porcelain, new Vector3(0f, 0.89f, 0f), new Vector3(1.84f, 0.04f, 0.64f), 0.005f, 0.85f);
                     Box(Steel, new Vector3(0.4f, 0.92f, 0f), new Vector3(0.5f, 0.02f, 0.4f), 0f, 0.9f);
                     if (WallSpace.Over(p, d.Kind, "", d.Floor, d.X, d.Z, d.Yaw, null, out _, out float wall) != WallFitting.None)
-                        Box(Wood, new Vector3(0f, 1.75f, 0.176f - wall), new Vector3(1.8f, 0.7f, 0.35f), 0.01f, 0.9f);
+                        CabinetDoors(kit, o - r * Vector3.forward * wall, r, 3, 1.8f, 1.4f, 2.1f, (d.Variant ^ Frontage.Style(p)) & 7);
                     for (int i = -1; i <= 1; i++)
                     {
                         Box(Wood, new Vector3(i * 0.59f, 0.45f, 0.305f), new Vector3(0.565f, 0.73f, 0.022f));
@@ -1439,15 +1484,8 @@ namespace Afterfall.Presentation
                     }
                     break;
                 case "rug":
-                    Box(d.Variant == 0 ? Fabric : FabricOf(d.Variant + 1), new Vector3(0f, 0.008f, 0f), new Vector3(2.2f, 0.012f, 1.5f), 0f, 0.7f);
-                    if (p.Hillside)
-                    {
-                        Box(FabricOf(d.Variant + 2), new Vector3(0, .017f, 0), new Vector3(2.06f, .004f, 1.37f), 0);
-                        Box(FabricOf(d.Variant + 1), new Vector3(0, .02f, 0), new Vector3(1.98f, .004f, 1.29f), 0);
-                        for (int i = -1; i <= 1; i++)
-                            kit[FabricOf(d.Variant + 2)].Box(o + r * new Vector3(i * .56f, .024f, 0),
-                                new Vector3(.33f, .005f, .33f), r * Quaternion.Euler(0, 45, 0));
-                    }
+                    Weave(kit[Linen], o + Vector3.up * .016f, r, 1.1f, .75f,
+                        (Frontage.Style(p) ^ d.Variant) & 0x7fffffff, false);
                     break;
                 case "mailboxes":
                     // Their middle is 20 cm out of the wall (BuildingPlans): they reach back to it.

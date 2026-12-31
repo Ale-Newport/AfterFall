@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Afterfall.Domain.World;
+using Afterfall.Presentation.Art;
 using UnityEngine;
 
 namespace Afterfall.Presentation
@@ -75,6 +76,19 @@ namespace Afterfall.Presentation
             }
         }
 
+        // A single roll for each household. Keep wet areas washable and the hotel
+        // corridors plain so the paper is a cue that we have crossed a threshold.
+        private static M UpperWall(PlanRoom room)
+        {
+            if (room.Function == "hotel room")
+                return Mat(FinishSurfaces.WallpaperStripe, new Color(.86f, .79f, .67f));
+            string home = room.Household;
+            Surface stock = home.Contains("gardener") || home.Contains("family") ? FinishSurfaces.WallpaperFloral :
+                home.Contains("Designer") || home.Contains("Student") ? FinishSurfaces.WallpaperChevron :
+                home.Contains("Mechanic") ? FinishSurfaces.WallpaperStripe : FinishSurfaces.WallpaperDiamond;
+            return Mat(stock, new Color(.84f, .8f, .73f));
+        }
+
         // A shared partition can have two completely different faces. Split a long wall
         // at room boundaries, and each finish at the head, sill and jambs of every opening.
         private static void WallFinish(PlanKit kit, BuildingPlan p, PlanWall w, Piece pc, int side)
@@ -144,7 +158,9 @@ namespace Afterfall.Presentation
                     mesh.Triangle(i, i + 2, i + 3);
                 }
 
-                Band(Plaster, rail, top, .003f, wash, wash * .90f);
+                bool home = !tile && !trade && !StairHall(r) && (r.Household.Length > 0 || r.Function == "hotel room");
+                bool paper = home && (full || along == ((tone & 1) == 1) || r.Function == "hotel room");
+                Band(paper ? UpperWall(r) : Plaster, rail, top, .003f, wash, wash * .90f);
                 Band(paneled ? Wood : tile || style == Interior.Clinical ? Tiles : Plaster, .12f, rail, .006f, basecoat * .76f, basecoat);
                 Band(Trim, rail - .033f, rail + .014f, .009f, enamel * .55f, Color.Lerp(enamel, Color.white, .45f));
                 if (!p.DomesticRevision) Band(Wood, .012f, .13f, .012f, Color.gray, Color.white);
@@ -157,6 +173,16 @@ namespace Afterfall.Presentation
                     int bays = Mathf.Max(1, Mathf.RoundToInt(length / (paneled ? .64f : 1.14f)));
                     for (int j = 1; j < bays; j++)
                         Band(paneled ? Wood : Trim, .13f, rail - .03f, .011f, edge, edge, length * (j / (float)bays - .5f), .04f);
+                    if (style == Interior.Civic && length > .64f)
+                    {
+                        float panelWidth = length / bays;
+                        for (int j = 0; j < bays; j++)
+                        {
+                            float u = (j + .5f) * panelWidth - length * .5f;
+                            Band(Trim, .234f, rail - .174f, .009f, edge, edge, u, panelWidth - .152f);
+                            Band(Trim, .264f, rail - .204f, .011f, enamel * .73f, enamel, u, panelWidth - .21f);
+                        }
+                    }
                     Band(Trim, rail - .095f, rail - .077f, .012f, gold, gold);
                     Band(Trim, top - .14f, top, .007f, edge, edge * .8f);
                     Band(Trim, top - .17f, top - .15f, .007f, gold, gold);
@@ -166,7 +192,38 @@ namespace Afterfall.Presentation
                     Band(Trim, rail + .038f, rail + .108f, .009f, enamel, enamel);
                     Band(Trim, top - .066f, top, .008f, enamel, enamel * .65f);
                 }
-                else if (bath || trade) Band(Trim, rail - .102f, rail - .078f, .009f, enamel * .66f, enamel);
+                else if (tile)
+                {
+                    Color glaze = Color.Lerp(enamel, Ink, .44f);
+                    Band(Trim, rail - .195f, rail - .04f, .009f, glaze, glaze);
+                    Band(Porcelain, rail - .203f, rail - .19f, .011f, Paper, Paper);
+                    int n = Mathf.FloorToInt(length / .205f);
+                    for (int i = 0; i < n; i++)
+                    {
+                        float x = (i - (n - 1) * .5f) * .205f;
+                        Color inlay = (i & 1) == 0 ? Paper : enamel;
+                        Band(Porcelain, rail - .166f, rail - .066f, .011f, inlay, inlay, x, .1f);
+                        Band(Porcelain, rail - .144f, rail - .088f, .013f, glaze, enamel, x, .056f);
+                    }
+                }
+                else if (home)
+                {
+                    // A recessed lower panel and stepped cornice, clipped by the same
+                    // sill and jamb fragments as the paper and the skirting.
+                    Color shadow = basecoat * .54f, light = Color.Lerp(basecoat, Paper, .48f);
+                    Band(Trim, top - .13f, top, .01f, light, shadow);
+                    Band(Trim, top - .15f, top - .13f, .012f, shadow, shadow);
+                    Band(Trim, rail - .092f, rail - .034f, .012f, shadow, basecoat);
+                    Band(Trim, .157f, .195f, .01f, basecoat, light);
+                    int bays = Mathf.Max(1, Mathf.RoundToInt(length / .86f));
+                    for (int j = 1; j < bays; j++)
+                    {
+                        float u = (j / (float)bays - .5f) * length;
+                        Band(Trim, .195f, rail - .092f, .009f, shadow, shadow, u, .076f);
+                        Band(Trim, .195f, rail - .092f, .011f, basecoat, light, u, .053f);
+                    }
+                }
+                else if (trade) Band(Trim, rail - .102f, rail - .078f, .009f, enamel * .66f, enamel);
                 else if (hi > top - .02f) Band(Trim, top - .082f, top, .006f, wash * .75f, Color.white);
                 if (lo < .16f && !tile && length > .72f && ((tone + (int)(a * 4)) & 3) == 0)
                     Scuffs(kit[Plaster], centre + face * .009f, right, length, basecoat, tone);
@@ -201,21 +258,27 @@ namespace Afterfall.Presentation
                 if (d.Floor == floor && d.Kind == "picture" && WallSpace.Picture(plan, d, out var picture)) taken.Add(picture);
             foreach (PlanRoom room in plan.Rooms)
             {
-                if (room.Floor != floor || Washroom(room) || room.Name == "Lobby" || room.Function == "warehouse") continue;
+                if (room.Floor != floor || room.Name == "Lobby" || room.Function == "warehouse") continue;
                 float area = (room.X1 - room.X0) * (room.Z1 - room.Z0);
-                if (area < 10f) continue;
+                bool bath = Washroom(room), hall = StairHall(room);
+                if (area < (bath ? 3f : 9f)) continue;
                 int seed = Scheme(plan, room);
-                bool hall = StairHall(room);
-                int count = hall ? 2 : Workroom(room) ? (area > 24f ? 2 : 1) : area > 42f ? 3 : area > 24f ? 2 : 1;
-                // Prefer the long wall of a room. A wall display needs the same reservations as a picture.
-                for (int attempt = 0; attempt < 4 && count > 0; attempt++)
+                bool home = room.Household.Length > 0 && !Workroom(room) && room.Function != "hotel room";
+                int limit = bath ? 1 : hall ? 2 : area > 37f ? 3 : area > 20f || home ? 2 : 1;
+                Interior style = InteriorFor(plan, room);
+                // Fit the primary sign, rack or collection first. Try the other walls
+                // for the smaller displays only after the priority piece has a home.
+                int placed = 0;
+                for (int attempt = 0; attempt < 4 && placed < limit; attempt++)
                 {
                     int edge = hall ? (attempt + 1) & 3 : (attempt + (seed >> 5)) & 3;
                     bool horizontal = (edge & 1) == 0;
                     int side = edge < 2 ? 1 : -1;
                     float left = horizontal ? room.X0 : room.Z0, length = (horizontal ? room.X1 : room.Z1) - left;
                     float axis = edge == 0 ? room.Z0 : edge == 1 ? room.X0 : edge == 2 ? room.Z1 : room.X1;
-                    float width = Workroom(room) || hall ? 1.92f : Galley(room) ? 1.23f : 1.54f;
+                    int count = placed == 2 ? 3 : Galley(room) || limit == 1 ? placed + 1 : 2 - placed;
+                    Collection kind = CollectionFor(room, count);
+                    float width = bath ? .78f : Workroom(room) || hall ? 1.92f : kind == Collection.Crockery ? 1.23f : 1.54f;
                     if (length < width + .32f) continue;
                     bool done = false;
                     foreach (PlanWall wall in plan.Walls)
@@ -231,7 +294,6 @@ namespace Afterfall.Presentation
                             var proposed = new WallPatch(wall, side, mid - start, width, 1.36f, 2.45f, "room display", true);
                             if (proposed.From < .14f || proposed.To > wall.Length - .14f) continue;
                             if (!Available(proposed)) continue;
-                            Interior style = InteriorFor(plan, room);
                             // A reading room with enough uninterrupted wall has two shallow book displays.
                             // Reserve the entire span. On a shorter wall the central plaque still fits.
                             if (style == Interior.Reading && (count == 2 || area <= 24f) &&
@@ -243,9 +305,17 @@ namespace Afterfall.Presentation
                             }
                             Vector3 n = horizontal ? Vector3.forward * side : Vector3.right * side;
                             Vector3 at = horizontal ? new Vector3(mid, plan.FloorY(floor), plane) : new Vector3(plane, plan.FloorY(floor), mid);
-                            Display(kit, room, style, at + n * (wall.Thickness * .5f), n, proposed.To - proposed.From, seed, count);
+                            at += n * (wall.Thickness * .5f);
+                            bool guide = hall && count == 1 || room.Function == "hotel room" && count == 2 ||
+                                room.Function == "office" && count == 3;
+                            if (guide && plan.Width > 0 && plan.Depth > 0)
+                                FloorGuide(kit, plan, floor, at, n);
+                            else if (kind == Collection.Print)
+                                Display(kit, room, style, at, n, proposed.To - proposed.From, seed, count);
+                            else
+                                CollectionDisplay(kit, kind, at, n, seed, Palette(style, Enamels[seed % Enamels.Length]));
                             taken.Add(proposed);
-                            count--;
+                            placed++;
                             done = true;
                             break;
                         }

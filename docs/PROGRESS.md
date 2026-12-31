@@ -1,5 +1,12 @@
 # Progress log
 
+## December 31, 2026 · Furnished interiors
+
+- Added [floor guides, household collections and finishes](INTERIORS.md#reading-the-building) to the existing building meshes. The guides show the real floor from the viewer's side. Kept the building generator, keys, saves and interactions intact.
+- Compared [wall reservations across two complete worlds](world/COVERAGE.md#interior-wall-survey-december-31). Replayed the [14 rooms on Metal](performance/BENCHMARKS.md#december-31-2026--furnished-interiors) on the same tracks by day, by night and without power. The general tour reached all 159 captures.
+- Disabled the outgoing shell before destroying it so a lift arrival cannot hit the retired cap. A physics test checks clearance during that same frame.
+- Saved Unity's completed URP material migration and switched vehicle hull baking to the engine's current ID. All 487 Play Mode cases passed, including support checks for the project's resource materials. The Mac also passed 3,248 .NET cases and both explicit workloads.
+
 ## December 31, 2026 · Metal and Unity Hub
 
 - Made the light contributions explicit on every shader branch and used unsigned atlas coordinates in Effekseer. All 108 shader pass and variant checks passed. The signed universal build had zero shader warnings. The Mac build command now rejects new ones. See [measurements](performance/BENCHMARKS.md#december-31-2026--metal-compilation-and-hub).

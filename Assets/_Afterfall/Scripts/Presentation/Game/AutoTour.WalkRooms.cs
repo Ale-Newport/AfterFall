@@ -91,8 +91,11 @@ namespace Afterfall.Presentation
                         gc.CityBuildings.TakeLift(house.Plan.Id, room.Floor);
                         yield return Until(() => Mathf.Abs(gc.Player.transform.position.y - middle.y) < .24f, 10f);
                     }
-                    yield return Until(() => RoomLighting.Shows(middle + Vector3.up), 12f);
+                    yield return Until(() => gc.CityBuildings.Stands(house.Plan.Id, room.Floor) &&
+                        RoomLighting.Shows(middle + Vector3.up), 12f);
+                    Check(gc.CityBuildings.Stands(house.Plan.Id, room.Floor), $"Built {kind} floor {room.Floor}");
                     Check(RoomLighting.Shows(middle + Vector3.up), $"Room map at {kind} floor {room.Floor}");
+                    Physics.SyncTransforms();
                     if (!FindWalk(house, room, middle, out Vector3 start, out Vector3 finish))
                     {
                         Check(false, $"Found a clear walk through {kind}");

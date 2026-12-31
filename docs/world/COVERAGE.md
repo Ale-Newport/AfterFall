@@ -18,6 +18,28 @@ The control includes the lobby work completed after the original coast3 survey b
 
 The macOS player tested the first seed with the production colliders. Individual casts from the use points hit 150,304 of 150,304 fittings. With doors open a standing capsule swept 8,316 entrances and reached 98,824 of 98,824 distinct rooms. These checks cover geometric clearance. They do not prove that every live agent can unlock a door, avoid moving obstacles or choose the same route. The second seed received plan validation and the sample walks only.
 
+### Interior wall survey, December 31
+
+The comparison uses the same version 3 generator, furnished plan 6, room uses and household keys. These are counts of selected wall rectangles, including the framed prints. One rectangle may hold a row of books, a towel rail or a whole sign. It adds no new searchable container.
+
+| Selection | 20261107 | 20261108 |
+|---|---:|---:|
+| Buildings | 5,162 | 5,162 |
+| Floors | 12,190 | 12,190 |
+| Rooms | 98,824 | 99,078 |
+| Rooms with a display before | 70,287 | 70,533 |
+| Rooms with a display now | 92,477 | 92,760 |
+| Wall rectangles before | 106,086 | 106,135 |
+| Wall rectangles now | 154,328 | 154,579 |
+| Of which floor guides | 3,388 | 3,260 |
+| Of which towel shelves | 21,666 | 21,682 |
+| Of which crockery rails | 21,206 | 21,413 |
+| Plan, room and reservation issues | 0 | 0 |
+
+For this count a local .NET harness ran the production generator and plan validators. It used the wall selection code from `c15b5755` and the new revision, replacing the draw calls with counters and the scalar Unity math calls with their .NET equivalents. It checked the chosen spans against openings, furniture reservations, other wall selections and the ceiling. Totals exclude cabinets and the household's pre-existing pictures. Empty stretches are expected where doors, windows, stairs, tall furniture or small rooms leave no useful space.
+
+The survey measures plan fit. Unity tests separately inspect mesh dimensions, orientation and repeatability. The Mac player walked a sample of 14 rooms under three lighting conditions. See [the comparison](../performance/BENCHMARKS.md#december-31-2026--furnished-interiors).
+
 ## Kessel Coast, original coast3
 
 **Kessel Coast (10 km)** originally started on version 3, parcel revision 3, package `basin3.3/plan5/catalogue3/kessel-coast3`. The map remains 10,240 m square. The save mapper selects the recorded coast1, coast2 or coast3 packet, transit paths and plan keys, even in unvisited sectors. Those addresses end in `|5c`. See [reproduction and attribution](../../tools/geography/README.md#northbridge-on-the-hills).

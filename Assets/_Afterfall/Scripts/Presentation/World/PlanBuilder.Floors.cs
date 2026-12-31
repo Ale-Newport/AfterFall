@@ -49,7 +49,35 @@ namespace Afterfall.Presentation
             floor.Triangle(inside, inside + 1, inside + 2);
             floor.Triangle(inside, inside + 2, inside + 3);
             if (area.width < 3.45f || area.height < 3.45f) return;
+            if (style == Interior.Civic && room.Name == "Waiting")
+                TownSeal(kit[Tiles], new Vector3(area.center.x, y + .015f, area.center.y),
+                    Mathf.Min(1.47f, Mathf.Min(area.width, area.height) * .32f));
             Runner(kit, p, room, area, y, false);
+        }
+
+        // A marble compass at the town hall. As with the floor border it is
+        // clipped to a complete slab rectangle, away from the stair well.
+        private static void TownSeal(MeshBuilder m, Vector3 at, float radius)
+        {
+            Color navy = new Color(.15f, .29f, .47f);
+            Vector3 Point(int i, float r)
+            {
+                float angle = (i % 32) * (Mathf.PI / 16);
+                return at + radius * r * new Vector3(Mathf.Sin(angle), 0, Mathf.Cos(angle));
+            }
+            Color old = m.Color;
+            for (int i = 0; i < 32; i++)
+            {
+                m.Color = navy;
+                m.Quad(Point(i, .9f), Point(i, 1), Point(i + 1, 1), Point(i + 1, .9f));
+                m.Color = i % 2 == 0 ? Sun : Paper;
+                m.Tri(Point(i, .895f), Point(i + 1, .895f), Point(i, .793f));
+                float a = i % 4 == 0 ? .776f : .226f;
+                float b = (i + 1) % 4 == 0 ? .776f : .226f;
+                m.Color = i % 4 < 2 ? navy : Sun;
+                m.Tri(at, Point(i, a), Point(i + 1, b));
+            }
+            m.Color = old;
         }
 
         private static void Runner(PlanKit kit, BuildingPlan p, PlanRoom room, Rect area, float y, bool hall)
@@ -69,33 +97,7 @@ namespace Afterfall.Presentation
             float halfX = Mathf.Min(hall ? 1.46f : office ? 4.6f : 2.45f, area.width * .5f - .74f);
             float halfZ = Mathf.Min(office ? 3.2f : 1.94f, area.height * .5f - .74f);
             Vector3 centre = new Vector3(area.center.x, y + .017f, area.center.y);
-            MeshBuilder rug = kit[style == Interior.Gallery ? FabricOf(1) : style == Interior.Paneling ? FabricOf(3) : Fabric];
-            Color dye = Palette(style, Enamels[scheme % Enamels.Length]);
-            void Strip(float x, float z, float w, float depth, Color c, float up)
-            {
-                Vector3 m = centre + new Vector3(x, up, z);
-                Vector3 a = Vector3.right * (w * .5f), b = Vector3.forward * (depth * .5f);
-                rug.Color = c;
-                rug.Quad(m - a - b, m - a + b, m + a + b, m + a - b);
-            }
-            float w = halfX * 2f, length = halfZ * 2f;
-            Strip(0, 0, w, length, Color.Lerp(dye, Color.white, office ? .28f : .45f), 0);
-            for (int i = -1; i < 2; i += 2)
-            {
-                Strip(i * (halfX - .09f), 0, .085f, length - .09f, dye, .001f);
-                Strip(0, i * (halfZ - .09f), w - .27f, .085f, dye, .001f);
-                if (office && style != Interior.Gallery) continue;
-                Strip(0, i * (halfZ - .174f), w - .36f, .018f, Paper, .001f);
-                for (int j = -4; j < 5; j++)
-                {
-                    float offset = j * (halfX - .25f) * .22f;
-                    Vector3 middle = centre + new Vector3(offset, .002f, i * (halfZ - .31f));
-                    rug.Color = j % 2 == 0 ? dye : Paper;
-                    Vector3 dx = Vector3.right * .125f, dz = Vector3.forward * .08f;
-                    rug.Quad(middle - dx, middle + dz, middle + dx, middle - dz);
-                }
-            }
-            rug.Color = Color.white;
+            Weave(kit[Linen], centre, Quaternion.identity, halfX, halfZ, scheme, office, room.Function == "hotel room");
         }
 
         // Wayfinding follows the real banks of searchable shelves. The clear height

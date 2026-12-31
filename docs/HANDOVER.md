@@ -12,6 +12,12 @@ Take AFTERFALL as far as it will go: production quality in the spirit of a big o
 2. The newest section of [PROGRESS.md](PROGRESS.md), then [ARCHITECTURE.md](ARCHITECTURE.md) and [TESTING.md](TESTING.md).
 3. `.claude/handover/` in the main checkout (kept out of git): the findings, tasks, reports and tools this page names.
 
+## December 31 · Furnished interiors
+
+- [x] Used the existing room, household and floor data to select and fit surface details, civic landmarks and guides based on the actual plan. The [survey](world/COVERAGE.md#interior-wall-survey-december-31) separates generated reservations from the player sample.
+- [x] Verified immediate clearance at a lift arrival, the signed Mac build, 487 Play Mode cases, the 159-capture tour and the two [interior walks](TESTING.md#interior-walks-on-metal). Local package, recordings and comparison viewer are in `Builds/Homestead/`. Recheck the [measured limits](performance/BENCHMARKS.md#december-31-2026--furnished-interiors) when changing the room meshes.
+- [x] Persisted the URP version saved by the graphical Editor after confirming that the material files were identical. The batch tests no longer trigger a material upgrade on each launch.
+
 ## December 31 · Mac Editor shutdown
 
 - [x] Cleared all 24 Metal compiler warnings, enabled the debugger launch option for AFTERFALL on this Mac and verified an actual Hub launch on a test copy. For a new checkout use [the Hub instructions](TESTING.md#mac-editor-shutdown). GitHub marked Dependabot alert 1 fixed on the dependency change.
