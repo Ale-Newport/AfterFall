@@ -50,7 +50,7 @@ The four blocks and two follow-up fixes passed lint and both C# compile checks. 
 
 The five repair branches are integrated. Both desktop players built at `abee6e3b`. Both C# compile checks, all 108 shader passes, lint, 3,244 headless tests and 306 PlayMode tests passed. Unity EditMode passed 3,243 tests with two explicit skips. Both explicit tests passed separately under .NET. The initial 23 scene groups exposed six failed checks and two additional visible problems. All affected groups passed on repeat.
 
-The repairs reached `main` at `319b90dd`. The two local review packages and 17 screenshots are in `Builds/review-abee6e3b/` on the build Mac. After the close camera work, resume the hands-on checks in section 4 and the Pillow update in section 3 once a patch exists. The feature list in section 5 is a separate round.
+The repairs reached `main` at `319b90dd`. The two local review packages and 17 screenshots are in `Builds/review-abee6e3b/` on the build Mac. After the close camera work, resume the hands-on checks in section 4. The feature list in section 5 is a separate round.
 
 ## The plan
 
@@ -79,7 +79,7 @@ The repairs reached `main` at `319b90dd`. The two local review packages and 17 s
 
 - [x] Updated the test counts in the README and progress log. Pushed to `main` and checked [CI for the repairs](https://github.com/Ale-Newport/AfterFall/actions/runs/52590015192). Linux, Windows, lint and the dependency audit passed. GitHub canceled the [macOS job](https://github.com/Ale-Newport/AfterFall/actions/runs/52590015192/job/162728775636) before it acquired a runner. The same .NET test command passed locally on macOS.
 - [x] Retired 72 merged local branches and their 16 worktrees after verifying ancestry against `origin/main`. Archived branch tips, builds and logs under `.claude/handover/history-20261229/`. Removed the two temporary verification worktrees. Kept the original `wave2u` comparison runs and left `claude/musing-austin-910c12` untouched.
-- [ ] Update Pillow in `tools/geography/coast/requirements.txt` when a patch is available. The [advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) still listed no patched release on December 29. The coast compiler imports only `Image` and `ImageDraw` and does not call `ImageMath`.
+- [x] Removed Pillow from the coast compiler and its environment. All three archived packets match byte for byte with the NumPy rasterizer. Run `tools/geography/coast/verify_packets.py` in the pinned environment when changing its masks.
 
 ### 4. What only a person can do
 

@@ -14,7 +14,6 @@ from collections import defaultdict
 import networkx as nx
 import numpy as np
 import osmium
-from PIL import Image, ImageDraw
 from pyproj import Transformer
 from scipy.ndimage import distance_transform_edt as edt
 from scipy.ndimage import zoom
@@ -31,6 +30,8 @@ from shapely import (
 )
 from shapely.affinity import rotate
 from shapely.ops import nearest_points, polygonize, unary_union
+
+from raster import pad, polygon, stroke
 
 hillside = "--hillside" in sys.argv
 metro = "--northbridge" in sys.argv or hillside
@@ -418,7 +419,7 @@ R = N // 8 + 1
 
 
 def mask():
-    return Image.new("L", (R, R))
+    return np.zeros((R, R), dtype=np.uint8)
 
 
 def grid(points):
@@ -426,18 +427,18 @@ def grid(points):
 
 
 coast, wood, hard, urban = mask(), mask(), mask(), mask()
-ImageDraw.Draw(coast).polygon(grid(land.exterior.coords), 1)
+polygon(coast, grid(land.exterior.coords))
 for area in forests:
-    ImageDraw.Draw(wood).polygon(grid(area.exterior.coords), 1)
+    polygon(wood, grid(area.exterior.coords))
 for line, w in edges:
-    ImageDraw.Draw(hard).line(grid(line.coords), 1, width=math.ceil(w / 8) + 2)
+    stroke(hard, grid(line.coords), width=math.ceil(w / 8) + 2)
 for _, x, y, w, d, _, _, _, rx, ry in plots:
     r = math.ceil(math.hypot(w, d) / 16) + 1
-    for layer in (urban, hard):
-        ImageDraw.Draw(layer).ellipse((x / 8 - r, y / 8 - r, x / 8 + r, y / 8 + r), 1)
-    ImageDraw.Draw(hard).line(grid([(x, y), (rx, ry)]), 1, 2)
+    pad(urban, (x / 8, y / 8), r)
+    stroke(hard, grid([(x, y), (rx, ry)]), 2)
+hard |= urban
 for _, _, x, y, rx, ry in stops:
-    ImageDraw.Draw(hard).line(grid([(x, y), (rx, ry)]), 1, 4)
+    stroke(hard, grid([(x, y), (rx, ry)]), 4)
 landmask = np.maximum(coast, hard)
 shore = edt(landmask) - edt(1 - landmask)
 y, x = np.mgrid[:R, :R] * 8
@@ -451,7 +452,7 @@ def field(size):
 
 
 broad, grove, edges_noise = field(11), field(35), field(170)
-dist = edt(1 - np.asarray(hard))
+dist = edt(1 - hard)
 hill = np.clip((y - 4500) / 4800, 0, 1)
 uplands = hill**1.5 * np.clip(98 + 26 * broad + 9 * grove, 30, 165)
 relief = np.clip((dist - 3) / 46, 0, 1) ** 2 * np.clip(9 + 3 * broad + 3 * grove, 0, 20)
@@ -469,9 +470,9 @@ if metro:
     height += strength * strength * (3 - 2 * strength) * (44 + .002*(y-7000) - height)
 # Settle road and house pads on a gentle grade and keep vegetation away from approaches.
 wild = grove + 0.36 * broad + 0.44 * edges_noise + np.clip((y - 6700) / 1400, -2, 0.8)
-woodland = ((np.asarray(wood) > 0) | (wild > 1.05)) & (dist > 2)
+woodland = ((wood > 0) | (wild > 1.05)) & (dist > 2)
 cover = np.where(
-    edt(1 - np.asarray(urban)) < 3, 3, np.where(woodland, 2, np.where(dist < 1.7, 0, 1))
+    edt(1 - urban) < 3, 3, np.where(woodland, 2, np.where(dist < 1.7, 0, 1))
 )
 assert np.max(height[landmask == 0]) < 12
 # Translate inland water to the circular level surfaces supported by WorldLayout.

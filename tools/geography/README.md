@@ -1,5 +1,7 @@
 # Kessel Basin geography
 
+The coast compiler uses NumPy for all four 8 m masks. The scanline boundaries and stroke widths preserve the previous [raster conventions](https://github.com/python-pillow/Pillow/blob/13.0.0/src/libImaging/Draw.c). Run `Logs/coast/env/bin/python -B tools/geography/coast/verify_packets.py` in the pinned coastal environment to compare all three generated C# files with their published versions without overwriting them. The optional poster and cartography tools use their own environment.
+
 ## Coast3 junctions and local traffic
 
 Build the [coast3 export](#northbridge-on-the-hills) with the pinned Python environment. The compiler reads actual public streets, widths, building envelopes, parallel parking, station positions, approaches and the eight existing driving loops. It groups close nodes, reserves crossing landings, joins suitable streets into return routes and projects stop lines onto the arclength of each incoming path. The output contains only compact geometry and control data. The `streets` survey below exercises the live traffic code independently of the atlas.

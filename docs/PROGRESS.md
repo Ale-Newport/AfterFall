@@ -1,5 +1,9 @@
 # Progress log
 
+## December 31, 2026 · Reproducible coastal terrain
+
+- Removed the dependency covered by [GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) from the offline coast compiler. Replaced its four image masks with NumPy grids. In a fresh Python 3.12 environment without Pillow, the Coast, Northbridge and Hillside C# packets all matched the committed files byte for byte. No terrain, placement or saved entity changed.
+
 ## December 31, 2026 · Mac Editor shutdown
 
 - Traced Mono's thread ID through native thread teardown. The Editor-only plug-in now detaches the affected workers while the ID is valid. It builds from source on Apple silicon and checks the loaded Mono version. It leaves the installed Editor, managed debugging preferences and player binaries alone.
