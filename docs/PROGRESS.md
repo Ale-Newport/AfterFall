@@ -1,5 +1,12 @@
 # Progress log
 
+## December 31, 2026 · Frame pacing and furniture
+
+- Built [padded furniture, fitted kitchens, draped curtains and lighting fixtures](INTERIORS.md#furniture-and-fabric) from the plan. Kept the original room layout, furniture ownership, door behavior, save keys and navigation.
+- Shared mesh corners, combined compatible color variants and submitted small shadow casters together per storey. Reduced transform updates for settled doors. Kept the contact shader's filter and angular samples while simplifying the math.
+- Made adaptive resolution opt-in for new profiles. The Mac player uses a 120 FPS timer with display sync available in Settings. Replayed 42 room walks and measured 14 real-time [camera turns](performance/BENCHMARKS.md#mac-frame-pacing). At full resolution 46 of 20,016 frames exceeded 16.67 ms during the turns and two of 4,794 did so in the sustained 1080p street checks. The [benchmarks](performance/BENCHMARKS.md#december-31-2026--interior-frame-times-on-metal) include the slower passes and focus losses.
+- All 501 Unity Play Mode tests, 3,248 headless simulation tests and two explicit workloads passed on the Mac. The two compile checks and lint passed. The [standard tour](performance/BENCHMARKS.md#general-tour) finished with 159 captures and zero errors. The universal build and Play Mode exit logs had no shader compiler or Mono thread warnings.
+
 ## December 31, 2026 · Furnished interiors
 
 - Added [floor guides, household collections and finishes](INTERIORS.md#reading-the-building) to the existing building meshes. The guides show the real floor from the viewer's side. Kept the building generator, keys, saves and interactions intact.

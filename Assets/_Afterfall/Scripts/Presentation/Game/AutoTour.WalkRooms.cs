@@ -64,6 +64,8 @@ namespace Afterfall.Presentation
             }
 
             var mains = CityLights.PowerAt;
+            bool observe = ArgumentOf("-afterfall-tour-room-timing") == "pan";
+            LogRendering();
             float step = Time.captureDeltaTime;
             SteadyBody(gc);
             Instruments(gc, false);
@@ -119,6 +121,23 @@ namespace Afterfall.Presentation
                     if (track?.Length == 9) eye = Point(track, 6);
                     string Offset(Vector3 v) => System.FormattableString.Invariant($"{v.x - middle.x:R},{v.y - middle.y:R},{v.z - middle.z:R}");
                     Line($"Track {kind} {Offset(start)},{Offset(finish)},{Offset(eye)}");
+                    if (observe)
+                    {
+                        // The gameplay camera, moving in real time. No capture,
+                        // JPEG encoding, fixed delta or second view in the sample.
+                        CityLights.PowerAt = _ => 1f;
+                        gc.Player.Teleport(start);
+                        gc.CameraRig.Look(yaw, 10f);
+                        yield return Seconds(2f);
+                        double began = Time.realtimeSinceStartupAsDouble;
+                        yield return MeasureFrames("interior pan " + kind, 12f, () =>
+                        {
+                            float turn = (float)(Time.realtimeSinceStartupAsDouble - began) * 30f;
+                            gc.CameraRig.Look(yaw + turn, 10f);
+                        });
+                        CityLights.PowerAt = mains;
+                        continue;
+                    }
                     string folder = Path.Combine(_dir, kind);
                     Directory.CreateDirectory(folder);
                     int frame = 0;

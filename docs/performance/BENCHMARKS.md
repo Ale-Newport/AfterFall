@@ -1,5 +1,68 @@
 # Reconstruction benchmarks
 
+## December 31, 2026 · Interior frame times on Metal
+
+Apple M2 Max, macOS 27.2.1, Unity 6000.3.28f1, universal IL2CPP player, High at 1600 × 900. The [room walks](../TESTING.md#interior-walks-on-metal) replay the same Kessel Coast survivor and the same nine coordinates per room. High kept soft main light shadows, three cascades, a 2048 atlas and a 120 m shadow distance. All comparisons here use full resolution. No test added CPU load during these windows. Other applications were active on this Mac, including video encoding. Runs were sequential and GPU load varied.
+
+### Same display sync
+
+Four seconds of gameplay before recording in each house and office, VSync 1 and target 120. Every sampled frame had focus. The control was `0e119f2a`. The second player included the new furniture, materials, shadow meshes, contact shader and resting door changes. It used the same frame pacing as the control. Times are milliseconds between updates. Late means over 16.67 ms.
+
+| Seed and room | Median draws before → after | FPS before → after | p95 before → after | p99 before → after | Late before → after |
+|---|---:|---:|---:|---:|---:|
+| 20261107 kitchen | 1,093 → 1,005 | 113 → 82 | 12.7 → 16.2 | 20.9 → 20.8 | 8/452 → 13/330 |
+| 20261107 office | 1,680 → 1,460 | 85 → 79 | 17.0 → 21.0 | 24.0 → 25.6 | 30/343 → 37/317 |
+| 20261108 living room | 881 → 804 | 93 → 84 | 16.4 → 17.3 | 33.3 → 24.3 | 14/375 → 28/338 |
+| 20261108 office | 1,402 → 1,274 | 66 → 92 | 21.1 → 16.6 | 30.1 → 21.6 | 66/265 → 16/368 |
+
+Submission counts fell in all four views. Median triangle counts in the offices rose from 2,257,462 and 2,416,808 to 2,378,539 and 2,486,606. The fraction within budget rose from 91.78% to 93.05%, with higher p95 times at three stations. The worst frame went from 38.8 to 38.0 ms. Draw counts alone do not predict frame time.
+
+In the first [camera rotations](../TESTING.md#interior-camera-timings), ten of fourteen windows kept focus throughout. The kitchen and town hall in the first seed and the store and bathroom in the second lost focus. The ten complete windows had 636 of 11,442 frames over 16.67 ms, 78 over 25 ms and none over 50 ms. The slowest p95 was 21.8 ms in Lantern Stores. In that window the peak from Update through LateUpdate was 3.08 ms. The peak from LateUpdate to the next Update was 35.19 ms.
+
+The contact pass keeps both perpendicular slices, four steps in both directions and the 5 × 5 filter. A separate float32 check of the angular integral against its previous trigonometric form covered 3,257,475 inputs. Maximum absolute difference was 3.58 × 10⁻⁷ and mean absolute difference was 2.26 × 10⁻⁸. This measures the scalar formula. Metal image comparisons also include the new models, lighting fixtures and the change to how vertex color carries the dye.
+
+### Mac frame pacing
+
+The Mac player can now use Unity's 120 FPS timer with VSync 0. Display sync is available in Settings. The full-scale player with this change was extracted from the signed universal ZIP with SHA-256 `979ff74c073cb65d9f1988853053b44878508ff046169d921c26d887a4bde2a8`. The timer is the only change to how the application draws these scenes since the preceding comparison.
+
+On the first pass with the timer the first flat lost focus. Of the 17,594 frames in the other thirteen windows, 401 exceeded 16.67 ms and 93 exceeded 25 ms. The slowest p95 was 17.6 ms at Lantern Stores. Replayed **all seven** windows of the first seed, keeping the complete second seed. All fourteen then had focus throughout and matched the original route, starting coordinates and camera tracks exactly. No editor, build, video export or artificial load from this test ran alongside them.
+
+| 12-second turn | Seed 20261107 FPS | p95 / p99 ms | Late / frames | Seed 20261108 FPS | p95 / p99 ms | Late / frames |
+|---|---:|---:|---:|---:|---:|---:|
+| House | 119 | 8.7 / 9.2 | 3 / 1,429 | 120 | 8.6 / 8.8 | 0 / 1,437 |
+| Apartment | 118 | 8.8 / 15.7 | 7 / 1,422 | 120 | 8.6 / 8.8 | 0 / 1,438 |
+| Store | 119 | 8.7 / 9.2 | 4 / 1,426 | 120 | 8.6 / 8.7 | 0 / 1,436 |
+| Office | 119 | 8.7 / 9.1 | 4 / 1,432 | 119 | 8.7 / 9.0 | 2 / 1,430 |
+| Hotel | 119 | 8.7 / 9.3 | 3 / 1,426 | 119 | 8.8 / 9.1 | 6 / 1,424 |
+| Civic building | 119 | 8.7 / 9.2 | 4 / 1,430 | 119 | 8.8 / 9.3 | 5 / 1,429 |
+| Bathroom | 120 | 8.6 / 8.8 | 0 / 1,436 | 118 | 8.8 / 9.5 | 8 / 1,421 |
+
+Across the 168 seconds, 19,970 of 20,016 updates met the 60 Hz budget (99.77%). Nine took over 25 ms, none over 50 ms. The worst was 42.2 ms. The store's GPU p95 varied from 18.82 to 6.63 ms on the same player between attempts. These are whole update intervals, including presentation waits. They do not measure display scanout. Variation across passes limits any estimate of the gain due to the timer alone.
+
+### Packaged walks and streets
+
+Replayed both seeds from the extracted player. The four short windows from the first table now ran with VSync 0, target 120. Every frame was focused and full size. The percentage within budget rose from 91.78% in the original player to 99.26% in this run. The controller walked the same distances at the same floor offsets in all 42 visits. The nine recorded track values matched exactly in all fourteen rooms. The 2,016 recorded images use the separate 30 Hz capture clock.
+
+| Station | FPS | p95 ms | p99 ms | Peak ms | Late / frames | Median draws |
+|---|---:|---:|---:|---:|---:|---:|
+| 20261107 kitchen | 120 | 8.7 | 8.8 | 8.9 | 0 / 480 | 1,004 |
+| 20261107 office | 113 | 16.0 | 17.1 | 25.4 | 14 / 454 | 1,460 |
+| 20261108 living room | 120 | 8.7 | 8.8 | 8.9 | 0 / 480 | 804 |
+| 20261108 office | 120 | 8.6 | 8.6 | 8.7 | 0 / 480 | 1,276 |
+
+The [Northbridge test](../../tools/geography/coast/stress.py) ran separately at 1920 × 1080 with `--fixed-scale --jobs 0`. In two twenty-second samples, 4,792 of 4,794 frames were within budget. The preceding four-second checks in Gullhaven, the avenue and the market also ran with full focus and had no misses in 1,439 frames.
+
+| Station | FPS | p95 ms | p99 ms | Peak ms | Late / frames | Median draws |
+|---|---:|---:|---:|---:|---:|---:|
+| Avenue | 120 | 8.5 | 8.7 | 10.1 | 0 / 2,399 | 1,000 |
+| Market | 120 | 8.6 | 8.8 | 21.4 | 2 / 2,395 | 954 |
+
+### General tour
+
+The standard 1600 × 900 tour launched with High, VSync 0, target 120 and adaptive scaling inactive without the fixed-scale test flag. All nine windows stayed at 100%. The start camp, strategic view, rain and five regional stops kept focus. Their p95 values ranged from 8.5 to 8.8 ms. Eight of those 3,342 frames exceeded 16.67 ms and three exceeded 25 ms. The longest took 28.7 ms at Eastgate. The night settlement window was in the background for all 257 frames (p95 16.6 ms, 11 late). Excluded it from the eight foreground windows.
+
+The separate driving sample recorded 2,489 frames at 8.3 ms median, 8.6 ms p95 and 8.8 ms p99. The largest grip error on the silo was 0.07 mm in both directions. The tour produced 159 screenshots, zero failed checks, zero logged errors and an unchanged save folder. The local comparison in `Builds/Hearth/` includes the controls, per-room reports, timings, unretouched comparison frames and the 67.2-second walk recording.
+
 ## December 31, 2026 · Furnished interiors
 
 Apple M2 Max, macOS 27.2.1, Unity 6000.3.28f1, Metal, IL2CPP, 1600 × 900. Compared the same survivor on Kessel Coast in seeds 20261107 and 20261108 with the pre-interior build. For each of 14 rooms the route ID, all nine track coordinates, three printed walking distances and the floor height error matched the reference. Each version recorded 2,016 frames at a fixed 30 Hz. A fixed recording rate is not a frame-time benchmark.

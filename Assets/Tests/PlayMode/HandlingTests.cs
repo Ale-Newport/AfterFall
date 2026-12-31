@@ -1,4 +1,5 @@
 using System.Linq;
+using Afterfall.Domain.Construction;
 using Afterfall.Domain.Content;
 using Afterfall.Persistence;
 using Afterfall.Presentation;
@@ -18,6 +19,47 @@ namespace Afterfall.Tests.PlayMode
 
         [TearDown]
         public void Clean() => Object.DestroyImmediate(_body);
+
+        [Test]
+        public void ASettledDoorLeavesTheTransformAloneUntilItMovesOrBreaks()
+        {
+            _body = new GameObject("Door");
+            var leaf = new GameObject("Leaf").transform;
+            leaf.SetParent(_body.transform, false);
+            var view = _body.AddComponent<StructureView>();
+            view.Def = _content.Buildings.Values.First(d => d.IsDoor);
+            view.BuiltComplete = true;
+            view.CacheParts();
+            var s = new Structure { DefId = view.Def.Id, Health = view.Def.MaxHealth, State = StructureState.Complete };
+            void Show() => view.RefreshVisualState(s, Step, Vector3.zero);
+            Show();
+            Assert.IsTrue(view.DoorBlocksNavigation);
+            leaf.hasChanged = false;
+            Show();
+            Assert.IsFalse(leaf.hasChanged);
+            s.DoorOpen = true;
+            for (int i = 0; i < 30; i++) Show();
+            Assert.AreEqual(95, view.LeafAngle);
+            Assert.IsFalse(view.DoorBlocksNavigation);
+            leaf.hasChanged = false;
+            Show();
+            Assert.IsFalse(leaf.hasChanged);
+            s.DoorOpen = false;
+            for (int i = 0; i < 30; i++) Show();
+            Assert.IsTrue(view.DoorBlocksNavigation);
+            Assert.AreEqual(0, view.LeafAngle);
+            s.Health = 0;
+            Show();
+            Assert.IsFalse(view.DoorBlocksNavigation);
+            Assert.IsFalse(leaf.GetComponentInChildren<BoxCollider>().enabled);
+            s.Health = view.Def.MaxHealth;
+            Show();
+            Assert.IsTrue(view.DoorBlocksNavigation);
+            Assert.IsTrue(leaf.GetComponentInChildren<BoxCollider>().enabled);
+            view.SwingFor(38, true);
+            Show();
+            Assert.AreEqual(38, view.LeafAngle);
+        }
 
         private HumanoidRig Make(bool woman, string item = null)
         {

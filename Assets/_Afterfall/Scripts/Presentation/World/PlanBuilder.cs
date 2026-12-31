@@ -75,6 +75,8 @@ namespace Afterfall.Presentation
 
             /// <summary>The meshes that hold the glass and the panes painted before it: they stay readable, so that a pane can go at once.</summary>
             internal Mesh Glass, Room;
+            internal MeshBuilder.Casters Casters;
+            internal bool[] Joined;
 
             /// <summary>Its windows, once their colliders are made.</summary>
             internal IReadOnlyList<WindowPane> Windows => Boxes.Windows;
@@ -95,6 +97,7 @@ namespace Afterfall.Presentation
             Visuals(work.Kit, plan, floor, gone);
             work.Boxes = ColliderSpecs(plan, floor, gone);
             work.Kit.Pack();
+            if (floor >= 0) work.Casters = work.Kit.JoinCasters(out work.Joined);
             work.PrepareMs = (float)sw.Elapsed.TotalMilliseconds;
             return work;
         }
@@ -110,11 +113,19 @@ namespace Afterfall.Presentation
             {
                 while (work.NextGroup < work.Kit.Count)
                 {
+                    bool joined = work.Joined != null && work.Joined[work.NextGroup];
                     M key = work.Kit.KeyAt(work.NextGroup);
                     PropKit.Piece piece = work.Kit.BakeGroup(work.NextGroup++, work.Name);
                     if (key.Equals(Glass)) work.Glass = piece?.Mesh;
                     else if (key.Equals(PaintedPane)) work.Room = piece?.Mesh;
-                    if (piece != null) Shapes.Mesh(t, piece.Name, piece.Mesh, piece.Material, piece.Position, piece.Rotation, piece.Shadows);
+                    if (piece != null) Shapes.Mesh(t, piece.Name, piece.Mesh, piece.Material, piece.Position, piece.Rotation, piece.Shadows && !joined);
+                    if (sw.Elapsed.TotalMilliseconds > budgetMs) return false;
+                }
+                if (work.Casters != null)
+                {
+                    GameObject caster = Shapes.Mesh(t, "Storey shadows", work.Casters.Upload(), Plaster.Resolve(), Vector3.zero);
+                    caster.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                    work.Casters = null;
                     if (sw.Elapsed.TotalMilliseconds > budgetMs) return false;
                 }
                 if (work.Colliders == null)
@@ -220,7 +231,59 @@ namespace Afterfall.Presentation
             /// <summary>The last of the work that needs no main thread.</summary>
             public void Pack()
             {
+                // A dye does not need its own renderer on every storey. Keep
+                // separate finishes and all editable window index ranges intact.
+                for (int i = 0; i < _groups.Count; i++)
+                {
+                    (M key, MeshBuilder first) = _groups[i];
+                    if (key.Look.HasValue || key.Surface == Surface.Glass || !first.CanTint) continue;
+                    M White(M m) => new M(m.Surface, Color.white, m.Smooth, m.Metal);
+                    M plain = White(key);
+                    MeshBuilder batch = null;
+                    for (int j = i + 1; j < _groups.Count; j++)
+                    {
+                        (M other, MeshBuilder next) = _groups[j];
+                        if (other.Look.HasValue || !next.CanTint || !White(other).Equals(plain)) continue;
+                        if (batch == null)
+                        {
+                            batch = new MeshBuilder();
+                            batch.AppendTinted(first, key.Tint.linear);
+                            first.Recycle();
+                            _groups[i] = (plain, batch);
+                        }
+                        batch.AppendTinted(next, other.Tint.linear);
+                        next.Recycle();
+                        _groups.RemoveAt(j--);
+                    }
+                }
                 foreach ((M _, MeshBuilder b) in _groups) b.Pack();
+            }
+
+            // Keep large meshes independently cullable. Glass can break without a
+            // rebuild and city materials have separate shader passes.
+            internal MeshBuilder.Casters JoinCasters(out bool[] joined)
+            {
+                joined = null;
+                int vertices = 0, indices = 0, count = 0;
+                for (int i = 0; i < Count; i++)
+                {
+                    (M key, MeshBuilder b) = _groups[i];
+                    if (key.Look.HasValue || key.Surface == Surface.Glass || b.VertexCount == 0 ||
+                        b.VertexCount > 4096 || vertices + b.VertexCount > 32768) continue;
+                    (joined ??= new bool[Count])[i] = true;
+                    vertices += b.VertexCount;
+                    indices += b.IndexCount;
+                    count++;
+                }
+                if (count < 3)
+                {
+                    joined = null;
+                    return null;
+                }
+                var batch = new MeshBuilder.Casters(vertices, indices);
+                for (int i = 0; i < Count; i++)
+                    if (joined[i]) batch.Add(_groups[i].Builder);
+                return batch;
             }
 
             /// <summary>One group as a piece (mesh and material), or null when it is empty (main thread, once: its geometry goes with it).</summary>
@@ -743,19 +806,6 @@ namespace Afterfall.Presentation
                 mesh.Color = new Color(tint, tint, tint);
                 mesh.Box(origin + r * new Vector3(u, y, v), new Vector3(width, height, length), r);
             }
-            if (bed)
-            {
-                Part(FabricOf(tone), 0, .594f, .54f, 1.57f, .065f, .48f);
-                for (int side = -1; side <= 1; side += 2)
-                {
-                    Part(FabricOf(tone + 1), side * .57f, .646f, -.58f, .34f, .245f, .155f);
-                    Part(Porcelain, side * .57f, .648f, -.498f, .31f, .024f, .013f);
-                }
-                if (tone % 2 == 0)
-                    for (int seam = -3; seam <= 3; seam++)
-                        Part(FabricOf(tone + 1), seam * .214f, .628f, .49f, .014f, .009f, .345f);
-                Part(FabricOf(tone + 2), 0, .632f, .66f, 1.57f, .013f, .054f);
-            }
             if (WallSpace.Over(p, kind, basin ? "bathroom" : "", floor, x, z, yaw, bed || kind == "sofa" ? kit.Walls(p, floor) : null, out _, out float gap) == WallFitting.None) return;
             origin -= front * gap;
             if (basin)
@@ -1197,8 +1247,9 @@ namespace Afterfall.Presentation
                     Box(cloth, new Vector3(0f, 0.6f, -0.33f), new Vector3(2.0f, 0.5f, 0.2f), 0.06f, 0.9f);
                     if (p.DomesticRevision)
                         for (int i = -1; i <= 1; i += 2)
-                            Box(FabricOf(d.Variant + (i < 0 ? 1 : 3)), new Vector3(i * .64f, .64f, -.11f),
-                                new Vector3(.36f, .37f, .18f), .06f);
+                            Upholstery.Cushion(kit[FabricOf(d.Variant + (i < 0 ? 1 : 3))],
+                                o + r * new Vector3(i * .61f, .659f, -.096f), r * Quaternion.Euler(-13, i * -9, -i * 8),
+                                new Vector3(.372f, .411f, .222f), Color.white, d.Variant + i);
                     Box(cloth, new Vector3(-0.93f, 0.55f, 0f), new Vector3(0.2f, 0.3f, 0.85f), 0.05f, 0.92f);
                     Box(cloth, new Vector3(0.93f, 0.55f, 0f), new Vector3(0.2f, 0.3f, 0.85f), 0.05f, 0.92f);
                     break;
@@ -1210,6 +1261,8 @@ namespace Afterfall.Presentation
                     Box(cloth, new Vector3(0f, 0.62f, -0.3f), new Vector3(0.85f, 0.55f, 0.2f), 0.06f, 0.9f);
                     Box(cloth, new Vector3(-0.36f, 0.55f, 0f), new Vector3(0.14f, 0.28f, 0.8f), 0.04f, 0.92f);
                     Box(cloth, new Vector3(0.36f, 0.55f, 0f), new Vector3(0.14f, 0.28f, 0.8f), 0.04f, 0.92f);
+                    Upholstery.Cushion(kit[cloth], o + r * new Vector3(0, .648f, -.149f),
+                        r * Quaternion.Euler(-12, 0, 0), new Vector3(.589f, .447f, .22f), Color.white, d.Variant);
                     break;
                 }
                 case "tv":
@@ -1300,31 +1353,21 @@ namespace Afterfall.Presentation
                     break;
                 }
                 case "prep":
-                    Box(Wood, new Vector3(0, .43f, 0), new Vector3(1.8f, .86f, .6f));
+                    CabinetBase(kit, o, r, d.Variant);
                     Box(Porcelain, new Vector3(0, .89f, 0), new Vector3(1.81f, .05f, .62f));
                     for (int n = -1; n <= 1; n++)
                     {
                         float x = n * .59f;
-                        Box(Wood, new Vector3(x, .48f, .301f), new Vector3(.56f, .69f, .022f), .006f, .85f);
-                        Box(Steel, new Vector3(x, .72f, .33f), new Vector3(.18f, .026f, .045f));
                         Box(Porcelain, new Vector3(x * .3f - .43f, .99f, -.08f), new Vector3(.13f, .15f, .13f), .028f);
                         Box(Wood, new Vector3(x * .3f - .43f, 1.075f, -.08f), new Vector3(.14f, .026f, .14f));
                     }
                     Box(Wood, new Vector3(.35f, .932f, 0), new Vector3(.56f, .034f, .32f));
                     break;
                 case "kitchen":
-                    Box(Wood, new Vector3(0f, 0.43f, 0f), new Vector3(1.8f, 0.86f, 0.6f), 0.01f, 0.95f);
-                    Box(Porcelain, new Vector3(0f, 0.89f, 0f), new Vector3(1.84f, 0.04f, 0.64f), 0.005f, 0.85f);
-                    Box(Steel, new Vector3(0.4f, 0.92f, 0f), new Vector3(0.5f, 0.02f, 0.4f), 0f, 0.9f);
+                    CabinetBase(kit, o, r, d.Variant);
+                    Scullery(kit, o, r);
                     if (WallSpace.Over(p, d.Kind, "", d.Floor, d.X, d.Z, d.Yaw, null, out _, out float wall) != WallFitting.None)
                         CabinetDoors(kit, o - r * Vector3.forward * wall, r, 3, 1.8f, 1.4f, 2.1f, (d.Variant ^ Frontage.Style(p)) & 7);
-                    for (int i = -1; i <= 1; i++)
-                    {
-                        Box(Wood, new Vector3(i * 0.59f, 0.45f, 0.305f), new Vector3(0.565f, 0.73f, 0.022f));
-                        Box(Steel, new Vector3(i * 0.59f, 0.74f, 0.33f), new Vector3(0.15f, 0.018f, 0.035f));
-                    }
-                    Box(Steel, new Vector3(0.4f, 1.03f, -0.19f), new Vector3(0.036f, 0.23f, 0.036f));
-                    Box(Steel, new Vector3(0.4f, 1.14f, -0.12f), new Vector3(0.036f, 0.036f, 0.17f));
                     break;
                 case "desk":
                     Box(Wood, new Vector3(0f, 0.73f, 0f), new Vector3(1.4f, 0.04f, 0.7f), 0.005f, 0.85f + 0.03f * (d.Variant % 4));
@@ -1472,9 +1515,13 @@ namespace Afterfall.Presentation
                         Box(Steel, new Vector3(0, .39f, .217f), new Vector3(.095f, .025f, .035f));
                         if ((d.Variant & 1) == 0)
                         {
-                            Box(Porcelain, new Vector3(0, .56f, 0), new Vector3(.19f, .04f, .19f));
-                            Box(Steel, new Vector3(0, .68f, 0), new Vector3(.033f, .20f, .033f));
-                            Box(FabricOf(d.Variant + 1), new Vector3(0, .83f, 0), new Vector3(.28f, .20f, .26f));
+                            Round(Steel, Vector3.up * .54f, .022f, .094f, .084f);
+                            Round(Porcelain, Vector3.up * .562f, .089f, .063f, .077f);
+                            Round(Porcelain, Vector3.up * .651f, .068f, .077f, .027f);
+                            Round(Steel, Vector3.up * .719f, .078f, .023f, .023f);
+                            Round(LampGlass, Vector3.up * .769f, .01f, .134f, .137f);
+                            Round(FabricOf(d.Variant + 1), Vector3.up * .779f, .17f, .144f, .095f);
+                            Round(Trim, Vector3.up * .949f, .01f, .098f, .098f);
                         }
                         else
                         {

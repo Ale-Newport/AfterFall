@@ -232,7 +232,7 @@ namespace Afterfall.Presentation
         private CropPlants _crops;
         private BoxCollider _leafCollider;
         private UnityEngine.AI.NavMeshObstacle _leafObstacle;
-        private float _leafAngle;
+        private float _leafAngle, _leafTarget = float.NaN;
         private Material _soilMat;
         private Light _light, _underHood;
         private Material _lampMat;
@@ -304,6 +304,7 @@ namespace Afterfall.Presentation
         /// </summary>
         private void SetUpDoorLeaf()
         {
+            _leafTarget = float.NaN;
             float w = Def.SizeX - StructureModels.DoorHingeInset - 0.055f, h = Def.SizeY - StructureModels.DoorHeadroom;
             var go = new GameObject("LeafCollider");
             go.transform.SetParent(_leaf, false);
@@ -377,11 +378,16 @@ namespace Afterfall.Presentation
             bool broken = DoorRules.IsBroken(s, Def);
             float target = broken ? s.HangsBack ? 72f : -72f : s.DoorOpen ? -95f : 0f;
             bool passing = !broken && !s.DoorOpen && Time.frameCount - _swungFor <= 1;
+            // A district can have hundreds of stationary leaves. Writing their
+            // rotations dirties the child colliders even when the angle is
+            // identical. Finish the latch sound and any pedestrian swing first.
+            if (!passing && _leafTarget == target && _leafAngle == target && !_doorToShut && _doorWasOpen == s.DoorOpen) return;
+            _leafTarget = target;
             HearDoor(broken, s.DoorOpen || (passing && _swungOpen));
             _leafAngle = passing ? -_swungTo : Mathf.MoveTowards(_leafAngle, target, 220f * dt);
             _leaf.localRotation = Quaternion.Euler(0f, _leafAngle, broken ? 7f : 0f);
             bool blocking = !broken && !s.DoorOpen;
-            if (_leafCollider != null) _leafCollider.enabled = !broken;
+            if (_leafCollider != null && _leafCollider.enabled == broken) _leafCollider.enabled = !broken;
             if (_leafObstacle != null && _leafObstacle.enabled != blocking) _leafObstacle.enabled = blocking;
         }
 

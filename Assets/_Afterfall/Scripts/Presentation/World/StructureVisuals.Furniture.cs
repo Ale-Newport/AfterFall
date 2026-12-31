@@ -270,9 +270,20 @@ namespace Afterfall.Presentation
             }
             Color sheet = Rel(new Color(0.82f, 0.8f, 0.74f), StructurePalette.Fabric);
             k.Span(S.Fabric, new Vector3(-hx + 0.05f, 0.32f, -hz + 0.08f), new Vector3(hx - 0.05f, 0.5f, hz - 0.08f), sheet, 0.05f);
-            foreach (float x in new[] { -hx * 0.48f, hx * 0.48f })
-                k.Box(S.Fabric, new Vector3(x, 0.56f, -hz + 0.3f), new Vector3(sx * 0.4f, 0.12f, 0.35f), Rel(new Color(0.9f, 0.88f, 0.82f), StructurePalette.Fabric), 0.05f);
-            k.Span(S.Fabric, new Vector3(-hx + 0.02f, 0.5f, -hz + 0.55f), new Vector3(hx - 0.02f, 0.56f, hz - 0.1f), Rel(color, StructurePalette.Fabric), 0.03f);
+            Color wool = Rel(color, StructurePalette.Fabric);
+            if (!k.Detail)
+            {
+                k.Span(S.Fabric, new Vector3(-hx + .02f, .5f, -hz + .55f), new Vector3(hx - .02f, .56f, hz - .1f), wool);
+                return;
+            }
+            MeshBuilder linen = k.Layer(S.Fabric, sheet);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Quaternion tilt = Quaternion.Euler(-74, side * (k.Variant + 2), 0);
+                Upholstery.Cushion(linen, new Vector3(side * hx * .466f, .593f, .31f - hz), tilt,
+                    new Vector3(sx * .44f, .397f, .214f), sheet, k.Variant + side);
+            }
+            Upholstery.Cover(linen, hx, hz, wool, sheet, k.Variant);
         }
     }
 }

@@ -48,7 +48,6 @@ Shader "Hidden/Afterfall/Contact"
             #pragma vertex Vert
             #pragma fragment Horizon
 
-            #define SLICES 2
             #define STEPS 4
 
             float3 Place(float2 half_, float z)
@@ -84,17 +83,22 @@ Shader "Hidden/Afterfall/Contact"
                 float turn = (((at.x + at.y) & 3) * 4 + (at.x & 3)) / 16.0, shift = ((at.y - at.x) & 3) * 0.25 + 0.125;
                 reach = min(reach, 0.32 * _ContactView.w);
                 float open = 0.0;
-                for (int s = 0; s < SLICES; s++)
+                // Two perpendicular slices share one rotation and the same step
+                // pattern. Keep all four samples in each direction on both sides.
+                float2 first;
+                sincos(turn * HALF_PI, first.y, first.x);
+                [unroll]
+                for (int s = 0; s < 2; s++)
                 {
-                    float phi = (s + turn) * (PI / SLICES);
-                    float2 way;
-                    sincos(phi, way.y, way.x);
+                    float2 way = s == 0 ? first : float2(-first.y, first.x);
                     float3 D = float3(way, 0.0);
                     float3 axis = normalize(cross(D, V)), flat_ = N - axis * dot(N, axis);
                     float size = max(length(flat_), 1e-4);
                     float cosN = saturate(dot(flat_, V) / size);
-                    float n = sign(dot(D - V * dot(D, V), flat_)) * acos(cosN);
-                    float2 low = float2(cos(n + HALF_PI), cos(n - HALF_PI)), top = low;
+                    // Work in the projected basis. cos(n +/- pi/2) is -/+ sin(n).
+                    float side = sign(dot(D - V * dot(D, V), flat_));
+                    float sinN = side * sqrt(saturate(1.0 - cosN * cosN));
+                    float2 low = float2(-sinN, sinN), top = low;
                     for (int j = 0; j < STEPS; j++)
                     {
                         float t = (j + shift) / STEPS;
@@ -107,10 +111,17 @@ Shader "Hidden/Afterfall/Contact"
                         float2 near = saturate(2.2 - float2(la, lb) * (2.2 / _ContactShape.x));
                         top = max(top, lerp(low, float2(dot(da, V) / la, dot(db, V) / lb), near));
                     }
-                    float h0 = -acos(top.y), h1 = acos(top.x);
-                    open += size * 0.25 * (2.0 * cosN + 2.0 * (h0 + h1) * sin(n) - cos(2.0 * h0 - n) - cos(2.0 * h1 - n));
+                    // top already holds cos(h). Expand cos(2h - n) with the
+                    // signed sine of each horizon. Only their angular span
+                    // needs inverse trigonometry. Clamp grazing roundoff.
+                    top = clamp(top, -1.0, 1.0);
+                    float2 sinH = float2(1.0, -1.0) * sqrt(saturate(1.0 - top * top));
+                    float span = acos(top.x) - acos(top.y);
+                    float projected = side == 0.0 ? 1.0 : cosN;
+                    float lobes = (dot(top, top) - 1.0) * projected + dot(top, sinH) * sinN;
+                    open += size * 0.5 * (cosN + span * sinN - lobes);
                 }
-                open = saturate(open / SLICES);
+                open = saturate(open * 0.5);
                 // Light bounces between the surfaces of a corner: a mid grey one is not half dark (the same paper).
                 open = max(open, ((0.38 * open - 1.04) * open + 1.66) * open);
                 return float4(lerp(1.0, open, _ContactShape.y * (1.0 - fade)), z, 0.0, 0.0);
@@ -136,7 +147,12 @@ Shader "Hidden/Afterfall/Contact"
                 float w = 1.0 / mid.y;
                 float2 slope = float2(Slope(w, 1.0 / Shade(at - int2(1, 0)).y, 1.0 / Shade(at + int2(1, 0)).y), Slope(w, 1.0 / Shade(at - int2(0, 1)).y, 1.0 / Shade(at + int2(0, 1)).y));
                 float sum = mid.x, weight = 1.0;
+                // Make the four slope taps common with the same taps in the
+                // bilateral filter. The remaining taps keep their original order.
+                [unroll]
                 for (int y = -2; y <= 2; y++)
+                {
+                    [unroll]
                     for (int x = -2; x <= 2; x++)
                     {
                         if (x == 0 && y == 0) continue;
@@ -146,6 +162,7 @@ Shader "Hidden/Afterfall/Contact"
                         sum += s.x * k;
                         weight += k;
                     }
+                }
                 return float4(sum / weight, mid.y, 0.0, 0.0);
             }
             ENDHLSL

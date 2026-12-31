@@ -200,21 +200,62 @@ namespace Afterfall.Presentation
                 return;
             }
             // Curtains in folds: drawn back to either end, or across, meeting in the middle.
-            void Folds(float from, float to)
+            // The facade's meters run up along the front and the left wall and down along the others.
+            bool forward = w.AlongX == Outward(w) > 0f;
+            void Folds(float from, float to, float edge)
             {
-                int folds = Mathf.Max(2, Mathf.CeilToInt((to - from) / .078f));
-                for (int i = 0; i < folds; i++)
+                // Sew a continuous pleated surface to the header. The gathering
+                // tightens at the tie and relaxes again at the weighted hem.
+                Vector3 axis = w.AlongX ? Vector3.right : Vector3.forward;
+                Vector3 origin = w.AlongX ? new Vector3(Mathf.Min(w.X0, w.X1), 0, w.Z0) :
+                    new Vector3(w.X0, 0, Mathf.Min(w.Z0, w.Z1));
+                origin += room * (w.Thickness * .5f + .065f);
+                int waves = Mathf.Max(2, Mathf.RoundToInt((to - from) / .166f));
+                int steps = waves * 4;
+                bool open = h.Start + h.End < .95f;
+                float drop = y - pc.V0 + .132f;
+                MeshBuilder clothMesh = kit[Cloth];
+                for (int row = 0; row < 7; row++)
                 {
-                    // By turns one stands farther into the room. From the street all are as deep: the step between two of them would have
-                    // the light of the room and be a pale line.
-                    bool deep = (i & 1) == 0;
-                    Panel(Cloth, Mathf.Lerp(from, to, i / (float)folds) - .004f, Mathf.Lerp(from, to, (i + 1) / (float)folds) + .004f, pc.V0 - .12f + (i % 5 == 2 ? .012f : 0f), y + .01f, deep ? .05f : .0635f, deep ? dye * .86f : dye, deep ? .035f : .06f);
+                    float t = row == 0 ? 0 : row == 1 ? .035f : row == 2 ? .34f : row == 3 ? .68f : row == 4 ? .971f : 1f;
+                    float gather = !open ? 0 : row == 3 ? .34f : row == 2 ? .105f : row > 3 ? .035f : 0;
+                    int start = clothMesh.VertexCount;
+                    for (int i = 0; i <= steps; i++)
+                    {
+                        float u = i / (float)steps;
+                        float phase = i * (Mathf.PI * .5f) + .46f * t * Mathf.Sin(u * 7f + from);
+                        float fullness = Mathf.Cos(phase);
+                        float x = Mathf.Lerp(Mathf.Lerp(from, to, u), edge, gather);
+                        float fall = drop * t - .014f * t * (1 + Mathf.Sin(phase * .5f));
+                        // The weight in the hem straightens the front. Return it
+                        // all the way to the flat lining, without exposed steps.
+                        float depth = row == 6 ? -.0325f : row == 5 ? .013f + .008f * fullness : .027f * fullness;
+                        if (row >= 5) fall = drop;
+                        Vector3 point = origin + axis * x + Vector3.up * (y + .012f - fall) + room * depth;
+                        Vector3 normal = room + axis * (Mathf.Sin(phase) * 1.17f);
+                        if (row == 6) normal = Vector3.down;
+                        Color c = dye * ((.84f + .16f * fullness) * (row == 0 || row >= 5 ? .68f : 1f));
+                        c.a = 1;
+                        clothMesh.Vertex(point, normal, c);
+                    }
+                    if (row > 0) Upholstery.Join(clothMesh, start - steps - 1, steps + 1, forward);
+                }
+                // A flat lining keeps daylight from leaking between pleats and
+                // gives the glass the same silhouette from outside.
+                int first = clothMesh.VertexCount;
+                dye.a = 1f;
+                for (int j = 0; j < 4; j++)
+                {
+                    float t = j == 0 ? 0 : j == 1 ? .34f : j == 2 ? .68f : 1f;
+                    float gather = !open || j == 0 ? 0 : j == 1 ? .105f : j == 2 ? .34f : .035f;
+                    Vector3 pos = origin - room * .0325f + Vector3.up * (y + .012f - drop * t);
+                    clothMesh.Vertex(pos + axis * Mathf.Lerp(from, edge, gather), -room, dye);
+                    clothMesh.Vertex(pos + axis * Mathf.Lerp(to, edge, gather), -room, dye);
+                    if (j > 0) Upholstery.Join(clothMesh, first + (j - 1) * 2, 2, !forward);
                 }
             }
-            // The facade's metres run up along the front and the left hand wall and down along the others.
-            bool forward = w.AlongX == Outward(w) > 0f;
-            Folds(a - .07f, a + wide * (forward ? h.Start : h.End));
-            Folds(b - wide * (forward ? h.End : h.Start), b + .07f);
+            Folds(a - .07f, a + wide * (forward ? h.Start : h.End), a - .07f);
+            Folds(b - wide * (forward ? h.End : h.Start), b + .07f, b + .07f);
         }
 
         // How bright the weave of the cloth is by itself.

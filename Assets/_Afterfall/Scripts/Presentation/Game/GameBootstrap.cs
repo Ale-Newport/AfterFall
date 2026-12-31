@@ -65,7 +65,9 @@ namespace Afterfall.Presentation
                 UnityEngine.Scripting.GarbageCollector.incrementalTimeSliceNanoseconds = 1000000UL;
 #endif
             Application.targetFrameRate = 120;
+#if !UNITY_STANDALONE_OSX || UNITY_EDITOR
             QualitySettings.vSyncCount = 1;
+#endif
             Settings = AppSettings.Load();
             ApplyQuality();
             AudioListener.volume = Settings.MasterVolume;
@@ -211,6 +213,12 @@ namespace Afterfall.Presentation
                 _renderScale.Restore();
                 QualitySettings.SetQualityLevel(level, true);
             }
+#if UNITY_STANDALONE_OSX && !UNITY_EDITOR
+            // A quality change also writes vSyncCount. Apply the player's
+            // pacing choice last so changing the preset keeps it intact.
+            int sync = Settings.SyncToDisplay ? 1 : 0;
+            if (QualitySettings.vSyncCount != sync) QualitySettings.vSyncCount = sync;
+#endif
             // The adaptive scale works from the chosen one.
             _renderScale.Restore();
             SceneResolution.Apply(Settings.SceneScale);

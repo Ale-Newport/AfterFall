@@ -279,6 +279,22 @@ namespace Afterfall.Presentation
 
         public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
         {
+            // Share the diagonal only where both triangles have the same normal.
+            // A twisted sheet still needs two faces, as does a folded corner.
+            Vector3 first = Vector3.Cross(b - a, c - a), second = Vector3.Cross(c - a, d - a);
+            if (first.sqrMagnitude >= 1e-24f && second.sqrMagnitude >= 1e-24f)
+            {
+                Vector3 n = Unit(first, Vector3.up);
+                if (n.Equals(Unit(second, Vector3.up)))
+                {
+                    int start = Vertex(a, n);
+                    Vertex(b, n);
+                    Vertex(c, n);
+                    Vertex(d, n);
+                    QuadIndices(start, false);
+                    return;
+                }
+            }
             Tri(a, b, c);
             Tri(a, c, d);
         }
@@ -460,13 +476,17 @@ namespace Afterfall.Presentation
 
         private void Disc(Vector3 center, float r, int sides, Vector3 normal)
         {
-            System.Span<Vector3> poly = stackalloc Vector3[sides];
+            // A flat cap has one normal. Keep the original fan and hard rim, but
+            // send each rim vertex once, including in all the shadow cascades.
+            int start = VertexCount;
             for (int s = 0; s < sides; s++)
             {
                 float a = s * Mathf.PI * 2f / sides;
-                poly[s] = center + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * r;
+                Vertex(center + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * r, normal);
+                if (s < 2) continue;
+                if (normal.y > 0) Triangle(start, start + s, start + s - 1);
+                else Triangle(start, start + s - 1, start + s);
             }
-            Face(center - normal, (System.ReadOnlySpan<Vector3>)poly);
         }
 
         /// <summary>
@@ -604,6 +624,75 @@ namespace Afterfall.Presentation
         }
 
         // ------------------------------------------------------------------ into a mesh
+
+        /// <summary>Only merge triplanar surfaces. UVs may carry a window code or wire radius.</summary>
+        internal bool CanTint => !_hasUV && _packed < 0;
+
+        internal void AppendTinted(MeshBuilder source, Color tint)
+        {
+            int start = _corners;
+            if (_v.Length < start + source._corners) MeshBuffers.Grow(ref _v, start, start + source._corners);
+            if (_t.Length < _indices + source._indices) MeshBuffers.Grow(ref _t, _indices, _indices + source._indices);
+            tint.a = 1f;
+            for (int i = 0; i < source._corners; i++)
+            {
+                PlainVertex v = source._v[i];
+                v.Colour *= tint;
+                _v[_corners++] = v;
+            }
+            for (int i = 0; i < source._indices; i++) _t[_indices++] = start + source._t[i];
+        }
+
+        /// <summary>One shadow draw for small opaque batches of a storey. AfterfallSurface's
+        /// caster reads only position and normal. Both keep their original precision for bias.</summary>
+        internal sealed class Casters
+        {
+            [StructLayout(LayoutKind.Sequential)]
+            private struct Corner
+            {
+                public Vector3 Position, Normal;
+            }
+
+            private static readonly VertexAttributeDescriptor[] Layout = { Plain[0], Plain[1] };
+            private Corner[] _vertices;
+            private ushort[] _triangles;
+            private Bounds _bounds;
+            private int _count, _used;
+
+            public Casters(int vertices, int indices)
+            {
+                _vertices = MeshBuffers.Rent<Corner>(vertices);
+                _triangles = MeshBuffers.Rent<ushort>(indices);
+            }
+
+            public void Add(MeshBuilder b)
+            {
+                if (_count == 0) _bounds = b._bounds;
+                else _bounds.Encapsulate(b._bounds);
+                for (int i = 0; i < b._indices; i++) _triangles[_used++] = checked((ushort)(_count + b._t[i]));
+                for (int i = 0; i < b._corners; i++)
+                {
+                    ref PlainVertex v = ref b._v[i];
+                    _vertices[_count++] = new Corner { Position = v.Position, Normal = v.Normal };
+                }
+            }
+
+            public Mesh Upload()
+            {
+                const MeshUpdateFlags quiet = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices;
+                var mesh = new Mesh { name = "Storey shadows" };
+                mesh.SetVertexBufferParams(_count, Layout);
+                mesh.SetVertexBufferData(_vertices, 0, 0, _count, 0, quiet);
+                mesh.SetIndexBufferParams(_used, IndexFormat.UInt16);
+                mesh.SetIndexBufferData(_triangles, 0, 0, _used, quiet);
+                mesh.subMeshCount = 1;
+                mesh.SetSubMesh(0, new SubMeshDescriptor(0, _used) { bounds = _bounds, vertexCount = _count }, quiet);
+                mesh.bounds = _bounds;
+                MeshBuffers.Return(ref _vertices);
+                MeshBuffers.Return(ref _triangles);
+                return mesh;
+            }
+        }
 
         private MappedVertex[] _mapped = System.Array.Empty<MappedVertex>();
         private ushort[] _narrow = System.Array.Empty<ushort>();

@@ -24,7 +24,9 @@ namespace Afterfall.Presentation
         private const string Prefix = "afterfall.settings.";
 
         public string GraphicsQuality = "";
-        public bool AdaptiveScale = true;
+        // Keep the selected resolution even under load unless the player opts in.
+        public bool AdaptiveScale;
+        public bool SyncToDisplay;
         public float MouseSensitivity = 1f;
         public bool InvertY;
         public float UiScale = 1f;
@@ -49,7 +51,8 @@ namespace Afterfall.Presentation
             var s = new AppSettings
             {
                 GraphicsQuality = PlayerPrefs.GetString(Prefix + "quality", ""),
-                AdaptiveScale = PlayerPrefs.GetInt(Prefix + "adaptiveScale", 1) == 1,
+                AdaptiveScale = PlayerPrefs.GetInt(Prefix + "adaptiveScale", 0) == 1,
+                SyncToDisplay = PlayerPrefs.GetInt(Prefix + "syncToDisplay", 0) == 1,
                 MouseSensitivity = PlayerPrefs.GetFloat(Prefix + "sensitivity", 1f),
                 InvertY = PlayerPrefs.GetInt(Prefix + "invertY", 0) == 1,
                 UiScale = PlayerPrefs.GetFloat(Prefix + "uiScale", 1f),
@@ -73,6 +76,7 @@ namespace Afterfall.Presentation
             Clamp();
             PlayerPrefs.SetString(Prefix + "quality", GraphicsQuality);
             PlayerPrefs.SetInt(Prefix + "adaptiveScale", AdaptiveScale ? 1 : 0);
+            PlayerPrefs.SetInt(Prefix + "syncToDisplay", SyncToDisplay ? 1 : 0);
             PlayerPrefs.SetFloat(Prefix + "sensitivity", MouseSensitivity);
             PlayerPrefs.SetInt(Prefix + "invertY", InvertY ? 1 : 0);
             PlayerPrefs.SetFloat(Prefix + "uiScale", UiScale);

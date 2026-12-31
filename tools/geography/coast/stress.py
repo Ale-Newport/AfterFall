@@ -16,7 +16,9 @@ def arguments():
     parser.add_argument("app", type=Path, help="path to a built macOS AFTERFALL.app")
     parser.add_argument("output", type=Path, help="new directory for captures, without an extension")
     parser.add_argument("--jobs", type=int, required=True, help="number of CPU tasks, or 0 for a control")
-    parser.add_argument("--uncapped", action="store_true", help="disable VSync and frame cap in Northbridge only")
+    pacing = parser.add_mutually_exclusive_group()
+    pacing.add_argument("--uncapped", action="store_true", help="disable VSync and frame cap in Northbridge only")
+    pacing.add_argument("--expect-vsync", action="store_true", help="check for a player with display sync enabled")
     parser.add_argument("--fixed-scale", action="store_true", help="disable adaptive resolution for this run")
     args = parser.parse_args()
     if sys.platform != "darwin" or not (args.app / "Contents/MacOS/AFTERFALL").is_file():
@@ -30,7 +32,7 @@ def arguments():
     return args
 
 
-def run(app, output, jobs, uncapped=False, fixed_scale=False):
+def run(app, output, jobs, uncapped=False, fixed_scale=False, expect_vsync=False):
     output = output.resolve()
     output.parent.mkdir(exist_ok=True, parents=True)
     log = output.with_suffix(".log")
@@ -86,7 +88,7 @@ while os.getppid() == {os.getpid()} and time.monotonic() < end:
         raise ValueError(f"{log}: unexpected worker count or resolution")
     if not set(SUSTAINED).issubset(stages):
         raise ValueError(f"{log}: missing sustained cadence samples")
-    expected = "VSync 0, target -1" if uncapped else "VSync 1, target 120"
+    expected = "VSync 0, target -1" if uncapped else f"VSync {int(expect_vsync)}, target 120"
     if fixed_scale and "Adaptive 3D scaling active False, forced fixed True" not in text:
         raise ValueError(f"{log}: missing fixed-scale control")
     if expected not in text:
@@ -96,4 +98,4 @@ while os.getppid() == {os.getpid()} and time.monotonic() < end:
 
 if __name__ == "__main__":
     options = arguments()
-    run(options.app, options.output, options.jobs, options.uncapped, options.fixed_scale)
+    run(options.app, options.output, options.jobs, options.uncapped, options.fixed_scale, options.expect_vsync)

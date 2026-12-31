@@ -29,6 +29,24 @@ namespace Afterfall.Presentation
                         metal.Cylinder(at + Vector3.down * 0.05f, at, 0.44f, 0.4f, 20);
                         glass.Cylinder(at + Vector3.down * 0.2f, at + Vector3.down * 0.05f, 0.36f, 0.41f, 20);
                     }
+                    else if ((r.Function == "hotel room" || r.Function == "front room" || r.Function == "main bedroom") &&
+                        across > 2.8f && p.FloorHeight - p.SlabThickness >= 2.74f)
+                    {
+                        // Opal glass on an antique brass drop. The rim and the
+                        // finial share the trim batch. Only the diffuser lights.
+                        Color brass = new Color(.72f, .51f, .24f);
+                        float radius = r.Function == "hotel room" ? .277f : .223f;
+                        Vector3 Below(float d) => at + Vector3.down * d;
+                        metal.Color = brass * .65f;
+                        metal.Cylinder(Below(.041f), at, .071f, .114f, 16);
+                        metal.Cylinder(Below(.195f), Below(.041f), .012f, .012f, 8);
+                        metal.Color = brass;
+                        metal.Cylinder(Below(.211f), Below(.172f), radius, radius * .86f, 20);
+                        glass.Cylinder(Below(.286f), Below(.211f), radius * .846f, radius * .975f, 20, true, false, false);
+                        glass.Cylinder(Below(.323f), Below(.286f), .045f, radius * .846f, 20, true, false, false);
+                        metal.Cylinder(Below(.333f), Below(.315f), .035f, .087f, 12);
+                        metal.Cylinder(Below(.353f), Below(.33f), .013f, .019f, 8);
+                    }
                     else if (Offices(p) || r.Name == "Shop" || p.Use == Programme.MarketHall)
                     {
                         // A strip light along the room.
@@ -36,6 +54,11 @@ namespace Afterfall.Presentation
                         Vector3 size = alongX ? new Vector3(1.26f, 0.06f, 0.3f) : new Vector3(0.3f, 0.06f, 1.26f);
                         metal.Box(at + Vector3.down * 0.03f, size);
                         glass.Box(at + Vector3.down * 0.068f, alongX ? new Vector3(1.18f, 0.03f, 0.22f) : new Vector3(0.22f, 0.03f, 1.18f));
+                        metal.Color = new Color(.53f, .56f, .57f);
+                        Vector3 along = alongX ? Vector3.right : Vector3.forward;
+                        Vector3 brace = alongX ? new Vector3(.012f, .028f, .24f) : new Vector3(.24f, .028f, .012f);
+                        for (int i = -4; i <= 4; i++)
+                            metal.Box(at + along * (i * .127f) + Vector3.down * .078f, brace);
                     }
                     else
                     {

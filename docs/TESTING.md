@@ -508,6 +508,16 @@ Check the route IDs, the nine offsets within 1 mm, the distance and floor error 
 
 The URP project version must agree with the material upgrade that Unity saved. Test mode can run the upgrader without saving it. After a URP update open a graphical copy and inspect the material and project changes together before committing. The Play Mode suite checks that the actual resource shaders are supported on the active graphics device.
 
+### Interior camera timings
+
+On a new profile High keeps the selected resolution. Existing profiles keep the switch saved in Settings. Always include `-afterfall-tour-fixed-scale` for comparisons and check the pipeline scale as well as the per-frame counters. A saved 3D resolution below 100% is still a lower baseline.
+
+The Mac player uses a 120 FPS timer by default. To compare against display synchronization, turn on **Sync to display (VSync)** in Settings. Check the value in the log after a quality change. Unity presets supply their own sync count, so the preference must be applied after selecting the preset. The Editor and other platforms keep the existing presentation timing.
+
+Add `-afterfall-tour-room-timing pan` to the interior walk command with the same seven track arguments and a fresh output directory. In this mode expect seven `Wall frame time at interior pan` lines instead of the walk and image counts in the helper. Each sample starts at the saved position and heading, settles for two seconds and turns the gameplay camera 360 degrees in twelve seconds. The survivor stays in place. The normal clock runs throughout. There is no second active camera, frame capture or JPEG encoding during measurement.
+
+Keep the game in front and run builds and the Editor separately. Verify High, the original render scale, the reported frame count at full scale, focus on every frame, the save check and the error count. Report slow frames including any wait after LateUpdate. P95 below 16.67 ms still allows missed frames. The native Northbridge cadence run below adds two twenty-second exterior samples.
+
 ### Mac Editor shutdown
 
 For a graphical session in Unity Hub, open the menu for AFTERFALL, choose [Add command line arguments](https://docs.unity.com/en-us/hub/project-manage), add [`-disableManagedDebugger`](https://docs.unity3d.com/6000.3/Documentation/Manual/EditorCommandLineArguments.html) and save. Hub stores this setting per local project path. It does not travel with a Git checkout. Remove that argument and reopen the project when attaching a C# debugger. Other projects keep their own settings.
@@ -538,6 +548,8 @@ For [CPU contention measurements](performance/BENCHMARKS.md#northbridge-under-cp
 python3 tools/geography/coast/stress.py --jobs 0 path/to/previous/AFTERFALL.app Logs/old1
 python3 tools/geography/coast/stress.py --jobs 0 path/to/current/AFTERFALL.app Logs/new1
 ```
+
+The stress script expects VSync 0 and target 120 by default. Add `--expect-vsync` when testing a previous player with VSync 1 or after enabling display sync in Settings. This verifies the actual setting and leaves it unchanged. Keep it the same across pairs when comparing rendering changes.
 
 For a full-resolution control of the same adaptive Mac build, pass `--fixed-scale`. This applies only to the tour. Check the activation line and the 3D scale counts for each observation. The High preset can adjust the internal 3D resolution independently of the output window. The Settings toggle controls normal play.
 

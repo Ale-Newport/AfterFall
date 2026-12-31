@@ -112,6 +112,26 @@ namespace Afterfall.Presentation
                     Papers(-.437f, .75f, -.083f);
                     Rim(dye, .51f, .75f, -.189f, .052f, .055f, .117f);
                     for (int i = -1; i < 2; i++) Part(Wood, i == 0 ? Rust : Paper, .51f + i * .02f, .904f, -.19f, .011f, .134f + .035f * i, .011f);
+                    // Workstation, mouse and the slack of the cable behind the
+                    // monitor. The tower sits in a cradle inside the desk legs.
+                    Part(Steel, Ink, .462f, .289f, -.04f, .201f, .434f, .454f, 0, .009f);
+                    Part(Trim, Color.gray, .46f, .063f, -.04f, .275f, .021f, .492f);
+                    Part(Trim, Color.gray, .58f, .351f, -.04f, .017f, .57f, .32f);
+                    Part(Steel, Ink, .462f, .394f, .191f, .159f, .047f, .016f);
+                    for (int line = 0; line < 6; line++)
+                        Part(Trim, Color.gray, .462f, .139f + line * .022f, .19f, .145f, .008f, .007f);
+                    Part(Linen, Ink, .415f, .753f, .083f, .216f, .005f, .224f);
+                    MeshBuilder mouse = kit[Steel];
+                    mouse.Color = new Color(.58f, .62f, .66f);
+                    mouse.Sphere(o + turn * new Vector3(.419f, .764f, .074f), new Vector3(.036f, .022f, .036f), 1);
+                    Part(Steel, Color.gray, .419f, .768f, .096f, .066f, .029f, .074f, 0, .014f);
+                    mouse.Color = Ink;
+                    Vector3 Wire(float x, float y, float z) => o + turn * new Vector3(x, y, z);
+                    MeshFactory.Tube(mouse, new[]
+                    {
+                        Wire(.419f, .768f, .056f), Wire(.419f, .759f, -.058f), Wire(.367f, .761f, -.18f),
+                        Wire(.233f, .762f, -.221f), Wire(.145f, .766f, -.264f), Wire(.064f, .85f, -.217f)
+                    }, .004f, 5);
                     break;
                 case "sideboard":
                     Part(Porcelain, Paper, .35f, .97f, -.096f, .231f, .288f, .012f);

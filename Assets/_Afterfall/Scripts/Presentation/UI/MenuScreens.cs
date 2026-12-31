@@ -119,6 +119,10 @@ namespace Afterfall.Presentation.UI
             NewGameScreen.FollowKeyboard(Root, () => _body);
             var quality = _body.Put(new DropdownField("Graphics quality", new List<string>(QualitySettings.names), QualitySettings.GetQualityLevel()));
             quality.RegisterValueChangedCallback(e => { s.GraphicsQuality = e.newValue; Apply(); });
+#if UNITY_STANDALONE_OSX && !UNITY_EDITOR
+            var sync = _body.Put(new Toggle("Sync to display (VSync). Off uses a 120 FPS limit.") { value = s.SyncToDisplay });
+            sync.RegisterValueChangedCallback(e => { s.SyncToDisplay = e.newValue; Apply(); });
+#endif
 #if AFTERFALL_URP && UNITY_STANDALONE_OSX && !UNITY_EDITOR
             var adaptive = _body.Put(new Toggle("Lower the 3D resolution when the graphics card is busy (High quality)") { value = s.AdaptiveScale });
             adaptive.RegisterValueChangedCallback(e => { s.AdaptiveScale = e.newValue; Apply(); });

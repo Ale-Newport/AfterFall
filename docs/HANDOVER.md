@@ -12,6 +12,13 @@ Take AFTERFALL as far as it will go: production quality in the spirit of a big o
 2. The newest section of [PROGRESS.md](PROGRESS.md), then [ARCHITECTURE.md](ARCHITECTURE.md) and [TESTING.md](TESTING.md).
 3. `.claude/handover/` in the main checkout (kept out of git): the findings, tasks, reports and tools this page names.
 
+## December 31 · Frame pacing and furniture
+
+- [x] Batch small static casters per storey, preserve the window meshes and compare the combined indices and normals. Check the fit of bedding, curtain hems and kitchen cutouts and the effect of resting doors on their child transforms.
+- [x] Add a real-time [camera rotation](TESTING.md#interior-camera-timings) to the same fourteen rooms. Separate those timings from the 30 Hz recordings.
+- [x] Replayed the signed universal ZIP with the Editor closed at 100% scale. Recorded all [frame budgets](performance/BENCHMARKS.md#december-31-2026--interior-frame-times-on-metal), including loss of focus and misses. All fourteen focused room rotations had p99 below 16.67 ms. Isolated frames still exceeded it. Retest the first office and night settlement under load when changing the render path.
+- [x] The local `Builds/Hearth/` contains the Mac ZIP, the before and after viewer, its 84 frames, the film and reports. The Mac player starts with a 120 FPS timer. Display sync and adaptive resolution are independent player settings. Check the actual settings before comparing against an older build.
+
 ## December 31 · Furnished interiors
 
 - [x] Used the existing room, household and floor data to select and fit surface details, civic landmarks and guides based on the actual plan. The [survey](world/COVERAGE.md#interior-wall-survey-december-31) separates generated reservations from the player sample.

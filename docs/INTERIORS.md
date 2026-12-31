@@ -12,6 +12,20 @@ The household in the plan chooses among plants, cycling tools, books, records, c
 
 In the public rooms, a water drive, a library reading lamp and the compass in a town hall give each use different landmarks. A shop's price strips sit on the metal lips of the existing searchable shelves. The reach space behind the front of the 92 cm shelf remains clear.
 
+### Furniture and fabric
+
+The double bed owns its cover and both pillows. The top sheet turns back under the pillows. Cloth drops over the two sides of the mattress, with deeper folds toward the hem. A woven runner follows those folds. Moving or removing a bed takes the whole stack with it. The same two-sided cushion mesh fits a pillow, an armchair or a loose cushion against a sofa back.
+
+The curtains take their span and dye from the existing window rules. A continuous pleated panel draws in toward the jamb at the tie. A flat lining meets the weighted hem on the street side. Changing a curtain still uses the original window key. The shade on a bedside lamp uses the room's existing power and light map. The larger pendant hangs only where there is headroom.
+
+Kitchen units have a recessed toe kick, inset panels and handles on mounting posts. A cutout in the worktop surrounds a basin with a strainer, a curved faucet and a drainboard. The desk holds the computer in a cradle between its legs. All these pieces travel with their original owners and introduce no pickups, colliders or saved entities.
+
+### Rendering a storey
+
+The floor worker combines dyes of the same triplanar material in linear color space. Smoothness, metal content, UV data, facade looks, glass and editable pane ranges stay separate. Vertex alpha retains the original ambient occlusion. Small opaque groups share a second mesh containing only full precision positions, normals and indices for the shadow pass. That pass uses normals for bias. The source renderers then participate only in the visible passes. A floor with fewer than three eligible groups keeps its original casters. The batch is bounded to 32,768 vertices and leaves groups larger than 4,096 vertices individually cullable.
+
+The worker prepares the buffers. The main thread uploads them within the existing floor construction budget. `StreamedMeshes` owns the extra mesh and releases it on replacement or eviction. A Play Mode test walks the whole index stream, positions and normals against the original groups and verifies that breaking glass cannot leave a shadow behind in that batch.
+
 ### Design references
 
 - [ProcTHOR](https://github.com/allenai/procthor/blob/main/procthor/generation/small_objects.py) uses compatible receptacles and limits for small objects. Here a recipe book, a reading lamp and a table runner each have a specific supporting surface.
