@@ -148,7 +148,7 @@ git clone https://github.com/Ale-Newport/AfterFall.git && cd AfterFall && ./tool
 
 `setup-dev.sh` enables Git LFS for this repository only and installs the commit-msg hook.
 
-1. Open the folder in Unity Hub (**Add project from disk**) using Unity 6000.3.28f1. For a Mac session without a C# debugger listener, double-click [open-mac-editor.command](tools/open-mac-editor.command). It checks the full Editor log on exit. Use Hub when attaching a debugger.
+1. Open the folder in Unity Hub (**Add project from disk**) using Unity 6000.3.28f1. For a Mac session without a C# debugger listener, set [the project's Hub launch argument](docs/TESTING.md#mac-editor-shutdown) or double-click [open-mac-editor.command](tools/open-mac-editor.command). The latter checks the full Editor log on exit.
 2. On first import, the editor opens `Assets/_Afterfall/Scenes/Main.unity` and validates the content files.
 3. Press **Play**, or use **AFTERFALL → Play Main Scene** (⌘⇧P / Ctrl+Shift+P).
 4. Choose **New Game**, pick a difficulty and start.

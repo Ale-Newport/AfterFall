@@ -1,5 +1,11 @@
 # Reconstruction benchmarks
 
+## December 31, 2026 · Metal compilation and Hub
+
+Apple M2 Max, macOS 27.2.1, Unity 6000.3.28f1. Compared the six-worker IL2CPP build with the previous two six-worker logs. Metal reported 13 warnings in street lighting, four in wall reflections, two in car lighting, one in the character rim and four in Effekseer flipbook indexing. The new build compiled the changed shaders locally and logged zero shader warnings in 853 seconds. Both branches of the separate shader check passed across 108 pass and keyword combinations. A signed frame offset comparison covered 262,272 combinations with 1 to 128 columns. Verified the universal app signature and the absence of the Editor plug-in.
+
+The previous graphical run with a listener enabled had one debugger socket warning at shutdown. Opened an isolated copy through Unity Hub on the Mac with the project launch argument set. Confirmed `-useHub`, `-hubIPC` and `-disableManagedDebugger` in the Editor log. Main.unity loaded, all four ordered state changes ran, Mono cleaned up and the process exited with zero debugger and thread notices. Removed the test registration and verified the launch argument for the main checkout independently. This setting stays on the Mac.
+
 ## December 31, 2026 · Mac Editor shutdown
 
 Apple M2 Max, macOS 27.2.1, Unity 6000.3.28f1, arm64, Metal. Counted `may have been prematurely finalized` in the complete Editor logs after process exit. The first five rows compare independent empty projects from [the shutdown check](../TESTING.md#mac-editor-shutdown). The last three compare the December 30 AFTERFALL logs with the same tests and build settings on this Mac.

@@ -95,13 +95,17 @@ Shader "Afterfall/Character"
                 half3 ray = reflect(-inputData.viewDirectionWS, inputData.normalWS);
                 half grazing = Pow4(1.0h - saturate(dot(inputData.normalWS, inputData.viewDirectionWS)));
                 half level = smoothstep(0.02h, 0.12h, grazing) * smoothstep(0.45h, 0.0h, ray.y);
+                half3 rim = half3(0.0h, 0.0h, 0.0h);
                 UNITY_BRANCH
-                if (level <= 0.0h) return half3(0.0h, 0.0h, 0.0h);
-                BRDFData brdfData;
-                InitializeBRDFData(surfaceData, brdfData);
-                half3 sky = GlossyEnvironmentReflection(ray, inputData.positionWS, brdfData.perceptualRoughness, 1.0h, inputData.normalizedScreenSpaceUV);
-                half open = CreateAmbientOcclusionFactor(inputData, surfaceData).indirectAmbientOcclusion;
-                return max(0.0h, sky - inputData.bakedGI * 0.35h) * EnvironmentBRDFSpecular(brdfData, grazing) * (level * open);
+                if (level > 0.0h)
+                {
+                    BRDFData brdfData;
+                    InitializeBRDFData(surfaceData, brdfData);
+                    half3 sky = GlossyEnvironmentReflection(ray, inputData.positionWS, brdfData.perceptualRoughness, 1.0h, inputData.normalizedScreenSpaceUV);
+                    half open = CreateAmbientOcclusionFactor(inputData, surfaceData).indirectAmbientOcclusion;
+                    rim = max(0.0h, sky - inputData.bakedGI * 0.35h) * EnvironmentBRDFSpecular(brdfData, grazing) * (level * open);
+                }
+                return rim;
             }
 
             void CharacterFragment(Varyings input, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC, out half4 outColor : SV_Target0

@@ -10,9 +10,13 @@
 // What the lamps and shops of the street throw on the ground here.
 half3 CarStreet(float3 positionWS)
 {
+    half3 street = half3(0.0h, 0.0h, 0.0h);
     UNITY_BRANCH
-    if (_AfterfallStreetBurning.x <= 0.0 || _AfterfallStreetArea.w <= 0.0) return half3(0.0h, 0.0h, 0.0h);
-    return AfterfallStreetAt(positionWS.xz + _AfterfallOrigin.xz).rgb * AfterfallMains(positionWS);
+    if (_AfterfallStreetBurning.x > 0.0 && _AfterfallStreetArea.w > 0.0)
+    {
+        street = AfterfallStreetAt(positionWS.xz + _AfterfallOrigin.xz).rgb * AfterfallMains(positionWS);
+    }
+    return street;
 }
 
 // The street a car stands on, as its lower half mirrors it. above: the light that falls on it from the sky and the lamps. steep: how far down the ray looks; close by lies the car's own shade.

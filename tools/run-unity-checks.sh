@@ -128,6 +128,10 @@ while [ ${#steps[@]} -gt 0 ]; do
         || { echo "build: FAILED, see $OUT/build.log"; exit 1; }
       if [[ "$(uname -s)" == Darwin ]]; then
         tools/mac-editor/check-log.sh "$OUT/build.log" || exit 1
+        if grep -F 'Shader warning in ' "$OUT/build.log"; then
+          echo "build: shader warnings in $OUT/build.log" >&2
+          exit 1
+        fi
       fi
       echo "build: $APP" ;;
     tour) run_tour tour || status=1 ;;

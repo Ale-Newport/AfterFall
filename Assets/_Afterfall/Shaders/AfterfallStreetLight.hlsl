@@ -66,26 +66,33 @@ half3 AfterfallBlazeLight(float3 positionWS, half3 faceWS, half3 normalWS)
 half3 AfterfallStreetLight(float3 positionWS, half3 faceWS, half3 normalWS, out half sky)
 {
     sky = 1.0h;
-    half3 fire = half3(0.0h, 0.0h, 0.0h);
+    half3 result = half3(0.0h, 0.0h, 0.0h);
     UNITY_BRANCH
-    if (_AfterfallBlazeCount > 0.0) fire = AfterfallBlazeLight(positionWS, faceWS, normalWS);
+    if (_AfterfallBlazeCount > 0.0) result = AfterfallBlazeLight(positionWS, faceWS, normalWS);
     UNITY_BRANCH
-    if (_AfterfallStreetBurning.x <= 0.0 || _AfterfallStreetArea.w <= 0.0) return fire;
-    // A little off the wall: its own cell belongs to the building.
-    float2 world = positionWS.xz + _AfterfallOrigin.xz + faceWS.xz * 1.3;
-    float2 uv = (world - _AfterfallStreetArea.xy) * _AfterfallStreetArea.z;
-    UNITY_BRANCH
-    if (any(uv <= 0.0) || any(uv >= 1.0)) return fire;
-    float4 from = SAMPLE_TEXTURE2D_LOD(_AfterfallStreetFrom, sampler_LinearClamp, uv, 0);
-    float height = positionWS.y - from.z;
-    sky = lerp(1.0h, (half)lerp(from.w, 1.0, saturate((height - 2.0) * 0.07)), AfterfallStreetEdge(uv) * (half)(_AfterfallStreetArea.w * saturate(_AfterfallStreetBurning.x)));
-    half4 light = AfterfallStreetAt(world);
-    UNITY_BRANCH
-    if (light.a < 0.0005h) return fire;
-    // Lamps hang at six metres and look down: above them it dies away along the wall.
-    half up = (half)(height < 4.0 ? 1.0 : exp(-(height - 4.0) * (height - 4.0) * 0.012));
-    half side = 0.52h + 0.34h * normalWS.y + 0.52h * dot((half2)from.xy, normalWS.xz);
-    return fire + light.rgb * (max(side, 0.1h) * up * AfterfallMains(positionWS));
+    if (_AfterfallStreetBurning.x > 0.0 && _AfterfallStreetArea.w > 0.0)
+    {
+        // A little off the wall: its own cell belongs to the building.
+        float2 world = positionWS.xz + _AfterfallOrigin.xz + faceWS.xz * 1.3;
+        float2 uv = (world - _AfterfallStreetArea.xy) * _AfterfallStreetArea.z;
+        UNITY_BRANCH
+        if (all(uv > 0.0) && all(uv < 1.0))
+        {
+            float4 from = SAMPLE_TEXTURE2D_LOD(_AfterfallStreetFrom, sampler_LinearClamp, uv, 0);
+            float height = positionWS.y - from.z;
+            sky = lerp(1.0h, (half)lerp(from.w, 1.0, saturate((height - 2.0) * 0.07)), AfterfallStreetEdge(uv) * (half)(_AfterfallStreetArea.w * saturate(_AfterfallStreetBurning.x)));
+            half4 light = AfterfallStreetAt(world);
+            UNITY_BRANCH
+            if (light.a >= 0.0005h)
+            {
+                // Lamps hang at six metres and look down: above them it dies away along the wall.
+                half up = (half)(height < 4.0 ? 1.0 : exp(-(height - 4.0) * (height - 4.0) * 0.012));
+                half side = 0.52h + 0.34h * normalWS.y + 0.52h * dot((half2)from.xy, normalWS.xz);
+                result += light.rgb * (max(side, 0.1h) * up * AfterfallMains(positionWS));
+            }
+        }
+    }
+    return result;
 }
 
 half3 AfterfallStreetLight(float3 positionWS, half3 faceWS, half3 normalWS)

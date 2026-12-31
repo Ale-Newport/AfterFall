@@ -1,5 +1,11 @@
 # Progress log
 
+## December 31, 2026 · Metal and Unity Hub
+
+- Made the light contributions explicit on every shader branch and used unsigned atlas coordinates in Effekseer. All 108 shader pass and variant checks passed. The signed universal build had zero shader warnings. The Mac build command now rejects new ones. See [measurements](performance/BENCHMARKS.md#december-31-2026--metal-compilation-and-hub).
+- Verified a graphical launch through Unity Hub, both Play Mode transitions in Main.unity and shutdown without the debugger socket warning. Hub stores that setting locally for each path. The [instructions](TESTING.md#mac-editor-shutdown) also cover attaching a debugger again.
+- GitHub marked [Dependabot alert 1](https://github.com/Ale-Newport/AfterFall/security/dependabot/1) fixed after `eefe13a4`. Zero open alerts on recheck.
+
 ## December 31, 2026 · Reproducible coastal terrain
 
 - Removed the dependency covered by [GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) from the offline coast compiler. Replaced its four image masks with NumPy grids. In a fresh Python 3.12 environment without Pillow, the Coast, Northbridge and Hillside C# packets all matched the committed files byte for byte. No terrain, placement or saved entity changed.

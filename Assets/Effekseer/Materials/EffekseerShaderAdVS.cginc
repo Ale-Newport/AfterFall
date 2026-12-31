@@ -78,32 +78,27 @@ float2 GetFlipbookOneSizeUV(float DivideX, float DivideY)
 	return (float2(1.0, 1.0) / float2(DivideX, DivideY));
 }
 
+// Use unsigned atlas arithmetic. Restore the sign for negative frame offsets.
+float2 FlipbookCell(float index, float divideX)
+{
+#ifdef __OPENGL2__
+    return float2(IntMod(index, divideX), int(index) / int(divideX));
+#else
+    uint columns = max(1u, uint(divideX));
+    uint frame = uint(abs(index));
+    return sign(index) * float2(frame % columns, frame / columns);
+#endif
+}
+
 float2 GetFlipbookOriginUV(float2 FlipbookUV, float FlipbookIndex, float DivideX, float2 flipbookOneSize, float2 flipbookOffset)
 {
-	float2 DivideIndex;
-
-#ifdef __OPENGL2__
-	DivideIndex.x = IntMod(FlipbookIndex, DivideX);
-#else
-	DivideIndex.x = int(FlipbookIndex) % int(DivideX);
-#endif
-	DivideIndex.y = int(FlipbookIndex) / int(DivideX);
-
-	float2 UVOffset = DivideIndex * flipbookOneSize + flipbookOffset;
-	return FlipbookUV - UVOffset;
+    float2 UVOffset = FlipbookCell(FlipbookIndex, DivideX) * flipbookOneSize + flipbookOffset;
+    return FlipbookUV - UVOffset;
 }
 
 float2 GetFlipbookUVForIndex(float2 OriginUV, float Index, float DivideX, float2 flipbookOneSize, float2 flipbookOffset)
 {
-	float2 DivideIndex;
-#ifdef __OPENGL2__
-	DivideIndex.x = IntMod(Index, DivideX);
-#else
-	DivideIndex.x = int(Index) % int(DivideX);
-#endif
-	DivideIndex.y = int(Index) / int(DivideX);
-
-	return OriginUV + DivideIndex * flipbookOneSize + flipbookOffset;
+    return OriginUV + FlipbookCell(Index, DivideX) * flipbookOneSize + flipbookOffset;
 }
 
 void ApplyFlipbookVS(inout float flipbookRate, inout float2 flipbookUV, float4 flipbookParameter1, float4 flipbookParameter2, float flipbookIndex, float2 uv, float2 uvInversed)

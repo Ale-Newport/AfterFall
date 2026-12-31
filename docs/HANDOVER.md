@@ -14,8 +14,9 @@ Take AFTERFALL as far as it will go: production quality in the spirit of a big o
 
 ## December 31 · Mac Editor shutdown
 
+- [x] Cleared all 24 Metal compiler warnings, enabled the debugger launch option for AFTERFALL on this Mac and verified an actual Hub launch on a test copy. For a new checkout use [the Hub instructions](TESTING.md#mac-editor-shutdown). GitHub marked Dependabot alert 1 fixed on the dependency change.
 - [x] Traced and fixed the Mono thread notices in the pinned Apple silicon Editor. The two suites, two six-worker builds and two graphical cycles through Main.unity finished with zero notices. The local raw logs and counts are under `Builds/EditorExit/reports/`. See [the controls](performance/BENCHMARKS.md#december-31-2026--mac-editor-shutdown).
-- [x] Verified the [graphical launcher and debugger behavior](TESTING.md#mac-editor-shutdown). The project launcher leaves the C# debugger listener off for that session. Standard Hub launches retain debugger support and can log a separate socket message on exit. Recheck the native plug-in against Mono before a Unity upgrade.
+- [x] Verified the [graphical launcher and debugger behavior](TESTING.md#mac-editor-shutdown). The project launcher leaves the C# debugger listener off for that session. Recheck the native plug-in against Mono before a Unity upgrade.
 
 ## December 30 · Silo and macOS player
 

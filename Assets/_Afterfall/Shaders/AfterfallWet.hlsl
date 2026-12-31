@@ -95,9 +95,13 @@ half AfterfallSkyInMirror(float3 positionWS, float3 ray, int halvings, out float
 // Which of them are lit nobody knows here, so none is drawn: only the picture of the frame before shows real ones.
 half3 AfterfallLampsOnWall(float3 wallWS, half3 facing)
 {
+    half3 lamps = half3(0.0h, 0.0h, 0.0h);
     UNITY_BRANCH
-    if (_AfterfallCity.x <= 0.0) return half3(0.0h, 0.0h, 0.0h);
-    return AfterfallStreetLight(wallWS, facing, facing) * 0.5h + half3(1.0h, 0.64h, 0.36h) * (0.1h * _AfterfallCity.x * _AfterfallCity.w * AfterfallMains(wallWS));
+    if (_AfterfallCity.x > 0.0)
+    {
+        lamps = AfterfallStreetLight(wallWS, facing, facing) * 0.5h + half3(1.0h, 0.64h, 0.36h) * (0.1h * _AfterfallCity.x * _AfterfallCity.w * AfterfallMains(wallWS));
+    }
+    return lamps;
 }
 
 // The light a plastered wall sends back, whichever way it faces, by day with rows of dark windows. at: a point on it, its height
