@@ -1,5 +1,76 @@
 # Reconstruction benchmarks
 
+## January 1, 2027 · Weaver Library and a shared GPU
+
+Apple M2 Max, macOS 27.2.1, Unity 6000.3.28f1. The universal IL2CPP ZIP had SHA-256 `0aaa042d92f2c9621032b4cb4548b44ffe40c5145347eb1ab4009fa14c5a3eb4`. I extracted it, verified the signature and ran the arm64 slice with Metal. High kept the full render scale, SMAA, soft shadows, 120 m shadow distance, three cascades and a 2,048 atlas. Neither optional adaptive scaling nor VSync was enabled.
+
+### What changed
+
+The player puts a single non-spinning, high-precision wait at the frame deadline. In a separate alternating test of 500 waits per method on this Mac, requesting 5 ms with nanosleep took 6.26 ms at the median and 6.32 ms at p95. A one-shot nanosecond kernel event with minimum coalescing took 5.03 and 5.23 ms. Delays still occurred with both. The player discards a queue after interruption, retries with a fresh one and falls back to the previous sleep on persistent failure. It never adds another wait to the same frame. Under repeated pressure (two work intervals over 12.5 ms in eight), the next deadline uses 80 FPS for at least 40 frames to leave room for competing work. Otherwise the limit is 120. It measures work without counting its own wait. Display sync and uncapped runs bypass this policy.
+
+Short light rays entirely inside the first shadow sphere use that transform directly. Rays near the boundary retain per-sample cascade selection. The bilateral light filters factor out one division. The contact pass reuses the symmetric screen offset and inverse lengths. Sample counts, buffer formats, texture sizes and shadow distances are unchanged.
+
+### Measurement conditions
+
+The [stress runner](../TESTING.md#sharing-the-mac-gpu) ran six CPU tasks and a second Metal process drawing a 1920 × 1080 pass with 128 iterations per pixel at up to 60 Hz unless specified otherwise. The helper's completed passes and GPU intervals are recorded separately. The Mac was in use. Different foreground workloads and GPU scheduling prevent attributing differences between runs to a single change. I used a background launch with the window hidden. The original 87 ms observation was in a foreground run without the synthetic GPU load. Unity can report focus even when macOS has another app in front. The observations here are elapsed Update intervals. They cannot verify which frames reached the display.
+
+Every 12-second turn used the same seed and camera track as the previous player. The one-minute test visits the same five rooms first and then makes five continuous turns in Weaver Library. No images are encoded in the timed windows. Every individual interval above 1/60 s counts as late. The longest 60 is the maximum elapsed time for any 60 successive intervals in one window, including stalls. More than 1,000 ms fails the sustained 60 FPS check even if the overall mean passes.
+
+### Release measurements
+
+07 and 08 are seeds 20261107 and 20261108 at 1600 × 900. The heavier peer used 320 iterations. The CPU controls kept the six tasks and omitted the peer. The general tour used neither. The table gives the lowest scene average, highest percentiles and worst individual interval per run. At 80 counts intervals at the temporary lower limit. Peer Hz covers each complete run, including launch. The 42 fixed-step walks are separate.
+
+| Run | Windows | Min FPS | Max p95 ms | Max p99 ms | Peak ms | Late / total | Over 50 ms | Slowest 60 ms | At 80 | Peer Hz |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 07 day | 7 | 119 | 9.0 | 12.2 | 33.5 | 2 / 10,056 | 0 | 574.17 | 12 | 57.0 |
+| 08 day | 7 | 120 | 9.6 | 9.8 | 18.3 | 1 / 10,071 | 0 | 517.08 | 0 | 59.7 |
+| 07 night | 7 | 120 | 9.2 | 10.5 | 13.7 | 0 / 10,069 | 0 | 511.04 | 0 | 59.4 |
+| 08 night | 7 | 113 | 12.2 | 13.7 | 103.5 | 8 / 9,990 | 3 | 867.68 | 90 | 58.6 |
+| 08 night repeat | 7 | 118 | 9.6 | 12.6 | 38.4 | 3 / 10,049 | 0 | 651.11 | 34 | 58.7 |
+| 08 day, extended library | 7 | 102 | 13.5 | 20.4 | 53.4 | 19 / 15,610 | 1 | 852.15 | 344 | 56.3 |
+| Streets | 5 | 108 | 12.8 | 21.3 | 42.6 | 39 / 6,000 | 0 | 1197.14 | 334 | 57.6 |
+| Streets at fixed limit | 5 | 114 | 9.9 | 24.7 | 49.3 | 60 / 6,104 | 0 | 1229.95 | 0 | 58.7 |
+| Streets repeat | 5 | 110 | 12.6 | 17.2 | 57.9 | 12 / 6,101 | 1 | 873.99 | 192 | 55.3 |
+| 08 day, CPU tasks only | 7 | 117 | 10.2 | 13.7 | 62.0 | 13 / 9,990 | 1 | 770.26 | 101 | – |
+| 08 day, CPU tasks and extended library | 7 | 120 | 9.6 | 9.8 | 12.1 | 0 / 15,837 | 0 | 506.29 | 0 | – |
+| 08 day, heavier peer | 7 | 118 | 9.6 | 12.7 | 21.7 | 1 / 10,048 | 0 | 706.21 | 45 | 57.1 |
+| General tour | 9 | 120 | 9.1 | 9.2 | 9.7 | 0 / 3,717 | 0 | 501.06 | 0 | – |
+
+At the normal gameplay settings, 98 of 117,538 intervals exceeded 1/60 s across 82 windows. Of those windows, 81 sustained 60 FPS by the rolling measure, and 67 met every single deadline. Only the sustained market failed the rolling check. Including the fixed-limit control, 158 of 123,642 intervals were late and two windows fell below sustained 60. The combined counts give the longer samples more weight. No release run had a frontmost sample in the separate once-per-second macOS application check.
+
+### Investigation
+
+On the previous player, a 320-iteration peer plus other GPU clients coincided with 55 FPS in the house and 67 FPS in the flat. Focus changed during that run. A preliminary player with the more precise timer still recorded a 65.23 ms frame with 61.72 ms before the timer and no requested sleep. In a later fixed-limit control at 128 iterations, 78.29 of an 81.55 ms interval also elapsed before the timer. That control revealed that one interrupted wait could disable precise timing for the rest of the session. The final player recovers from isolated interruptions. A separate experiment with Metal Display Link made no progress to the first menu capture in the background. It remains disabled. Runs with an attached sampler, mixed focus or an incomplete tour are excluded from the release table.
+
+On the release player, the library's five turns took 7,197 intervals with p99 9.7 ms, a 15.50 ms maximum and no misses. The slowest 60 took 509.03 ms. The separate single turn in that room peaked at 10.0 ms. On the approach to the extended test the office missed 18 intervals. The worst took 53.38 ms, including 1.14 ms waiting on a requested 1.11 ms and 44.12 ms between release and Update. In that window the GPU peak reached 49.90 ms and the separate render process also slowed down. GPU samples are asynchronous. This does not identify the cause of the historical 87 ms gap or establish a bound for an arbitrary competing workload.
+
+I also repeated the original six CPU tasks without the extra Metal process. The 12-second library turn had one 62.02 ms outlier in 1,433 intervals. Of this, 35.50 ms fell between Update and LateUpdate, 2.42 ms in the engine tail, 22.43 ms between loops and 1.66 ms after the timer. No sleep was requested and no collection occurred. Scenery peaked at 1.48 ms. The one-minute system load average exceeded 80. This is elapsed time and cannot distinguish active work from time off the processor. With the heavier 320-iteration peer the library peaked at 10.38 ms. Only one interval missed the deadline in that entire group, in the house.
+
+I replayed the six-task control with five continuous rotations at the library. All 15,837 intervals in that replay finished on time. The 7,199 library frames peaked at 12.10 ms, including two collections during the minute. The 62.02 ms spike did not repeat on the same approach or camera path. The two extended library tests together covered 14,396 intervals without a miss. The shorter control remains a failed frame-budget test.
+
+The worst night hotel interval on seed 20261108 took 103.47 ms. The timer waited 4.89 ms on a 4.87 ms request. The next 96.00 ms came between the timer return and Update. Across that window no collection occurred, scenery peaked at 1.98 ms and the GPU peak was 25.67 ms. I replayed the whole group. The hotel then peaked at 38.42 ms, with 30.77 ms between Update and LateUpdate. Both intervals are late, in different phases of the loop.
+
+### Streets at 1920 × 1080
+
+The street route covers a front room in Gullhaven, four seconds on the avenue, another 20 on the avenue, four in the market and another 20 in the market. These three runs used the same six workers, 128-step peer, settings and route. The middle run disabled the temporary 80 FPS limit. The desktop workload varied throughout.
+
+| 20-second window | Frames | p99 ms | Peak ms | Late | Slowest 60 ms |
+|---|---:|---:|---:|---:|---:|
+| Avenue, first run | 2,399 | 9.0 | 14.48 | 0 | 507.70 |
+| Market, first run | 2,164 | 21.3 | 42.62 | 39 | 1197.14 |
+| Avenue, fixed limit | 2,307 | 21.5 | 49.26 | 44 | 1229.95 |
+| Market, fixed limit | 2,381 | 10.7 | 25.69 | 6 | 626.15 |
+| Avenue, repeat | 2,304 | 13.2 | 57.93 | 7 | 873.99 |
+| Market, repeat | 2,396 | 10.5 | 13.55 | 0 | 523.28 |
+
+The first market run missed sustained 60 despite an average of 108 FPS. A 1,197.14 ms group corresponds to 50.1 FPS. The peak interval took 42.62 ms, including 34.37 ms after the timer, with no sleep requested. GPU time peaked at 67.69 ms. During this scene the aggregate Metal time for other clients rose from roughly 600 to 1,335 ms in two-second samples. The fixed-limit run also fell short on the avenue, at 48.8 FPS over its slowest 60. When I repeated the normal run the market had zero misses, and 53.81 ms of the worst avenue interval elapsed during the engine tail. The wall clock includes all these stalls. The counts do not establish that one pacing mode always wins.
+
+### General tour and visual check
+
+In the ordinary 159-capture tour, High ran at full resolution without a forced scale. All nine timed stages stayed within budget, including rain and night at the settlement. The longest 60 took 501.06 ms. The silo ladder had a maximum grip error of 0.06 mm over 1,797 frames. The player reported zero errors, no Mono finalization notices and no changes to the save folder.
+
+The 42 recorded interior walks used the same two Kessel Coast seeds, camera coordinates, starting points and destinations as `0a6b189c`. All logged distances and floor errors matched. These recordings run at a fixed simulation step for visual comparison. The player created 2,016 images and left the normal saves untouched.
+
 ## January 1, 2027 · Night and load on Metal
 
 Apple M2 Max, macOS 27.2.1, Unity 6000.3.28f1. I extracted the signed universal IL2CPP player from the ZIP with SHA-256 `4b0959f1d82e23c407568cc74a2ef53800417bd4a8f7414427a7e857cd18afb5`. It ran on arm64 with the Editor closed. High kept a 1.0 render scale, soft main shadows, three cascades, a 2,048 atlas and 120 m shadow distance. All measurements below use VSync 0 and a limit of 120. Late means more than 1/60 s from one Update to the next, including waits.

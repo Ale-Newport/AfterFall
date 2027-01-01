@@ -22,6 +22,12 @@ Kitchen units have a recessed toe kick, inset panels and handles on mounting pos
 
 ### Furniture details at eye level
 
+The reading desks share a folded page profile with the recipe book and the open volume on the coffee table. Three sections run from the gutter to each fore-edge. The printed strokes follow the page slope, and the ribbon drops past the binding. The opposite seat has a stack with cloth covers and recessed leaves. The library version carries a brass cradle, curved green reflector and a pull chain. Its diffuser belongs to the existing powered lamp batch. Only the glass lights up. The cup and its handle use the dining set's profile. The cup, coaster, books and desk fittings disappear with their owner.
+
+The library shelves have raised spines, recessed ends and gilt bands inside their original wall reservation. A smaller gap can hold a stopped clock in civic rooms, offices, shops and kitchens. The case and dial must clear the same openings, signs and cabinets as the other displays. The hands are fixed by the room scheme. They do not tell simulation time.
+
+Library and town hall suites with enough headroom suspend opal bowls from three stays at the existing light positions. The shades keep their room's hours. Kitchen prep counters have graduated jars with a contrasting glaze and turned wooden lids. These details use existing floor material groups and add no colliders, items or saved state.
+
 The dining set uses the table's rotation, including the near and far place settings. The fork follows the diner's left hand. A stripe of the household glaze runs around the plate and across the napkin. The ceramic profile turns inward at the lip of each cup. A swept handle leaves real space for the fingers. Open chairs have splayed legs, stretchers and a fan of spindles. Upholstered versions leave the spindles out behind the pad.
 
 The desk has a three-drawer pedestal with label holders opposite the computer cradle. Twin arms connect the base of a task lamp to a tilted enamel shade. The inside has its own surface. The lamp is an unpowered desk accessory. The shower rail carries seven rings through a striped, double-sided curtain. Its hem spreads below the hooks and leaves the other side open. The washroom fixtures use an oval profile with a separate seat, cistern and flush button.

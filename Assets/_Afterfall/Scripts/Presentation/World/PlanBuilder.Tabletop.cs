@@ -170,17 +170,7 @@ namespace Afterfall.Presentation
                     }
                     if (d.Kind == "prep")
                     {
-                        // An open recipe book, a bookmark and a crock of wooden spoons.
-                        Part(Linen, Rust, .34f, .959f, 0, .39f, .02f, .285f);
-                        for (int s = -1; s <= 1; s += 2)
-                        {
-                            float u = .34f + s * .092f;
-                            Part(Porcelain, Paper, u, .981f, 0, .178f, .024f, .271f);
-                            for (int row = 0; row < 5; row++)
-                                Part(Porcelain, row == 0 ? dye : Ink, u, .995f, row * .042f - .094f,
-                                    row == 4 ? .079f : .123f, .004f, row == 0 ? .032f : .008f);
-                        }
-                        Part(Linen, Rust, .34f, .993f, .098f, .013f, .006f, .151f);
+                        OpenBook(kit, o + turn * new Vector3(.34f, .949f, 0), turn, id);
                         Rim(dye, .751f, .915f, -.071f, .074f, .085f, .208f);
                         for (int j = -1; j <= 1; j++)
                         {

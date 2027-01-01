@@ -34,6 +34,28 @@ namespace Afterfall.Presentation
             }
         }
 
+        internal static void PantryJars(PlanKit kit, Vector3 o, Quaternion turn, int id)
+        {
+            MeshBuilder china = kit[Porcelain], wood = kit[Wood];
+            Color dye = Enamels[id % Enamels.Length];
+            wood.Color = Color.white;
+            for (int i = -1; i <= 1; i++)
+            {
+                Vector3 foot = o + turn * new Vector3(-.43f + i * .177f, .915f, -.08f);
+                Vector3 At(float y) => foot + Vector3.up * y;
+                float h = .167f - i * .028f;
+                Color glaze = i == 0 ? dye : Paper;
+                Color band = i == 0 ? Paper : dye;
+                Band(china, foot, At(.014f), Vector3.up, .051f, .068f, glaze);
+                Band(china, At(.014f), At(.025f), Vector3.up, .068f, .068f, band);
+                Band(china, At(.025f), At(h - .031f), Vector3.up, .068f, .068f, glaze);
+                Band(china, At(h - .031f), At(h - .022f), Vector3.up, .068f, .068f, band);
+                Band(china, At(h - .022f), At(h), Vector3.up, .068f, .052f, glaze);
+                wood.Cylinder(At(h), At(h + .017f), .061f, .058f, 12);
+                wood.Cylinder(At(h + .017f), At(h + .033f), .014f, .02f, 8);
+            }
+        }
+
         internal static void PlaceSetting(PlanKit kit, Vector3 o, Quaternion turn, int variant)
         {
             Vector3 Point(float x, float y, float z) => o + turn * new Vector3(x, y, z);
@@ -46,18 +68,7 @@ namespace Afterfall.Presentation
             Band(china, lip, step, Vector3.up, .109f, .085f, Color.white, 16);
             Band(china, step, step, Vector3.up, .085f, 0, Color.white, 16);
 
-            Vector3 cup = Point(.174f, .764f, .057f), edge = cup + Vector3.up * .099f;
-            Band(china, cup, edge, Vector3.up, .033f, .04f, glaze);
-            Band(china, edge, edge, Vector3.up, .04f, .035f, Paper);
-            Vector3 inside = cup + Vector3.up * ((variant & 1) == 0 ? .009f : .042f);
-            Band(china, edge, inside, Vector3.up, .035f, .029f, Paper);
-            Band(china, inside, inside, Vector3.up, .029f, 0, (variant & 1) == 0 ? Sail : Ink);
-            china.Color = glaze;
-            MeshFactory.Tube(china, new[]
-            {
-                Point(.174f, .843f, .023f), Point(.174f, .844f, .003f), Point(.174f, .834f, -.011f),
-                Point(.174f, .81f, -.01f), Point(.174f, .787f, .008f), Point(.174f, .785f, .028f)
-            }, .006f, 6);
+            EnamelCup(kit, Point(.174f, .764f, .057f), turn, variant);
 
             MeshBuilder napkin = kit[Linen];
             napkin.Color = Paper;
@@ -70,6 +81,26 @@ namespace Afterfall.Presentation
             steel.Box(Point(-.17f, .778f, .038f), new Vector3(.032f, .007f, .021f), turn);
             for (int i = 0; i < 4; i++)
                 steel.Box(Point(-.182f + i * .008f, .779f, .067f), new Vector3(.004f, .004f, .04f), turn);
+        }
+
+        private static void EnamelCup(PlanKit kit, Vector3 cup, Quaternion turn, int variant)
+        {
+            MeshBuilder china = kit[Porcelain];
+            Color glaze = Enamels[variant % Enamels.Length];
+            Vector3 edge = cup + Vector3.up * .099f;
+            Band(china, cup, edge, Vector3.up, .033f, .04f, glaze);
+            Band(china, edge, edge, Vector3.up, .04f, .035f, Paper);
+            Vector3 inside = cup + Vector3.up * ((variant & 1) == 0 ? .009f : .042f);
+            Band(china, edge, inside, Vector3.up, .035f, .029f, Paper);
+            Band(china, inside, inside, Vector3.up, .029f, 0, (variant & 1) == 0 ? Sail : Ink);
+            china.Color = glaze;
+            Vector3 Loop(float y, float z) => cup + turn * new Vector3(0, y, z);
+            MeshFactory.Tube(china, new[]
+            {
+                Loop(.079f, -.034f), Loop(.08f, -.054f), Loop(.07f, -.068f),
+                Loop(.046f, -.067f), Loop(.023f, -.049f), Loop(.021f, -.029f)
+            }, .006f, 6);
+            china.Color = Color.white;
         }
 
         internal static void Chair(PlanKit kit, Vector3 o, Quaternion turn, bool padded = false)

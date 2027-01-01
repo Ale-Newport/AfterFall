@@ -12,6 +12,12 @@ Take AFTERFALL as far as it will go: production quality in the spirit of a big o
 2. The newest section of [PROGRESS.md](PROGRESS.md), then [ARCHITECTURE.md](ARCHITECTURE.md) and [TESTING.md](TESTING.md).
 3. `.claude/handover/` in the main checkout (kept out of git): the findings, tasks, reports and tools this page names.
 
+## January 1 · Weaver Library and a shared GPU
+
+- [x] Check the high-precision timer, its fallback, the pressure response and equivalent shader math on the extracted Mac ZIP. The [stress runner](TESTING.md#sharing-the-mac-gpu) can run hidden with a separate 1080p Metal client. `--require-60` rejects a single late interval.
+- [x] Fit the new desks, books, lamps, clocks and kitchen fittings in their original spaces. Check four orientations, compare all 42 recorded walks and run the full tour. The Mac build and comparisons are in the local `Builds/Weaver/`.
+- [ ] Investigate the remaining [library, hotel and Northbridge stalls](performance/BENCHMARKS.md#january-1-2027--weaver-library-and-a-shared-gpu). The 87 ms library outlier did not recur during the extended Metal test. The six-worker replay without the Metal helper had a 62.02 ms library interval split across Update and the gap between loops. Its cause remains unconfirmed. The 103.47 ms night hotel interval included 96 ms after the timer returned. Compare elapsed time with main-thread CPU time and keep the 20-second avenue and market repeats. Test the same seeds at full scale with comparable competing GPU time. Keep the player hidden while the Mac is in use. These tests cannot establish foreground presentation times.
+
 ## January 1 · Night and load
 
 - [x] Combine contact shading with the air pass while keeping the separate-camera fallback. Compare the same native Metal player with the engine and game limits logged separately.

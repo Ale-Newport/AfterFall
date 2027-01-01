@@ -529,6 +529,26 @@ python3 tools/geography/coast/stress.py Builds/Lamplight/AFTERFALL.app Logs/nigh
 
 Change the reference to `after-8.txt` for the other seven rooms. Use `--jobs 0` for an idle control or `--engine-timer` to put the Mac frame limit back on Unity's timer. The report lists both the engine timer and the effective game limit. Check `Focused at` against the entire sample and reject an expired workload. The runner compares every replay coordinate within 1 mm and rejects a different route, missing frame count, incomplete focus or unexpected adaptive scaling.
 
+#### Sharing the Mac GPU
+
+The stress runner can render a separate 1920 × 1080 Metal pass at up to 60 Hz. It compiles the helper with Xcode in a temporary directory. The step count controls how many times the fragment shader evaluates its loop. It is not a percentage of the GPU. The helper submits one buffer at a time and skips catch-up work. Each line in the adjacent `.metal` file gives elapsed seconds, completed passes since the previous line and their total GPU interval in milliseconds. This interval includes scheduling delays. Check the peer's throughput alongside the game's. Compare runs with similar external workloads. The peer and CPU tasks stop on exit and expire after six minutes.
+
+```sh
+python3 tools/geography/coast/stress.py Builds/Weaver/AFTERFALL.app Logs/library-load \
+  --background --jobs 6 --metal-steps 128 --fixed-scale --rooms pan \
+  --repeat-room public --replay Builds/Lamplight/reports/after-8.txt
+```
+
+This leaves the approach intact and turns for one minute in Weaver Library. Remove `--repeat-room public` for the standard seven turns. Use `--rooms night` and the other seed for the kitchen. Omit both room and replay arguments for the 1080p street route. To launch the general tour behind other apps, use `AFTERFALL_TOUR_BACKGROUND=1 tools/run-unity-checks.sh tour`.
+
+Background tests use `open -g -j` to ask macOS to launch the player hidden and without activation. Unity can report focus at launch even with another app in front. Keep the focus counts and reject transitions within a measurement. Report these tests separately from foreground runs. They measure actual Update intervals and cannot verify which frames reached the display.
+
+The `Slowest 60` line gives the largest sum over **all** overlapping groups of 60 intervals, before sorting. Above 1,000 ms, one such group failed to sustain 60 FPS. Count individual intervals over 1/60 s separately. For the worst one, compare Update through LateUpdate, work until the next TimeUpdate, the actual timer wait and the remaining time until Update. The requested wait is included in the actual wait. FrameTimingManager can return delayed or missing GPU readings. Do not assign a GPU time to a particular stall from an independent peak.
+
+Add `--require-60` for a strict regression test. It prints every measured stage before failing if even one interval exceeded 1/60 s. A completed run without this flag can still have misses. Keep the log in both cases.
+
+Use `--fixed-limit` to hold the 120 FPS limit under pressure or `--coalesced-timer` to compare with the previous sleep. Use both for the old pacing on the same player. Check the pressure count and precise timer flag in the report. The `Before timer` line splits the first wait into the rest of the frame through the last PostLateUpdate hook and the gap until TimeUpdate. An interruption count is cumulative since launch.
+
 ### Mac Editor shutdown
 
 For a graphical session in Unity Hub, open the menu for AFTERFALL, choose [Add command line arguments](https://docs.unity.com/en-us/hub/project-manage), add [`-disableManagedDebugger`](https://docs.unity3d.com/6000.3/Documentation/Manual/EditorCommandLineArguments.html) and save. Hub stores this setting per local project path. It does not travel with a Git checkout. Remove that argument and reopen the project when attaching a C# debugger. Other projects keep their own settings.

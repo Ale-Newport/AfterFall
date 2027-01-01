@@ -12,6 +12,37 @@ namespace Afterfall.Tests.PlayMode
     public class RoomDetailTests
     {
         [Test]
+        public void IsolatedHitchDoesNotThrottleAndSustainedLoadRecovers()
+        {
+            var pressure = new RenderPressure();
+            pressure.Observe(87);
+            Assert.IsFalse(pressure.Sharing);
+            for (int i = 0; i < 7; i++) pressure.Observe(6);
+            pressure.Observe(16);
+            Assert.IsFalse(pressure.Sharing);
+            pressure.Observe(13);
+            Assert.IsTrue(pressure.Sharing);
+            for (int i = 0; i < 100; i++) pressure.Observe(i % 5 == 0 ? 14 : 6);
+            Assert.IsTrue(pressure.Sharing);
+            for (int i = 0; i < 48; i++) pressure.Observe(5);
+            Assert.IsFalse(pressure.Sharing);
+        }
+
+        [Test]
+        public void SlowestSixtyIncludesOverlappingAndLastWindows()
+        {
+            var sample = Enumerable.Repeat(8f, 59).ToList();
+            Assert.AreEqual(0, AutoTour.SlowestSixty(sample));
+            sample.Add(87);
+            Assert.AreEqual(559, AutoTour.SlowestSixty(sample));
+            sample.Add(41);
+            sample.AddRange(Enumerable.Repeat(8f, 59));
+            Assert.AreEqual(592, AutoTour.SlowestSixty(sample));
+            sample.Add(200);
+            Assert.AreEqual(672, AutoTour.SlowestSixty(sample));
+        }
+
+        [Test]
         public void AFrameThatRanLateDoesNotPayForAnotherInterval()
         {
             var clock = new FrameDeadline();
@@ -42,6 +73,8 @@ namespace Afterfall.Tests.PlayMode
                 var parts = kit.Bake("Fittings");
                 try
                 {
+                    foreach (var piece in parts)
+                        Assert.IsTrue(piece.Mesh.normals.All(n => Mathf.Abs(n.sqrMagnitude - 1f) < .001f));
                     Vector3[] points = parts.SelectMany(piece => piece.Mesh.vertices).Select(v => inverse * (v - at)).ToArray();
                     Assert.IsNotEmpty(points);
                     var outside = points.Where(v => Mathf.Abs(v.x) > x || Mathf.Abs(v.z) > z || v.y < low || v.y > high);
@@ -55,6 +88,15 @@ namespace Afterfall.Tests.PlayMode
             }
             CheckFit(k => PlanBuilder.Chair(k, at, rotation, turn % 2 == 0), .221f, .221f, 0, .971f);
             CheckFit(k => PlanBuilder.PlaceSetting(k, at, rotation, turn), .24f, .155f, .763f, .88f);
+            CheckFit(k => PlanBuilder.OpenBook(k, at, rotation, turn), .2f, .16f, 0, .045f);
+            CheckFit(k => PlanBuilder.PantryJars(k, at, rotation, turn), .68f, .15f, .914f, 1.144f);
+            CheckFit(k => PlanBuilder.Pendant(k, at, turn % 2 == 0), .355f, .355f, -.505f, 0);
+            CheckFit(k => PlanBuilder.CoffeeBreak(k, at, rotation, turn), .5f, .275f, .134f, .55f);
+            CheckFit(k => PlanBuilder.ReadingDesk(k, at, rotation, turn, true), .751f, .676f, 0, 1.22f);
+            CheckFit(k => PlanBuilder.ReadingDesk(k, at, rotation, turn, false), .751f, .676f, 0, 1f);
+            Vector3[] dial = CheckFit(k => PlanBuilder.StoppedClock(k, at, rotation * Vector3.forward, turn * 501, turn % 2 == 0),
+                .385f, .072f, 1.62f, 2.45f);
+            Assert.IsTrue(dial.All(v => v.z > 0));
             CheckFit(k => PlanBuilder.SanitaryWare(k, at, rotation), .211f, .301f, 0, .75f);
             Vector3[] lamp = CheckFit(k => PlanBuilder.WorkLight(k, at, rotation, Color.white), .7f, .35f, .749f, 1.38f);
             Assert.IsTrue(lamp.All(v => v.x < -.28f || v.y > 1.15f));

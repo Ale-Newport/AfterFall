@@ -1562,6 +1562,23 @@ namespace Afterfall.Presentation
         private float _longestUpdate, _longestRemainder, _peakStreaming, _frameStreaming;
         private int _at85, _at75;
         private int _collectionAtUpdate, _lateCollections, _lateUpdates, _lateStreaming, _focusedSamples;
+        private double _longest, _updatePart, _beforeClock, _loopGap, _waitPart, _requestedPart, _afterClock;
+        private int _worstIndex, _sharing;
+        private bool _timed, _collected;
+
+        // Check every possible run of 60 consecutive intervals, including
+        // those straddling a whole second. Zero means the sample is too short.
+        internal static double SlowestSixty(List<float> frames)
+        {
+            double sum = 0, longest = 0;
+            for (int i = 0; i < frames.Count; i++)
+            {
+                sum += frames[i];
+                if (i >= 60) sum -= frames[i - 60];
+                if (i >= 59 && sum > longest) longest = sum;
+            }
+            return longest;
+        }
 
         private void LateUpdate()
         {
@@ -1578,6 +1595,8 @@ namespace Afterfall.Presentation
             _longestUpdate = _longestRemainder = _peakStreaming = _frameStreaming = 0;
             _lateCollections = _lateUpdates = _lateStreaming = _focusedSamples = 0;
             _at85 = _at75 = 0;
+            _longest = 0;
+            _sharing = 0;
         }
 
         private void Update()
@@ -1589,6 +1608,24 @@ namespace Afterfall.Presentation
             {
                 float duration = (float)((now - _lastWallFrame) * 1000.0);
                 _wallFrames.Add(duration);
+                if (GameCadence.SharedInterval) _sharing++;
+                if (duration > _longest)
+                {
+                    _longest = duration;
+                    _worstIndex = _wallFrames.Count;
+                    _updatePart = (_lateFrame - _lastWallFrame) * 1000;
+                    _collected = collections != _collectionAtUpdate;
+                    _timed = GameCadence.Entered >= _lateFrame && GameCadence.Released <= now;
+                    if (_timed)
+                    {
+                        _beforeClock = (GameCadence.Entered - _lateFrame) * 1000;
+                        _loopGap = GameCadence.LoopEnd >= _lateFrame && GameCadence.LoopEnd <= GameCadence.Entered
+                            ? (GameCadence.Entered - GameCadence.LoopEnd) * 1000 : -1;
+                        _waitPart = (GameCadence.Released - GameCadence.Entered) * 1000;
+                        _requestedPart = GameCadence.RequestedMs;
+                        _afterClock = (now - GameCadence.Released) * 1000;
+                    }
+                }
                 if (Application.isFocused) _focusedSamples++;
                 if (_boot.RenderScaleFactor == .75f) _at75++;
                 else if (_boot.RenderScaleFactor == .85f) _at85++;
@@ -1645,8 +1682,15 @@ namespace Afterfall.Presentation
             _wallFrames = null;
             int collected = GC.CollectionCount(0) - collections;
             double frameEnd = Time.realtimeSinceStartupAsDouble;
+            double longestRun = SlowestSixty(ms);
             ms.Sort();
             if (ms.Count == 0) yield break;
+            if (longestRun > 0) Line($"Slowest 60 at {label}: {longestRun:F2} ms");
+            Line($"Render pressure at {label}: {_sharing} of {ms.Count} intervals at the 80 fps limit");
+            string parts = _timed ? $"before timer {_beforeClock:F2}, wait {_waitPart:F2} (requested {_requestedPart:F2}), after timer {_afterClock:F2}" : "timer unavailable";
+            Line($"Worst interval at {label} (ms): #{_worstIndex}, total {_longest:F2}, update {_updatePart:F2}, {parts}, collection {_collected}, precise timer {GameCadence.Precise}");
+            if (_timed && _loopGap >= 0)
+                Line($"Before timer at {label} (ms): engine tail {_beforeClock - _loopGap:F2}, between loops {_loopGap:F2}, timer interruptions since launch {GameCadence.TimerInterruptions}");
             Line($"Frame peaks at {label} · Update to LateUpdate {_longestUpdate:F2} ms, LateUpdate to next Update {_longestRemainder:F2} ms");
             // Each interval spans two Update calls, including frames spent waiting on the render thread.
             float fps = ms.Count / Mathf.Max(0.001f, (float)frameEnd - start);

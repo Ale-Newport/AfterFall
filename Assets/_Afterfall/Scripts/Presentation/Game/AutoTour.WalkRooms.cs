@@ -66,6 +66,7 @@ namespace Afterfall.Presentation
             var mains = CityLights.PowerAt;
             string timing = ArgumentOf("-afterfall-tour-room-timing");
             bool observe = timing == "pan" || timing == "night";
+            string repeat = ArgumentOf("-afterfall-tour-repeat-room");
             LogRendering();
             float step = Time.captureDeltaTime;
             SteadyBody(gc);
@@ -133,8 +134,11 @@ namespace Afterfall.Presentation
                         yield return Until(() => CityLights.Shown(start) == 1f, 5f);
                         Check(CityLights.Shown(start) == 1f, $"{kind} {timing} supply {CityLights.Shown(start):F2}");
                         yield return Seconds(2f);
+                        // Keep the entire approach identical to the single-turn replay.
+                        int turns = repeat == kind ? 5 : 1;
+                        Line($"Turns at interior {timing} {kind}: {turns}");
                         double began = Time.realtimeSinceStartupAsDouble;
-                        yield return MeasureFrames($"interior {timing} {kind}", 12f, () =>
+                        yield return MeasureFrames($"interior {timing} {kind}", 12f * turns, () =>
                         {
                             float turn = (float)(Time.realtimeSinceStartupAsDouble - began) * 30f;
                             gc.CameraRig.Look(yaw + turn, 10f);

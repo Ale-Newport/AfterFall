@@ -1289,32 +1289,7 @@ namespace Afterfall.Presentation
                     PottedPlant(kit, o, r, d.Variant);
                     break;
                 case "reading":
-                    Box(Wood, new Vector3(0, .74f, -.28f), new Vector3(1.5f, .06f, .79f));
-                    foreach (float x in new[] { -.65f, .65f })
-                        Box(Steel, new Vector3(x, .36f, -.28f), new Vector3(.048f, .72f, .7f), .004f);
-                    for (int n = 0; n < 2; n++)
-                    {
-                        float x = n == 0 ? -.36f : .36f;
-                        Chair(kit, o + r * new Vector3(x, 0, .43f), r * Quaternion.Euler(0, 180f, 0));
-                        Box(FabricOf((n + d.Variant) % 6 + 1), new Vector3(x, .797f, -.26f), new Vector3(.29f, .054f, .36f));
-                        Box(Porcelain, new Vector3(x, .826f, -.26f), new Vector3(.26f, .008f, .33f), .002f);
-                    }
-                    if (p.Use == Programme.Library)
-                    {
-                        // A pull-chain reading lamp on the back of the desk.
-                        Round(Brass, new Vector3(0, .77f, -.535f), .045f, .119f, .094f);
-                        Round(Brass, new Vector3(0, .815f, -.535f), .313f, .019f, .012f);
-                        Box(Brass, new Vector3(0, 1.127f, -.483f), new Vector3(.029f, .028f, .132f));
-                        var shade = kit[Porcelain];
-                        shade.Color = new Color(.082f, .363f, .248f);
-                        shade.Box(o + r * new Vector3(0, 1.144f, -.375f), new Vector3(.382f, .135f, .175f), r, .047f);
-                        shade.Color = Paper;
-                        shade.Box(o + r * new Vector3(0, 1.081f, -.375f), new Vector3(.348f, .022f, .14f), r, .009f);
-                        shade.Color = Color.white;
-                        Round(Brass, new Vector3(.146f, .936f, -.353f), .145f, .005f, .005f);
-                        Round(Brass, new Vector3(.146f, .915f, -.353f), .03f, .013f, .009f);
-                    }
-                    else Box(Steel, new Vector3(0, .85f, -.51f), new Vector3(.12f, .16f, .12f));
+                    ReadingDesk(kit, o, r, (d.Variant ^ Frontage.Style(p)) & 0x7fffffff, p.Use == Programme.Library);
                     break;
                 case "display":
                     foreach (float x in new[] { -.735f, .735f })
@@ -1356,12 +1331,7 @@ namespace Afterfall.Presentation
                 case "prep":
                     CabinetBase(kit, o, r, d.Variant);
                     Box(Porcelain, new Vector3(0, .89f, 0), new Vector3(1.81f, .05f, .62f));
-                    for (int n = -1; n <= 1; n++)
-                    {
-                        float x = n * .59f;
-                        Box(Porcelain, new Vector3(x * .3f - .43f, .99f, -.08f), new Vector3(.13f, .15f, .13f), .028f);
-                        Box(Wood, new Vector3(x * .3f - .43f, 1.075f, -.08f), new Vector3(.14f, .026f, .14f));
-                    }
+                    PantryJars(kit, o, r, (d.Variant ^ Frontage.Style(p)) & 0x7fffffff);
                     Box(Wood, new Vector3(.35f, .932f, 0), new Vector3(.56f, .034f, .32f));
                     break;
                 case "kitchen":
@@ -1563,13 +1533,9 @@ namespace Afterfall.Presentation
                     foreach (float sx in new[] { -0.44f, 0.44f })
                         foreach (float sz in new[] { -0.22f, 0.22f })
                             Box(Wood, new Vector3(sx, 0.2f, sz), new Vector3(0.05f, 0.4f, 0.05f), 0.005f, 0.85f);
-                    Box(Porcelain, new Vector3(0.22f, 0.5f, 0.05f), new Vector3(0.12f, 0.1f, 0.12f), 0.02f, 0.75f);
+                    CoffeeBreak(kit, o, r, (d.Variant ^ Frontage.Style(p)) & 0x7fffffff);
                     if (p.Hillside)
-                    {
-                        Box(FabricOf(d.Variant + 3), new Vector3(-.24f, .467f, .025f), new Vector3(.235f, .042f, .312f));
-                        Box(Porcelain, new Vector3(-.226f, .49f, .04f), new Vector3(.14f, .01f, .08f), 0);
-                        Box(Steel, new Vector3(.067f, .459f, -.128f), new Vector3(.069f, .026f, .188f), .006f, .3f);
-                    }
+                        Box(Steel, new Vector3(.291f, .458f, -.129f), new Vector3(.069f, .026f, .188f), .006f, .3f);
                     break;
                 case "sideboard":
                     Box(Wood, new Vector3(0f, 0.4f, 0f), new Vector3(1.6f, 0.8f, 0.45f), 0.01f, 0.82f);

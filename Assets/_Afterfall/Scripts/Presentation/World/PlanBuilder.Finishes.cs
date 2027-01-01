@@ -266,11 +266,17 @@ namespace Afterfall.Presentation
                 bool home = room.Household.Length > 0 && !Workroom(room) && room.Function != "hotel room";
                 int limit = bath ? 1 : hall ? 2 : area > 37f ? 3 : area > 20f || home ? 2 : 1;
                 Interior style = InteriorFor(plan, room);
+                bool clock = style == Interior.Reading || style == Interior.Civic ||
+                    room.Function == "office" || Galley(room) || room.Name == "Shop";
                 // Fit the primary sign, rack or collection first. Try the other walls
                 // for the smaller displays only after the priority piece has a home.
                 int placed = 0;
-                for (int attempt = 0; attempt < 4 && placed < limit; attempt++)
+                // A stopped clock can fit in a narrow gap the main displays
+                // skipped. Check the same doors, windows and occupied walls.
+                for (int attempt = 0; attempt < (clock ? 8 : 4); attempt++)
                 {
+                    bool dial = attempt >= 4;
+                    if (!dial && placed >= limit) continue;
                     int edge = hall ? (attempt + 1) & 3 : (attempt + (seed >> 5)) & 3;
                     bool horizontal = (edge & 1) == 0;
                     int side = edge < 2 ? 1 : -1;
@@ -279,6 +285,7 @@ namespace Afterfall.Presentation
                     int count = placed == 2 ? 3 : Galley(room) || limit == 1 ? placed + 1 : 2 - placed;
                     Collection kind = CollectionFor(room, count);
                     float width = bath ? .78f : Workroom(room) || hall ? 1.92f : kind == Collection.Crockery ? 1.23f : 1.54f;
+                    if (dial) width = .77f;
                     if (length < width + .32f) continue;
                     bool done = false;
                     foreach (PlanWall wall in plan.Walls)
@@ -291,12 +298,12 @@ namespace Afterfall.Presentation
                         {
                             float mid = left + length * .5f + ((j + 1) / 2) * (j % 2 == 0 ? 1 : -1) * (length - width - .32f) * .25f;
                             if (hall && !horizontal && j == 0 && length >= 8) mid = room.Z1 - 2.45f;
-                            var proposed = new WallPatch(wall, side, mid - start, width, 1.36f, 2.45f, "room display", true);
+                            var proposed = new WallPatch(wall, side, mid - start, width, dial ? 1.62f : 1.36f, 2.45f, "room display", true);
                             if (proposed.From < .14f || proposed.To > wall.Length - .14f) continue;
                             if (!Available(proposed)) continue;
                             // A reading room with enough uninterrupted wall has two shallow book displays.
                             // Reserve the entire span. On a shorter wall the central plaque still fits.
-                            if (style == Interior.Reading && (count == 2 || area <= 24f) &&
+                            if (!dial && style == Interior.Reading && (count == 2 || area <= 24f) &&
                                 mid - left >= 2.42f && left + length - mid >= 2.42f)
                             {
                                 var shelves = new WallPatch(wall, side, mid - start, 4.52f, 1.36f, 2.45f, "library display", true);
@@ -308,7 +315,9 @@ namespace Afterfall.Presentation
                             at += n * (wall.Thickness * .5f);
                             bool guide = hall && count == 1 || room.Function == "hotel room" && count == 2 ||
                                 room.Function == "office" && count == 3;
-                            if (guide && plan.Width > 0 && plan.Depth > 0)
+                            if (dial)
+                                StoppedClock(kit, at, n, seed, style == Interior.Reading || style == Interior.Civic);
+                            else if (guide && plan.Width > 0 && plan.Depth > 0)
                                 FloorGuide(kit, plan, floor, at, n);
                             else if (kind == Collection.Print)
                                 Display(kit, room, style, at, n, proposed.To - proposed.From, seed, count);
@@ -321,6 +330,7 @@ namespace Afterfall.Presentation
                         }
                         if (done) break;
                     }
+                    if (dial && done) break;
                 }
             }
         }

@@ -97,13 +97,17 @@ Shader "Hidden/Afterfall/Contact"
                     {
                         float t = (j + shift) / STEPS;
                         float2 off = way * max(t * t * reach, 1.0 + j);
-                        int2 a = (int2)round((here + off) * 2.0 - 0.5), b = (int2)round((here - off) * 2.0 - 0.5);
+                        // The center is an even integer in full-size pixels.
+                        // Rounding the offset once preserves nearest-even ties.
+                        int2 offset = (int2)round(off * 2.0);
+                        int2 a = full + offset, b = full - offset;
                         float3 da = Place((a + 0.5) * 0.5, LinearEyeDepth(RawDepth(a, last), _ZBufferParams)) - P;
                         float3 db = Place((b + 0.5) * 0.5, LinearEyeDepth(RawDepth(b, last), _ZBufferParams)) - P;
-                        float la = length(da), lb = length(db);
+                        float2 squared = float2(dot(da, da), dot(db, db));
+                        float2 inverse = rsqrt(max(squared, 1e-20));
                         // What stands farther off than the radius counts less and less.
-                        float2 near = saturate(2.2 - float2(la, lb) * (2.2 / _ContactShape.x));
-                        top = max(top, lerp(low, float2(dot(da, V) / la, dot(db, V) / lb), near));
+                        float2 near = saturate(2.2 - squared * inverse * (2.2 / _ContactShape.x));
+                        top = max(top, lerp(low, float2(dot(da, V), dot(db, V)) * inverse, near));
                     }
                     // top already holds cos(h). Expand cos(2h - n) with the
                     // signed sine of each horizon. Only their angular span

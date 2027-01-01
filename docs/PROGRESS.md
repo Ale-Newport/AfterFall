@@ -1,5 +1,12 @@
 # Progress log
 
+## January 1, 2027 · Weaver Library and a shared GPU
+
+- Changed the Mac frame timer to use a high-precision one-shot event, recover after interruption and leave headroom at 80 FPS under recurring pressure. Reused cascade, bilateral filter and contact math while preserving the quality settings, full-size outputs and sample counts.
+- Added [reading desks and fittings](INTERIORS.md#furniture-details-at-eye-level). The books, clocks, lamps, cups and jars use the existing owners and batches. Matched the camera coordinates, walking distances and floor errors of all 42 original room walks on two seeds against `0a6b189c`.
+- Added a [background Metal workload](TESTING.md#sharing-the-mac-gpu), a strict per-frame check and a rolling 60-frame measurement. Split the worst interval around the timer and the end of the player loop. The [Mac measurements](performance/BENCHMARKS.md#january-1-2027--weaver-library-and-a-shared-gpu) include every late frame in the reported runs. The one-minute library sample with the Metal helper had zero misses. The six-worker control without that helper had a 62.02 ms library hitch. The hotel and 1080p streets still had stalls.
+- Passed 3,248 headless tests, both explicit workloads and 508 Play Mode tests. Verified both compile checks, lint, metadata, the universal ZIP after extraction, and a complete 159-capture tour with no game errors. The nine timed scenes averaged 120 FPS apiece and none of their 3,717 intervals exceeded 1/60 s. The build and test logs were clear of shader warnings and Mono thread notices.
+
 ## January 1, 2027 · Night and load
 
 - Moved the Mac gameplay limit to a deadline before Unity samples the frame delta. Combined the depth-aware resolve for contact shading with the air blend and retained the independent path for cameras without air. Kept resolution, shadow settings and quality presets unchanged.

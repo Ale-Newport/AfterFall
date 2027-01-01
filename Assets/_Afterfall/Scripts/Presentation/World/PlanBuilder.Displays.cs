@@ -8,6 +8,47 @@ namespace Afterfall.Presentation
     {
         private static readonly Color Paper = new Color(.93f, .88f, .75f);
 
+        // A dead clock has no link to simulation time. Vary where the hands
+        // stopped by address. Keep the whole case on the reserved wall patch.
+        internal static void StoppedClock(PlanKit kit, Vector3 at, Vector3 face, int seed, bool civic)
+        {
+            Vector3 right = Vector3.Cross(Vector3.up, face), center = at + Vector3.up * 2.035f;
+            Vector3 Plane(float depth) => center + face * depth;
+            MeshBuilder body = kit[civic ? Wood : Trim], rim = kit[Trim], dial = kit[Porcelain];
+            Color enamel = Enamels[seed % Enamels.Length];
+            Color finish = civic ? Sun : Color.Lerp(enamel, Ink, .55f);
+            float scale = civic ? 1f : .76f;
+            Band(body, Plane(.003f), Plane(.044f), face, .36f * scale, .369f * scale,
+                civic ? Color.white : enamel, 32);
+            Band(body, Plane(.044f), Plane(.064f), face, .369f * scale, .327f * scale,
+                civic ? Sail : finish, 32);
+            Band(rim, Plane(.064f), Plane(.071f), face, .327f * scale, .305f * scale, finish, 32);
+            Band(rim, Plane(.071f), Plane(.053f), face, .305f * scale, .299f * scale, Ink, 32);
+            Band(dial, Plane(.053f), Plane(.053f), face, .299f * scale, 0, civic ? Paper : Color.white, 32);
+
+            void Stroke(float angle, float inner, float outer, float width, float depth, Color color)
+            {
+                Vector3 radial = (right * Mathf.Sin(angle) + Vector3.up * Mathf.Cos(angle)) * scale;
+                Vector3 half = Vector3.Cross(radial, face) * (.5f * width);
+                Vector3 a = Plane(depth) + radial * inner, b = Plane(depth) + radial * outer;
+                dial.Color = color;
+                dial.Quad(a - half, a + half, b + half, b - half);
+            }
+            for (int i = 0; i < 60; i++)
+            {
+                bool hour = i % 5 == 0;
+                Stroke(i * Mathf.PI / 30f, hour ? .226f : .265f, .281f,
+                    hour ? (i % 15 == 0 ? .032f : .018f) : .005f, .055f, Ink);
+            }
+            float minute = (seed % 60) * Mathf.PI / 30f;
+            Stroke((seed / 60 % 12) * Mathf.PI / 6f + minute / 12f, -.032f, .164f, .032f, .058f, Ink);
+            Stroke(minute, -.056f, .238f, .017f, .061f, Ink);
+            Stroke((seed / 720 % 60) * Mathf.PI / 30f, -.064f, .247f, .008f, .064f, Rust);
+            dial.Color = Rust;
+            dial.Cylinder(Plane(.057f), Plane(.067f), .022f * scale, .018f * scale, 10);
+            dial.Color = Color.white;
+        }
+
         // These are flat wall finishes. Usable objects have their own reservations and actions.
         private static void Display(PlanKit kit, PlanRoom room, Interior style, Vector3 at, Vector3 face, float width, int seed, int index)
         {
@@ -55,6 +96,9 @@ namespace Afterfall.Presentation
                         {
                             float shelf = 1.46f + row * .31f;
                             Card(Ink, center, shelf + .132f, 1.12f, .27f, .044f);
+                            MeshBuilder ledge = kit[Wood];
+                            ledge.Color = Color.white;
+                            ledge.Box(Point(center, shelf - .012f, .059f), new Vector3(1.16f, .024f, .06f), turn);
                             int pattern = seed % 97 + side * 7 + row * 17 + 10;
                             float x = center - .54f;
                             for (int j = 0; j < 15; j++)
@@ -63,8 +107,24 @@ namespace Afterfall.Presentation
                                 float w = .045f + key % 7 * .008f;
                                 if (x + w > center + .55f) break;
                                 float h = .17f + key % 9 * .01f;
-                                Card(Enamels[key % Enamels.Length], x + w * .5f, shelf + h * .5f, w - .005f, h, .046f);
-                                if (key % 3 != 0) Card(Paper, x + w * .5f, shelf + .04f, w * .66f, .02f, .048f);
+                                // The ends sit in shadow behind proud cloth spines.
+                                // One folded strip per book, with no hidden back faces.
+                                float depth = .066f + key % 5 * .004f;
+                                Color cloth = Enamels[key % Enamels.Length] * (.6f + .1f * (key % 4));
+                                float a = x + .008f, b = x + w - .008f;
+                                print.Color = cloth;
+                                print.Quad(Point(a, shelf, depth), Point(b, shelf, depth),
+                                    Point(b, shelf + h, depth), Point(a, shelf + h, depth));
+                                print.Color = cloth * .68f;
+                                print.Quad(Point(x + .002f, shelf, .044f), Point(a, shelf, depth),
+                                    Point(a, shelf + h, depth), Point(x + .002f, shelf + h, .044f));
+                                print.Quad(Point(b, shelf, depth), Point(x + w - .002f, shelf, .044f),
+                                    Point(x + w - .002f, shelf + h, .044f), Point(b, shelf + h, depth));
+                                print.Color = Sail;
+                                print.Quad(Point(a, shelf + h, .044f), Point(a, shelf + h, depth),
+                                    Point(b, shelf + h, depth), Point(b, shelf + h, .044f));
+                                if (key % 3 != 0) Card(Paper, x + w * .5f, shelf + .04f, w * .6f, .02f, depth + .001f);
+                                Card(Sun, x + w * .5f, shelf + h - .027f, b - a, .009f, depth + .001f);
                                 x += w;
                             }
                         }

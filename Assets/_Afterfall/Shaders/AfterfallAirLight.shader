@@ -54,6 +54,14 @@ Shader "Hidden/Afterfall/AirLight"
                 float away = length(ray);
                 float3 dir = ray / max(away, 1e-3);
                 float reach = min(away, _AirBeams.w);
+            #if defined(_MAIN_LIGHT_SHADOWS_CASCADE)
+                // Every sample on a short indoor ray is in cascade zero if
+                // both ends are strictly inside its sphere. Keep an inset for
+                // roundoff and let URP handle rays near or across any split.
+                float3 start = _WorldSpaceCameraPos - _CascadeShadowSplitSpheres0.xyz;
+                float3 finish = start + dir * reach;
+                bool first = max(dot(start, start), dot(finish, finish)) < _CascadeShadowSplitSphereRadii.x * 0.999;
+            #endif
 
                 // The steps lie closer together near the eye. One of 16 offsets, the same every fourth pixel.
                 float shift = (((at.x + at.y * 2) & 3) * 4 + ((at.x * 3 + at.y) & 3) + 0.5) / 16.0;
@@ -62,9 +70,15 @@ Shader "Hidden/Afterfall/AirLight"
                 {
                     float u = (i + shift) / STEPS, t = reach * u * sqrt(u);
                     float3 p = _WorldSpaceCameraPos + dir * t;
-                    float4 place = TransformWorldToShadowCoord(p);
                     float lit = 1.0;
                 #if defined(MAIN_LIGHT_CALCULATE_SHADOWS)
+                    float3 place;
+                #if defined(_MAIN_LIGHT_SHADOWS_CASCADE)
+                    UNITY_BRANCH
+                    if (first) place = mul(_MainLightWorldToShadow[0], float4(p, 1.0)).xyz;
+                    else
+                #endif
+                        place = TransformWorldToShadowCoord(p).xyz;
                     if (place.z > 0.0 && place.z < 1.0) lit = SAMPLE_TEXTURE2D_SHADOW(_MainLightShadowmapTexture, sampler_LinearClampCompare, place.xyz);
                     lit = lerp(1.0, lit, _MainLightShadowParams.x); // under cloud the shadows fade, and the beams dissolve
                 #endif
@@ -101,7 +115,10 @@ Shader "Hidden/Afterfall/AirLight"
                     for (int x = -2; x <= 2; x++)
                     {
                         float2 s = Lit(at + int2(x, y));
-                        float k = 1.0 / (0.04 + abs(s.y - mid.y) / min(s.y, mid.y)) * (abs(x) == 2 ? 0.5 : 1.0) * (abs(y) == 2 ? 0.5 : 1.0);
+                        // Positive eye depths. Scale both sides by the nearer
+                        // depth to evaluate the same weight with one divide.
+                        float z = min(s.y, mid.y);
+                        float k = z / (0.04 * z + abs(s.y - mid.y)) * (abs(x) == 2 ? 0.5 : 1.0) * (abs(y) == 2 ? 0.5 : 1.0);
                         sum += s.x * k;
                         weight += k;
                     }
@@ -156,7 +173,8 @@ Shader "Hidden/Afterfall/AirLight"
                     {
                         int2 c = int2(i & 1, i >> 1);
                         float2 s = LOAD_TEXTURE2D_X(_AfterfallBeams, min(low + c, (int2)_AirHalf.xy - 1)).xy;
-                        float k = ((c.x ? f.x : 1.0 - f.x) * (c.y ? f.y : 1.0 - f.y) + 0.01) / (0.02 + abs(s.y - eye) / min(s.y, eye));
+                        float z = min(s.y, eye);
+                        float k = ((c.x ? f.x : 1.0 - f.x) * (c.y ? f.y : 1.0 - f.y) + 0.01) * z / (0.02 * z + abs(s.y - eye));
                         sum += s.x * k;
                         weight += k;
                     }

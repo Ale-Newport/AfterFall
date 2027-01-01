@@ -7,6 +7,35 @@ namespace Afterfall.Presentation
     {
         private static M LampGlass => new M(Art.Surface.Plain, Color.white, look: CityLook.RoomLamp);
 
+        // Three sloping stays carry the brass ring. The lower lip and finial
+        // follow the glass profile and stay opaque when the circuit is live.
+        internal static void Pendant(PlanKit kit, Vector3 at, bool library)
+        {
+            MeshBuilder metal = kit[Trim], glass = kit[LampGlass];
+            Vector3 Below(float distance) => at - Vector3.up * distance;
+            metal.Color = library ? Sun : Sail;
+            metal.Cylinder(Below(.036f), at, .101f, .172f, 16);
+            metal.Cylinder(Below(.066f), Below(.036f), .049f, .069f, 12);
+            for (int i = 0; i < 3; i++)
+            {
+                float angle = i * Mathf.PI * 2 / 3;
+                Vector3 radial = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
+                metal.Cylinder(Below(.304f) + radial * .306f, Below(.047f) + radial * .051f, .009f, .007f, 6, true, false, false);
+            }
+            Color opal = new Color(.94f, .87f, .73f);
+            glass.Color = opal;
+            glass.Cylinder(Below(.288f), Below(.241f), .307f, .177f, 24, true, false, true);
+            Band(metal, Below(.311f), Below(.285f), Vector3.up, .354f, .318f, metal.Color, 24);
+            Band(metal, Below(.336f), Below(.311f), Vector3.up, .346f, .354f,
+                library ? new Color(.08f, .32f, .23f) : Ink, 24);
+            Band(metal, Below(.346f), Below(.336f), Vector3.up, .327f, .346f, metal.Color, 24);
+            Band(glass, Below(.409f), Below(.346f), Vector3.up, .245f, .327f, opal, 24);
+            Band(glass, Below(.449f), Below(.409f), Vector3.up, .069f, .245f, opal, 24);
+            metal.Cylinder(Below(.465f), Below(.446f), .046f, .089f, 16);
+            metal.Cylinder(Below(.504f), Below(.465f), .011f, .027f, 10);
+            metal.Color = glass.Color = Color.white;
+        }
+
         /// <summary>
         /// The ceiling lamps of a storey (or of all, -1): strip lights in offices and shops, wide drums in a lobby, a glass bowl
         /// at home. One over a dining table is drawn with the table. Their glass burns while the room is lit.
@@ -29,6 +58,9 @@ namespace Afterfall.Presentation
                         metal.Cylinder(at + Vector3.down * 0.05f, at, 0.44f, 0.4f, 20);
                         glass.Cylinder(at + Vector3.down * 0.2f, at + Vector3.down * 0.05f, 0.36f, 0.41f, 20);
                     }
+                    else if (r.Function == "suite" && (p.Use == Programme.Library || p.Use == Programme.TownHall) &&
+                        across > 3f && p.FloorHeight - p.SlabThickness >= 2.8f)
+                        Pendant(kit, at, p.Use == Programme.Library);
                     else if ((r.Function == "hotel room" || r.Function == "front room" || r.Function == "main bedroom") &&
                         across > 2.8f && p.FloorHeight - p.SlabThickness >= 2.74f)
                     {

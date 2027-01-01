@@ -4,6 +4,7 @@
 # Usage: tools/run-unity-checks.sh [editmode|playmode|build|tour|scene <names> ...]   (default: the first four)
 #   scene combat,streets               only those tour scenes, on the coast (AFTERFALL_TOUR_WORLD=valley|region|basin for another world)
 #   AFTERFALL_BUILD_DIRECTORY=<dir>    where the app is built and toured (default Builds/macOS)
+#   AFTERFALL_TOUR_BACKGROUND=1       launch the tour without bringing it to the front
 #   AFTERFALL_TOUR_QUIET_MINUTES=20    how long the tour's report may stand still before the app is taken for frozen and closed
 # A failed build ends the run: the app from an earlier build is never toured in its place.
 set -uo pipefail
@@ -74,7 +75,9 @@ run_tour() {
   rm -rf "$dir"
   rm -f "$log"
   # The tour's checks are timed by the clock: keep the display (and so the frame rate) awake while it runs.
-  caffeinate -diu open -W -n "$APP" --args -afterfall-tour "$dir" "$@" \
+  local launch=(-W -n)
+  if [[ "${AFTERFALL_TOUR_BACKGROUND:-0}" == 1 ]]; then launch+=(-g -j); fi
+  caffeinate -diu open "${launch[@]}" "$APP" --args -afterfall-tour "$dir" "$@" \
     -screen-fullscreen 0 -screen-width 1600 -screen-height 900 -logFile "$log" &
   waiter=$!
   while kill -0 "$waiter" 2>/dev/null; do
