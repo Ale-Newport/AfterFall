@@ -518,6 +518,17 @@ Add `-afterfall-tour-room-timing pan` to the interior walk command with the same
 
 Keep the game in front and run builds and the Editor separately. Verify High, the original render scale, the reported frame count at full scale, focus on every frame, the save check and the error count. Report slow frames including any wait after LateUpdate. P95 below 16.67 ms still allows missed frames. The native Northbridge cadence run below adds two twenty-second exterior samples.
 
+Use `-afterfall-tour-room-timing night` to repeat the rotation at 21:30 with power on. The camera test checks supply before starting the timer. The stress runner reads the seed and all seven tracks from an earlier Kessel Coast walk. Give each run a fresh directory.
+
+```sh
+python3 tools/geography/coast/stress.py Builds/Lamplight/AFTERFALL.app Logs/day-load \
+  --jobs 6 --fixed-scale --rooms pan --replay Builds/Lamplight/reports/after-7.txt
+python3 tools/geography/coast/stress.py Builds/Lamplight/AFTERFALL.app Logs/night-load \
+  --jobs 6 --fixed-scale --rooms night --replay Builds/Lamplight/reports/after-7.txt
+```
+
+Change the reference to `after-8.txt` for the other seven rooms. Use `--jobs 0` for an idle control or `--engine-timer` to put the Mac frame limit back on Unity's timer. The report lists both the engine timer and the effective game limit. Check `Focused at` against the entire sample and reject an expired workload. The runner compares every replay coordinate within 1 mm and rejects a different route, missing frame count, incomplete focus or unexpected adaptive scaling.
+
 ### Mac Editor shutdown
 
 For a graphical session in Unity Hub, open the menu for AFTERFALL, choose [Add command line arguments](https://docs.unity.com/en-us/hub/project-manage), add [`-disableManagedDebugger`](https://docs.unity3d.com/6000.3/Documentation/Manual/EditorCommandLineArguments.html) and save. Hub stores this setting per local project path. It does not travel with a Git checkout. Remove that argument and reopen the project when attaching a C# debugger. Other projects keep their own settings.

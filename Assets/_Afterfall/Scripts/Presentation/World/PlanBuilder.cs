@@ -1240,6 +1240,7 @@ namespace Afterfall.Presentation
                 case "sofa":
                 {
                     M cloth = d.Variant == 0 ? Fabric : FabricOf(d.Variant);
+                    SofaFrame(kit, o, r, cloth);
                     if (p.DomesticRevision) Throw(kit, o, r, (d.Variant ^ Frontage.Style(p)) & 0x7fffffff);
                     Box(cloth, new Vector3(0f, 0.19f, 0f), new Vector3(1.96f, 0.29f, 0.80f), 0.04f, 0.84f);
                     for (int i = -1; i <= 1; i++)
@@ -1294,7 +1295,7 @@ namespace Afterfall.Presentation
                     for (int n = 0; n < 2; n++)
                     {
                         float x = n == 0 ? -.36f : .36f;
-                        Chair(Box, new Vector3(x, 0, .43f), 180f);
+                        Chair(kit, o + r * new Vector3(x, 0, .43f), r * Quaternion.Euler(0, 180f, 0));
                         Box(FabricOf((n + d.Variant) % 6 + 1), new Vector3(x, .797f, -.26f), new Vector3(.29f, .054f, .36f));
                         Box(Porcelain, new Vector3(x, .826f, -.26f), new Vector3(.26f, .008f, .33f), .002f);
                     }
@@ -1379,6 +1380,7 @@ namespace Afterfall.Presentation
                     Box(Steel, new Vector3(0f, 0.93f, 0.05f), new Vector3(2.0f, 0.04f, 0.08f), 0f, 0.8f);
                     break;
                 case "shower":
+                    ShowerScreen(kit, o, r, d.Variant & 7);
                     Box(Porcelain, new Vector3(0, .065f, 0), new Vector3(.9f, .13f, .9f), .035f);
                     Box(Steel, new Vector3(0, .135f, 0), new Vector3(.12f, .01f, .12f), 0);
                     Box(Porcelain, new Vector3(0, 1.06f, -.425f), new Vector3(.9f, 2.08f, .05f));
@@ -1470,25 +1472,15 @@ namespace Afterfall.Presentation
                         {
                             float x = seat % 2 == 0 ? -.35f : .35f, z = seat < 2 ? -.21f : .21f;
                             Box(FabricOf(d.Variant + 1), new Vector3(x, .76f, z), new Vector3(.48f, .008f, .31f), 0);
-                            if (p.Hillside)
-                            {
-                                Round(Porcelain, new Vector3(x, .766f, z), .024f, .097f, .119f);
-                                Round(Trim, new Vector3(x + .18f, .766f, z), .112f, .035f, .042f);
-                                Box(Steel, new Vector3(x - .153f, .771f, z), new Vector3(.014f, .009f, .172f), 0);
-                                Box(Steel, new Vector3(x - .153f, .773f, z + .064f), new Vector3(.031f, .009f, .05f), 0);
-                            }
-                            else
-                            {
-                                Box(Porcelain, new Vector3(x, .778f, z), new Vector3(.24f, .025f, .24f), .012f);
-                                Box(Porcelain, new Vector3(x + .18f, .822f, z), new Vector3(.082f, .116f, .082f), .02f);
-                            }
+                            PlaceSetting(kit, o + r * new Vector3(x, 0, z),
+                                z > 0 ? r * Quaternion.Euler(0, 180f, 0) : r, (d.Variant + seat) & 7);
                         }
                     }
                     if (d.Kind == "dining")
                         foreach (float sz in new[] { -0.65f, 0.65f })
                             foreach (float sx in new[] { -0.35f, 0.35f })
                             {
-                                Chair(Box, new Vector3(sx, 0f, sz), sz > 0f ? 180f : 0f);
+                                Chair(kit, o + r * new Vector3(sx, 0f, sz), sz > 0f ? r * Quaternion.Euler(0, 180f, 0) : r, p.Hillside);
                                 if (p.Hillside)
                                 {
                                     Box(FabricOf(d.Variant + 1), new Vector3(sx, .49f, sz), new Vector3(.408f, .04f, .35f));
@@ -1497,22 +1489,21 @@ namespace Afterfall.Presentation
                             }
                     break;
                 case "chair":
-                    Chair(Box, Vector3.zero, 0f);
+                    Chair(kit, o, r);
                     break;
                 case "toilet":
-                    Box(Porcelain, new Vector3(0f, 0.2f, 0.05f), new Vector3(0.38f, 0.4f, 0.5f), 0.08f);
-                    Box(Porcelain, new Vector3(0f, 0.55f, -0.22f), new Vector3(0.42f, 0.35f, 0.16f), 0.03f);
-                    if (p.Hillside)
-                    {
-                        Box(Steel, new Vector3(.1f, .732f, -.22f), new Vector3(.085f, .02f, .055f));
-                        Box(Porcelain, new Vector3(0, .424f, .062f), new Vector3(.39f, .043f, .47f), .02f);
-                    }
+                    SanitaryWare(kit, o, r);
                     break;
                 case "nightstand":
                     Box(Wood, new Vector3(0f, 0.27f, 0f), new Vector3(0.45f, 0.54f, 0.4f), 0.01f);
                     if (p.InteriorRevision == 3 || p.Hillside)
                     {
-                        Box(Steel, new Vector3(0, .39f, .217f), new Vector3(.095f, .025f, .035f));
+                        for (int i = 0; i < 2; i++)
+                        {
+                            float drawer = .16f + .231f * i;
+                            Box(Wood, new Vector3(0, drawer, .205f), new Vector3(.407f, .22f, .017f), .005f, .87f);
+                            Box(Steel, new Vector3(0, drawer, .222f), new Vector3(.095f, .022f, .027f));
+                        }
                         if ((d.Variant & 1) == 0)
                         {
                             Round(Steel, Vector3.up * .54f, .022f, .094f, .084f);
@@ -1541,9 +1532,7 @@ namespace Afterfall.Presentation
                         Box(Trim, new Vector3(-0.4f + (i % 3) * 0.4f, 1.0f + (i / 3) * 0.4f, 0.16f), new Vector3(0.34f, 0.32f, 0.02f), 0f, 0.85f);
                     break;
                 case "bench":
-                    Box(Wood, new Vector3(0f, 0.44f, 0f), new Vector3(1.6f, 0.06f, 0.42f));
-                    Box(Steel, new Vector3(-0.7f, 0.22f, 0f), new Vector3(0.05f, 0.44f, 0.38f));
-                    Box(Steel, new Vector3(0.7f, 0.22f, 0f), new Vector3(0.05f, 0.44f, 0.38f));
+                    Bench(kit, o, r);
                     break;
                 case "washer":
                     Box(Porcelain, new Vector3(0f, 0.43f, 0f), new Vector3(0.6f, 0.86f, 0.6f), 0.03f);
@@ -1619,16 +1608,6 @@ namespace Afterfall.Presentation
                     PublicPiece(kit, p, d);
                     break;
             }
-        }
-
-        private static void Chair(Action<M, Vector3, Vector3, float, float> box, Vector3 at, float yaw)
-        {
-            Quaternion r = Quaternion.Euler(0f, yaw, 0f);
-            box(Wood, at + r * new Vector3(0f, 0.45f, 0f), new Vector3(0.44f, 0.05f, 0.44f), 0.01f, 1f);
-            box(Wood, at + r * new Vector3(0f, 0.72f, -0.2f), new Vector3(0.44f, 0.5f, 0.04f), 0.01f, 0.9f);
-            foreach (float sx in new[] { -0.19f, 0.19f })
-                foreach (float sz in new[] { -0.19f, 0.19f })
-                    box(Wood, at + r * new Vector3(sx, 0.22f, sz), new Vector3(0.04f, 0.45f, 0.04f), 0.005f, 0.85f);
         }
 
         // ------------------------------------------------------------ colliders

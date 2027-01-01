@@ -12,6 +12,58 @@ namespace Afterfall.Tests.PlayMode
     public class RoomDetailTests
     {
         [Test]
+        public void AFrameThatRanLateDoesNotPayForAnotherInterval()
+        {
+            var clock = new FrameDeadline();
+            Assert.AreEqual(0, clock.Remaining(100));
+            clock.Started(100, 80);
+            Assert.AreEqual(53, clock.Remaining(127));
+            clock.Started(186, 80);
+            Assert.AreEqual(74, clock.Remaining(186));
+            Assert.AreEqual(0, clock.Remaining(305));
+            clock.Started(305, 80);
+            Assert.AreEqual(80, clock.Remaining(305));
+            Assert.AreEqual(0, clock.Remaining(385));
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        public void FittingsStayWithinTheirOwnersAndKeepTheShowerOpen(int turn)
+        {
+            var at = new Vector3(3.21f, 4.7f, -2.13f);
+            var rotation = Quaternion.Euler(0, turn * 90f, 0);
+            var inverse = Quaternion.Inverse(rotation);
+            Vector3[] CheckFit(System.Action<PlanBuilder.PlanKit> build, float x, float z, float low, float high)
+            {
+                var kit = new PlanBuilder.PlanKit();
+                build(kit);
+                var parts = kit.Bake("Fittings");
+                try
+                {
+                    Vector3[] points = parts.SelectMany(piece => piece.Mesh.vertices).Select(v => inverse * (v - at)).ToArray();
+                    Assert.IsNotEmpty(points);
+                    var outside = points.Where(v => Mathf.Abs(v.x) > x || Mathf.Abs(v.z) > z || v.y < low || v.y > high);
+                    Assert.IsEmpty(outside.Take(5).Select(v => v.ToString("F6")).ToArray());
+                    return points;
+                }
+                finally
+                {
+                    foreach (var piece in parts) Object.DestroyImmediate(piece.Mesh);
+                }
+            }
+            CheckFit(k => PlanBuilder.Chair(k, at, rotation, turn % 2 == 0), .221f, .221f, 0, .971f);
+            CheckFit(k => PlanBuilder.PlaceSetting(k, at, rotation, turn), .24f, .155f, .763f, .88f);
+            CheckFit(k => PlanBuilder.SanitaryWare(k, at, rotation), .211f, .301f, 0, .75f);
+            Vector3[] lamp = CheckFit(k => PlanBuilder.WorkLight(k, at, rotation, Color.white), .7f, .35f, .749f, 1.38f);
+            Assert.IsTrue(lamp.All(v => v.x < -.28f || v.y > 1.15f));
+            Vector3[] screen = CheckFit(k => PlanBuilder.ShowerScreen(k, at, rotation, turn), .45f, .45f, .12f, 2.1f);
+            float opening = (turn & 1) == 0 ? -1 : 1;
+            Assert.IsTrue(screen.All(v => v.y > 2 || v.x * opening < 0 || v.x * opening > .4f));
+        }
+
+        [Test]
         public void NewGraphicsSettingsKeepTheChosenResolution()
         {
             var settings = new AppSettings();

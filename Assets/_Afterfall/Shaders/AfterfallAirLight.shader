@@ -10,9 +10,10 @@ Shader "Hidden/Afterfall/AirLight"
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
     #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
     #include "AfterfallAir.hlsl"
+    #include "AfterfallContactResolve.hlsl"
 
     float4 _AirBeams; // dust per metre outside and in the room, share scattered evenly to all sides, how far beams are followed
-    float4 _AirHalf;  // size of the half picture
+    float4 _AirHalf;  // xy: half picture size, z: resolve the contact texture
 
     bool IsSky(float raw)
     {
@@ -93,7 +94,10 @@ Shader "Hidden/Afterfall/AirLight"
                 int2 at = (int2)input.positionCS.xy;
                 float2 mid = Lit(at);
                 float sum = 0.0, weight = 0.0;
+                [unroll]
                 for (int y = -2; y <= 2; y++)
+                {
+                    [unroll]
                     for (int x = -2; x <= 2; x++)
                     {
                         float2 s = Lit(at + int2(x, y));
@@ -101,6 +105,7 @@ Shader "Hidden/Afterfall/AirLight"
                         sum += s.x * k;
                         weight += k;
                     }
+                }
                 return float2(sum / weight, mid.y);
             }
             ENDHLSL
@@ -133,24 +138,34 @@ Shader "Hidden/Afterfall/AirLight"
                 }
                 float4 mist = AfterfallMist(_WorldSpaceCameraPos, dir, away, glow);
                 over = float4(over.rgb * mist.a + mist.rgb, over.a * mist.a);
-                // Haze, rain and fog between the lamps of a street are lit by them.
-                over.rgb += AfterfallLitAir(_WorldSpaceCameraPos, dir, away);
+                // Every tap has zero weight if both ends of the ray lie beyond
+                // the same edge of the light field. Keep all taps at crossings.
+                float2 start = (_WorldSpaceCameraPos.xz + _AfterfallOrigin.xz - _AfterfallStreetArea.xy) * _AfterfallStreetArea.z;
+                float2 end = start + dir.xz * (min(away, 90.0) * _AfterfallStreetArea.z);
+                UNITY_BRANCH
+                if (_AfterfallCity.z != 0.0 && _AfterfallNightAir.y > 0.0 && all(max(start, end) >= 0.0) && all(min(start, end) <= 1.0))
+                    over.rgb += AfterfallLitAir(_WorldSpaceCameraPos, dir, away);
 
                 if (_AfterfallBeamsDrawn > 0.0)
                 {
                     int2 low = at >> 1;
                     float2 f = (at & 1) * 0.5;
                     float sum = 0.0, weight = 1e-5;
+                    [unroll]
                     for (int i = 0; i < 4; i++)
                     {
                         int2 c = int2(i & 1, i >> 1);
-                        float2 s = LOAD_TEXTURE2D_X(_BlitTexture, min(low + c, (int2)_AirHalf.xy - 1)).xy;
+                        float2 s = LOAD_TEXTURE2D_X(_AfterfallBeams, min(low + c, (int2)_AirHalf.xy - 1)).xy;
                         float k = ((c.x ? f.x : 1.0 - f.x) * (c.y ? f.y : 1.0 - f.y) + 0.01) / (0.02 + abs(s.y - eye) / min(s.y, eye));
                         sum += s.x * k;
                         weight += k;
                     }
                     over.rgb += _MainLightColor.rgb * (sum / weight);
                 }
+                // Contact darkens the scene behind the air. Blend One SrcAlpha
+                // applies the same product once and leaves the air light intact.
+                if (_AirHalf.z > 0.0 && !IsSky(raw))
+                    over.a *= ContactOpen(at, raw, (int2)_AirHalf.xy);
                 return over;
             }
             ENDHLSL

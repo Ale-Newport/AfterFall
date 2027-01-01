@@ -64,10 +64,12 @@ namespace Afterfall.Presentation
                 UnityEngine.Scripting.GarbageCollector.incrementalTimeSliceNanoseconds > 1000000UL)
                 UnityEngine.Scripting.GarbageCollector.incrementalTimeSliceNanoseconds = 1000000UL;
 #endif
-            Application.targetFrameRate = 120;
-#if !UNITY_STANDALONE_OSX || UNITY_EDITOR
+#if UNITY_STANDALONE_OSX && !UNITY_EDITOR
+            GameCadence.Install();
+#else
             QualitySettings.vSyncCount = 1;
 #endif
+            GameCadence.Target = 120;
             Settings = AppSettings.Load();
             ApplyQuality();
             AudioListener.volume = Settings.MasterVolume;
@@ -267,6 +269,9 @@ namespace Afterfall.Presentation
 
         private void OnDestroy()
         {
+#if UNITY_STANDALONE_OSX && !UNITY_EDITOR
+            GameCadence.Remove();
+#endif
 #if UNITY_EDITOR
             UnityEditor.AssemblyReloadEvents.beforeAssemblyReload -= FinishBackgroundWork;
 #endif

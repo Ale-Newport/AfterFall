@@ -47,13 +47,13 @@ namespace Afterfall.Presentation
             yield return Seconds(2.5f);
             yield return Capture("menu_a");
             CheckFits(_boot.Ui.MenuPage, "The main menu");
-            int sync = QualitySettings.vSyncCount, target = Application.targetFrameRate, interval = UnityEngine.Rendering.OnDemandRendering.renderFrameInterval;
+            int sync = QualitySettings.vSyncCount, target = GameCadence.Target, interval = UnityEngine.Rendering.OnDemandRendering.renderFrameInterval;
             QualitySettings.vSyncCount = 0;
-            Application.targetFrameRate = -1;
+            GameCadence.Target = -1;
             UnityEngine.Rendering.OnDemandRendering.renderFrameInterval = 1;
             yield return MeasureFrames("the main menu", 6f);
             QualitySettings.vSyncCount = sync;
-            Application.targetFrameRate = target;
+            GameCadence.Target = target;
             UnityEngine.Rendering.OnDemandRendering.renderFrameInterval = interval;
             yield return Seconds(24f);
             yield return Capture("menu_b");

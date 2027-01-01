@@ -39,7 +39,7 @@ namespace Afterfall.Presentation
         public override void Create()
         {
             _pass?.Forget();
-            _pass = new Pass { renderPassEvent = RenderPassEvent.BeforeRenderingTransparents };
+            _pass = new Pass { renderPassEvent = RenderPassEvent.BeforeRenderingTransparents + 1 };
         }
 
         public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
@@ -112,13 +112,14 @@ namespace Afterfall.Presentation
 
                 TextureHandle beams = depth;
                 TextureHandle shadows = resources.mainShadowsTexture;
+                TextureHandle contact = frame.GetOrCreate<ContactShade.Pending>().Take();
+                RenderTextureDescriptor size = camera.cameraTargetDescriptor;
+                int width = (size.width + 1) / 2, height = (size.height + 1) / 2;
+                _material.SetVector(HalfId, new Vector4(width, height, contact.IsValid() ? 1f : 0f, 0f));
                 bool shining = AirNow.Beams.x > 0f && frame.Get<UniversalLightData>().mainLightIndex >= 0 && shadows.IsValid();
                 if (shining)
                 {
-                    RenderTextureDescriptor size = camera.cameraTargetDescriptor;
-                    int width = (size.width + 1) / 2, height = (size.height + 1) / 2;
                     _material.SetVector(BeamsId, AirNow.Beams);
-                    _material.SetVector(HalfId, new Vector4(width, height, 0f, 0f));
                     var half = new TextureDesc(width, height) { format = GraphicsFormat.R16G16_SFloat, name = "Air beams", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
                     TextureHandle found = graph.CreateTexture(half);
                     beams = graph.CreateTexture(half);
@@ -127,7 +128,7 @@ namespace Afterfall.Presentation
                 }
                 // The water, drawn after this, takes its beams from the same texture.
                 Shader.SetGlobalFloat(DrawnId, shining ? 1f : 0f);
-                Draw(graph, 2, depth, beams, resources.activeColorTexture);
+                Draw(graph, 2, depth, beams, resources.activeColorTexture, contact);
                 Keep(graph, camera, depth, resources.cameraOpaqueTexture);
             }
 
@@ -167,15 +168,16 @@ namespace Afterfall.Presentation
                 }
             }
 
-            private void Draw(RenderGraph graph, int index, TextureHandle depth, TextureHandle from, TextureHandle to)
+            private void Draw(RenderGraph graph, int index, TextureHandle depth, TextureHandle from, TextureHandle to, TextureHandle contact = default)
             {
                 using (IRasterRenderGraphBuilder builder = graph.AddRasterRenderPass<Data>(Names[index], out Data data))
                 {
                     data.Material = _material;
-                    data.From = from;
+                    data.From = contact.IsValid() ? contact : from;
                     data.Index = index;
                     if (index != 1) builder.UseTexture(depth);
                     if (index != 2 || !from.Equals(depth)) builder.UseTexture(from);
+                    if (contact.IsValid()) builder.UseTexture(contact);
                     builder.SetRenderAttachment(to, 0, index == 2 ? AccessFlags.ReadWrite : AccessFlags.WriteAll);
                     if (index == 1) builder.SetGlobalTextureAfterPass(to, TextureId);
                     // The first pass reads the shadow map by its global name.

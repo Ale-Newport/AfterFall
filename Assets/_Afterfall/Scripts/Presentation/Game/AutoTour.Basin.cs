@@ -611,9 +611,9 @@ namespace Afterfall.Presentation
             if (System.Array.IndexOf(args, "-afterfall-tour-game-timing") < 0)
             {
                 QualitySettings.vSyncCount = 0;
-                Application.targetFrameRate = -1;
+                GameCadence.Target = -1;
             }
-            Line($"Atlas {gc.Session.World.Settings.BasinContent} {Screen.width}x{Screen.height} quality {QualitySettings.names[QualitySettings.GetQualityLevel()]} vsync {QualitySettings.vSyncCount} cap {Application.targetFrameRate}");
+            Line($"Atlas {gc.Session.World.Settings.BasinContent} {Screen.width}x{Screen.height} quality {QualitySettings.names[QualitySettings.GetQualityLevel()]} vsync {QualitySettings.vSyncCount} cap {GameCadence.Target}");
             int extremes = System.Array.IndexOf(args, "-afterfall-tour-extremes");
             if (extremes >= 0)
             {

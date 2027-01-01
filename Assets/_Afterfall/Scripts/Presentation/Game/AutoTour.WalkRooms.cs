@@ -64,7 +64,8 @@ namespace Afterfall.Presentation
             }
 
             var mains = CityLights.PowerAt;
-            bool observe = ArgumentOf("-afterfall-tour-room-timing") == "pan";
+            string timing = ArgumentOf("-afterfall-tour-room-timing");
+            bool observe = timing == "pan" || timing == "night";
             LogRendering();
             float step = Time.captureDeltaTime;
             SteadyBody(gc);
@@ -126,11 +127,14 @@ namespace Afterfall.Presentation
                         // The gameplay camera, moving in real time. No capture,
                         // JPEG encoding, fixed delta or second view in the sample.
                         CityLights.PowerAt = _ => 1f;
+                        if (timing == "night") SkipTo(gc, 21.5);
                         gc.Player.Teleport(start);
                         gc.CameraRig.Look(yaw, 10f);
+                        yield return Until(() => CityLights.Shown(start) == 1f, 5f);
+                        Check(CityLights.Shown(start) == 1f, $"{kind} {timing} supply {CityLights.Shown(start):F2}");
                         yield return Seconds(2f);
                         double began = Time.realtimeSinceStartupAsDouble;
-                        yield return MeasureFrames("interior pan " + kind, 12f, () =>
+                        yield return MeasureFrames($"interior {timing} {kind}", 12f, () =>
                         {
                             float turn = (float)(Time.realtimeSinceStartupAsDouble - began) * 30f;
                             gc.CameraRig.Look(yaw + turn, 10f);

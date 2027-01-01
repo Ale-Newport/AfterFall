@@ -27,13 +27,7 @@ Shader "Hidden/Afterfall/Contact"
     #endif
     }
 
-    // Along a flat surface one over the distance changes evenly across the picture. Of the two sides take the one
-    // that goes on more evenly, so the slope at an edge is that of the surface the pixel lies on.
-    float Slope(float here, float back, float ahead)
-    {
-        float a = here - back, b = ahead - here;
-        return abs(a) < abs(b) ? a : b;
-    }
+    #include "AfterfallContactResolve.hlsl"
     ENDHLSL
 
     SubShader
@@ -181,28 +175,7 @@ Shader "Hidden/Afterfall/Contact"
                 int2 last = (int2)_CameraDepthTexture_TexelSize.zw - 1, at = (int2)input.positionCS.xy;
                 float raw = RawDepth(at, last);
                 if (IsSky(raw)) return 1.0;
-                float w = 1.0 / LinearEyeDepth(raw, _ZBufferParams);
-                float2 slope = float2(
-                    Slope(w, 1.0 / LinearEyeDepth(RawDepth(at - int2(1, 0), last), _ZBufferParams), 1.0 / LinearEyeDepth(RawDepth(at + int2(1, 0), last), _ZBufferParams)),
-                    Slope(w, 1.0 / LinearEyeDepth(RawDepth(at - int2(0, 1), last), _ZBufferParams), 1.0 / LinearEyeDepth(RawDepth(at + int2(0, 1), last), _ZBufferParams)));
-                int2 low = at >> 1;
-                float2 f = (at & 1) * 0.5;
-                float sum = 0.0, weight = 1e-4, nearest = 1e9, fallback = 1.0;
-                for (int i = 0; i < 4; i++)
-                {
-                    int2 c = int2(i & 1, i >> 1);
-                    float2 s = LOAD_TEXTURE2D_X(_BlitTexture, min(low + c, (int2)_ContactView.zw - 1)).xy;
-                    float off = abs(1.0 / s.y - w - dot(slope, (float2)((low + c) * 2 - at))) / w;
-                    float k = saturate(1.0 - off * 30.0) * (c.x ? f.x : 1.0 - f.x) * (c.y ? f.y : 1.0 - f.y);
-                    sum += s.x * k;
-                    weight += k;
-                    if (off < nearest)
-                    {
-                        nearest = off;
-                        fallback = s.x;
-                    }
-                }
-                float open = weight > 0.02 ? sum / weight : fallback;
+                float open = ContactOpen(at, raw, (int2)_ContactView.zw);
                 return float4(open.xxx, 1.0);
             }
             ENDHLSL

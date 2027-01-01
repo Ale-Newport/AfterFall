@@ -1,5 +1,66 @@
 # Reconstruction benchmarks
 
+## January 1, 2027 · Night and load on Metal
+
+Apple M2 Max, macOS 27.2.1, Unity 6000.3.28f1. I extracted the signed universal IL2CPP player from the ZIP with SHA-256 `4b0959f1d82e23c407568cc74a2ef53800417bd4a8f7414427a7e857cd18afb5`. It ran on arm64 with the Editor closed. High kept a 1.0 render scale, soft main shadows, three cascades, a 2,048 atlas and 120 m shadow distance. All measurements below use VSync 0 and a limit of 120. Late means more than 1/60 s from one Update to the next, including waits.
+
+The Mac limit now runs before the engine samples elapsed time. It sleeps only for the remaining part of an interval, carries small wake-up errors forward and starts a fresh interval after a long frame. The engine timer reads -1 when the game handles this limit. Display sync, uncapped diagnostics and the engine timer control bypass the wait. The [render passes](../ARCHITECTURE.md) share the depth-aware contact resolve with the atmosphere. Rays completely outside a street light field skip its four samples.
+
+### Real-time interior turns
+
+I used the [stress runner](../TESTING.md#interior-camera-timings) with six additional CPU tasks, three Unity job workers and the same seven Kessel Coast tracks per seed as `ce7a6f40`. Every sample kept focus and full resolution at 1600 × 900. Each 12-second turn follows two seconds of settling. Lights have mains power at both 11:00 and 21:30. The columns give the lowest mean FPS and highest percentiles among each set of seven rooms. Counts include every frame.
+
+| Seed | Time | Min FPS | Max p95 ms | Max p99 ms | Worst ms | Late / frames |
+|---|---|---:|---:|---:|---:|---:|
+| 20261107 | Day | 120 | 8.9 | 9.0 | 9.8 | 0 / 10,077 |
+| 20261107 | Night | 120 | 8.8 | 9.1 | 17.4 | 1 / 10,076 |
+| 20261108 | Day | 119 | 9.0 | 9.6 | 87.0 | 1 / 10,067 |
+| 20261108 | Night | 120 | 8.7 | 9.1 | 11.6 | 0 / 10,079 |
+
+Of 40,299 intervals, 40,297 finished within 16.67 ms. The two misses were in the first kitchen at night and the second library by day. The latter spent 86.51 ms between LateUpdate and the next Update. The GC count did not change on that interval, the peak scenery step was 0.17 ms and the highest reported GPU time was 11.48 ms. These counters do not identify the cause. The first office had a 9.2 ms maximum in both turns.
+
+I repeated both complete seven-room groups with misses. The library peaked at 11.2 ms across 1,440 frames and the kitchen at 13.7 ms across 1,439. All 10,079 daylight intervals in the second seed and all 10,076 night intervals in the first seed met the budget on the repeats. Neither repeat replaces the original measurement.
+
+With `--engine-timer` on the same release player, the seven night turns on 20261107 under the same six-task workload gave 5/10,060 late, all in the office, hotel and town hall. The maximum room p99 was slightly lower with the engine clock (8.8 ms versus 9.1 and 9.2 ms). The deadline clock missed fewer intervals in these runs. This small sample does not establish a win at every percentile.
+
+### Northbridge at 1920 × 1080
+
+The six-task street run kept focus, all three shadow cascades and full resolution throughout. On the prior player the same Gullhaven front room had 71/340 late, p95 25.2 ms and p99 33.8 ms. The old downtown run lost focus and was sampled by a profiler. I excluded those downtown windows from the comparison. The table shows the extracted release player.
+
+| Scene | Seconds | Frames | p95 ms | p99 ms | Worst ms | Late |
+|---|---:|---:|---:|---:|---:|---:|
+| Gullhaven front room | 4 | 480 | 8.7 | 9.3 | 9.8 | 0 |
+| Central avenue | 4 | 480 | 8.6 | 9.0 | 9.2 | 0 |
+| Sustained avenue | 20 | 2,400 | 8.8 | 9.2 | 10.0 | 0 |
+| Market | 4 | 480 | 8.6 | 8.7 | 9.1 | 0 |
+| Sustained market | 20 | 2,400 | 8.6 | 8.9 | 9.3 | 0 |
+
+### Original camera tracks
+
+The two walks with no synthetic CPU load reproduced all 42 recorded paths from `ce7a6f40`. All 126 start, finish and camera coordinates matched, as did the reported distances and floor errors. Other characters can move independently. In the first office the four-second p99 before recording fell from 17.1 to 9.0 ms while the median triangle count grew from 2,378,539 to 2,599,790. In the second office it went from 8.6 to 8.9 ms. Both homes and offices together logged 0/1,920 late. The 67.2-second film uses fixed 30 Hz recording and is excluded from all measurements.
+
+### Shared GPU
+
+The standard tour took 159 screenshots, logged zero errors and left the save folder untouched. In the first four fully focused windows the start camp missed 71/413, the strategic view 36/265, rain 16/249 and the settlement at night 0/360. Their p99 values were 37.9, 33.0, 18.2 and 9.3 ms. The prior focused night measurement in `ce7a6f40` had 28/240 late, p99 19.7 ms. External load varied. During rain, two consecutive two-second samples of Metal client counters attributed 1.53 and 1.61 seconds to other processes. That load subsided during the night sample. Sampling started after the first two windows. The five regional windows lacked complete focus and are excluded here.
+
+### Repeat of the complete tour
+
+I ran the same 159-capture tour from that ZIP with six CPU workers active for its entire 747-second run. Other GPU clients were much quieter during rain and night. All nine timing windows kept focus and full resolution. Each averaged 120 FPS with 0/3,719 intervals over budget in total. Both full tours completed without game errors, Mono finalization notices or changes to the save folder.
+
+| Scene | Frames | p95 ms | p99 ms | Worst ms |
+|---|---:|---:|---:|---:|
+| Start camp | 600 | 8.6 | 8.8 | 9.2 |
+| Strategy | 360 | 9.1 | 9.4 | 9.6 |
+| Settlement in rain | 359 | 8.7 | 9.0 | 9.2 |
+| Settlement at night | 360 | 8.6 | 8.9 | 9.2 |
+| Region start camp | 480 | 8.7 | 9.2 | 9.3 |
+| Ashford | 480 | 8.9 | 9.3 | 9.3 |
+| Eastgate | 360 | 8.6 | 8.9 | 9.4 |
+| Pinecrest | 360 | 9.2 | 9.4 | 9.8 |
+| Northgate | 360 | 9.2 | 9.6 | 10.0 |
+
+Across the 28 turns, five street measurements and nine tour windows under six-task load, 50,256/50,258 intervals were on time. No window had p99 above 9.6 ms. These are elapsed times in the game loop. They do not measure display scanout, transitions between samples or performance with every combination of competing graphics workloads.
+
 ## December 31, 2026 · Interior frame times on Metal
 
 Apple M2 Max, macOS 27.2.1, Unity 6000.3.28f1, universal IL2CPP player, High at 1600 × 900. The [room walks](../TESTING.md#interior-walks-on-metal) replay the same Kessel Coast survivor and the same nine coordinates per room. High kept soft main light shadows, three cascades, a 2048 atlas and a 120 m shadow distance. All comparisons here use full resolution. No test added CPU load during these windows. Other applications were active on this Mac, including video encoding. Runs were sequential and GPU load varied.

@@ -20,6 +20,14 @@ The curtains take their span and dye from the existing window rules. A continuou
 
 Kitchen units have a recessed toe kick, inset panels and handles on mounting posts. A cutout in the worktop surrounds a basin with a strainer, a curved faucet and a drainboard. The desk holds the computer in a cradle between its legs. All these pieces travel with their original owners and introduce no pickups, colliders or saved entities.
 
+### Furniture details at eye level
+
+The dining set uses the table's rotation, including the near and far place settings. The fork follows the diner's left hand. A stripe of the household glaze runs around the plate and across the napkin. The ceramic profile turns inward at the lip of each cup. A swept handle leaves real space for the fingers. Open chairs have splayed legs, stretchers and a fan of spindles. Upholstered versions leave the spindles out behind the pad.
+
+The desk has a three-drawer pedestal with label holders opposite the computer cradle. Twin arms connect the base of a task lamp to a tilted enamel shade. The inside has its own surface. The lamp is an unpowered desk accessory. The shower rail carries seven rings through a striped, double-sided curtain. Its hem spreads below the hooks and leaves the other side open. The washroom fixtures use an oval profile with a separate seat, cistern and flush button.
+
+The sofa has raised seams over the back and fitted feet. The double bed carries padded headboard panels and a framed footboard. Waiting benches use separate slats and cast legs. All details belong to the same floor or movable owner as before. They have no independent light, behavior, collider or save entry. The [room timing tests](TESTING.md#interior-camera-timings) use the same seven rooms per seed as the walk.
+
 ### Rendering a storey
 
 The floor worker combines dyes of the same triplanar material in linear color space. Smoothness, metal content, UV data, facade looks, glass and editable pane ranges stay separate. Vertex alpha retains the original ambient occlusion. Small opaque groups share a second mesh containing only full precision positions, normals and indices for the shadow pass. That pass uses normals for bias. The source renderers then participate only in the visible passes. A floor with fewer than three eligible groups keeps its original casters. The batch is bounded to 32,768 vertices and leaves groups larger than 4,096 vertices individually cullable.

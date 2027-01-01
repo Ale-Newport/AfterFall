@@ -1,5 +1,12 @@
 # Progress log
 
+## January 1, 2027 · Night and load
+
+- Moved the Mac gameplay limit to a deadline before Unity samples the frame delta. Combined the depth-aware resolve for contact shading with the air blend and retained the independent path for cameras without air. Kept resolution, shadow settings and quality presets unchanged.
+- Added [room fittings](INTERIORS.md#furniture-details-at-eye-level) to the original owners. Checked all four rotations and replayed the same 42 daylight, night and outage walks from `ce7a6f40`. Every route, camera coordinate, measured walk and floor error matched. The comparison viewer and 2,016-frame film are in the local `Builds/Lamplight/`.
+- The [loaded Mac runs](performance/BENCHMARKS.md#january-1-2027--night-and-load-on-metal) logged two intervals over 16.67 ms in 50,258. Both affected groups repeated with zero misses in another 20,155 intervals. The separate shared-GPU tour still showed late frames. The 87 ms library interval has no confirmed cause.
+- Verified 3,248 headless tests, two explicit workloads, 506 Unity Play Mode tests, both compile checks, lint, metadata, the signed universal ZIP and two complete 159-capture tours. A Play Mode launch crashed in Mono during assembly reload before tests ran. The full retry passed with zero Mono thread notices. The release build had no shader warnings.
+
 ## December 31, 2026 · Frame pacing and furniture
 
 - Built [padded furniture, fitted kitchens, draped curtains and lighting fixtures](INTERIORS.md#furniture-and-fabric) from the plan. Kept the original room layout, furniture ownership, door behavior, save keys and navigation.

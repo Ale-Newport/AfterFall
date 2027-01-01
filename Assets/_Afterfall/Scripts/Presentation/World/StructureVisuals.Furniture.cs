@@ -255,18 +255,34 @@ namespace Afterfall.Presentation
             Color wood = WoodTone(new Color(0.45f, 0.33f, 0.22f));
             k.Span(S.TimberV, new Vector3(-hx, 0.1f, -hz), new Vector3(hx, 0.32f, hz), wood, 0.01f);
             k.Span(S.TimberV, new Vector3(-hx, 0f, -hz), new Vector3(hx, 1.0f, -hz + 0.07f), Scale(wood, 0.9f), 0.015f);
-            k.Span(S.TimberV, new Vector3(-hx, 0f, hz - 0.06f), new Vector3(hx, 0.5f, hz), Scale(wood, 0.9f), 0.015f);
+            k.Span(S.TimberV, new Vector3(-hx, 0f, hz - 0.06f), new Vector3(hx, 0.5f, k.Detail ? hz - .02f : hz), Scale(wood, 0.9f), 0.015f);
             foreach (float x in new[] { -hx + 0.03f, hx - 0.03f })
                 foreach (float z in new[] { -hz + 0.05f, hz - 0.05f })
                     k.Span(S.TimberV, new Vector3(x - 0.03f, 0f, z - 0.03f), new Vector3(x + 0.03f, 0.12f, z + 0.03f), Scale(wood, 0.7f));
             if (k.Detail)
             {
-                // Inset panels, a rounded cap and a brass line on the headboard.
+                // Oak surrounds the upholstered channels. Keep the top rail
+                // clear of the pillows and the turned edge of the blanket.
+                Color pad = Rel(Color.Lerp(color, new Color(.73f, .58f, .41f), .45f), StructurePalette.Fabric);
                 k.Box(S.TimberV, new Vector3(0, .978f, -hz + .045f), new Vector3(sx, .044f, .09f), wood, .012f);
                 for (int i = -2; i <= 2; i++)
+                {
                     k.Box(S.TimberV, new Vector3(i * sx * .192f, .799f, -hz + .074f),
                         new Vector3(sx * .17f, .268f, .015f), Scale(wood, .68f), .006f);
+                    k.Box(S.Fabric, new Vector3(i * sx * .192f, .81f, -hz + .096f),
+                        new Vector3(sx * .159f, .219f, .048f), pad, .022f);
+                    k.Cylinder(S.Metal, new Vector3(i * sx * .192f, .81f, -hz + .117f),
+                        new Vector3(i * sx * .192f, .81f, -hz + .127f), .016f, .012f, 9, T(.76f));
+                }
                 k.Box(S.Metal, new Vector3(0, .942f, -hz + .077f), new Vector3(sx * .938f, .012f, .011f), T(.81f));
+                k.Box(S.TimberV, new Vector3(0, .494f, hz - .036f), new Vector3(sx, .042f, .072f), wood, .01f);
+                for (int i = -1; i <= 1; i++)
+                {
+                    k.Box(S.TimberV, new Vector3(i * sx * .309f, .26f, hz - .024f),
+                        new Vector3(sx * .288f, .316f, .025f), Scale(wood, .61f), .008f);
+                    k.Box(S.TimberV, new Vector3(i * sx * .309f, .26f, hz - .014f),
+                        new Vector3(sx * .256f, .264f, .021f), wood, .009f);
+                }
             }
             Color sheet = Rel(new Color(0.82f, 0.8f, 0.74f), StructurePalette.Fabric);
             k.Span(S.Fabric, new Vector3(-hx + 0.05f, 0.32f, -hz + 0.08f), new Vector3(hx - 0.05f, 0.5f, hz - 0.08f), sheet, 0.05f);

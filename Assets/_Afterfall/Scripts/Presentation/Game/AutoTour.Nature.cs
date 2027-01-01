@@ -783,7 +783,7 @@ namespace Afterfall.Presentation
             }
             SteadyBody(gc);
             SkipTo(gc, 10.5);
-            int sync = QualitySettings.vSyncCount, target = Application.targetFrameRate;
+            int sync = QualitySettings.vSyncCount, target = GameCadence.Target;
             VehicleView car = null;
             try
             {
@@ -798,7 +798,7 @@ namespace Afterfall.Presentation
                 yield return DrivingTakeWheel(gc, car);
                 if (gc.Player.Vehicle != car) yield break;
                 QualitySettings.vSyncCount = 0;
-                Application.targetFrameRate = -1;
+                GameCadence.Target = -1;
                 float fastest = 0f;
                 gc.Woods.TakeWorstMs();
                 yield return MeasureFrames("the wheel on the forest road", 12f, () =>
@@ -814,7 +814,7 @@ namespace Afterfall.Presentation
             finally
             {
                 QualitySettings.vSyncCount = sync;
-                Application.targetFrameRate = target;
+                GameCadence.Target = target;
                 gc.ScriptedDriving = null;
                 Film(gc, false);
                 if (gc.Player.Vehicle != null) gc.ExitVehicle(true);

@@ -26,10 +26,29 @@ namespace Afterfall.Presentation
 
         private Material _material;
         private Pass _pass;
+        private Finish _finish;
+
+        // A camera's air pass can apply the occlusion as part of its own
+        // blend. A second camera, scene view or a frame without air still
+        // needs exactly one application, with its own depth and projection.
+        internal sealed class Pending : ContextItem
+        {
+            public TextureHandle Smooth;
+
+            public TextureHandle Take()
+            {
+                TextureHandle result = Smooth;
+                Reset();
+                return result;
+            }
+
+            public override void Reset() => Smooth = default;
+        }
 
         public override void Create()
         {
             _pass = new Pass { renderPassEvent = RenderPassEvent.BeforeRenderingTransparents };
+            _finish = new Finish(_pass) { renderPassEvent = RenderPassEvent.BeforeRenderingTransparents + 2 };
         }
 
         public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
@@ -43,12 +62,28 @@ namespace Afterfall.Presentation
             }
             _pass.Set(_material, _radius, _strength, _fade);
             renderer.EnqueuePass(_pass);
+            renderer.EnqueuePass(_finish);
         }
 
         protected override void Dispose(bool disposing)
         {
             CoreUtils.Destroy(_material);
             _material = null;
+        }
+
+        private sealed class Finish : ScriptableRenderPass
+        {
+            private readonly Pass _source;
+
+            public Finish(Pass source) => _source = source;
+
+            public override void RecordRenderGraph(RenderGraph graph, ContextContainer frame)
+            {
+                TextureHandle smooth = frame.GetOrCreate<Pending>().Take();
+                if (!smooth.IsValid()) return;
+                var resources = frame.Get<UniversalResourceData>();
+                _source.Draw(graph, 2, resources.cameraDepthTexture, smooth, resources.activeColorTexture);
+            }
         }
 
         private sealed class Pass : ScriptableRenderPass
@@ -94,10 +129,10 @@ namespace Afterfall.Presentation
                 TextureHandle found = graph.CreateTexture(half), smooth = graph.CreateTexture(half);
                 Draw(graph, 0, depth, depth, found);
                 Draw(graph, 1, depth, found, smooth);
-                Draw(graph, 2, depth, smooth, resources.activeColorTexture);
+                frame.GetOrCreate<Pending>().Smooth = smooth;
             }
 
-            private void Draw(RenderGraph graph, int index, TextureHandle depth, TextureHandle from, TextureHandle to)
+            public void Draw(RenderGraph graph, int index, TextureHandle depth, TextureHandle from, TextureHandle to)
             {
                 using (IRasterRenderGraphBuilder builder = graph.AddRasterRenderPass<Data>(Names[index], out Data data))
                 {

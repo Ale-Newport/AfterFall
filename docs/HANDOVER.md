@@ -1,6 +1,6 @@
 # Handover: where the work stands and what comes next
 
-Updated December 31, 2026. Start with the first open item. Record new evidence here and in the progress log.
+Updated January 1, 2027. Start with the first open item. Record new evidence here and in the progress log.
 
 ## The goal
 
@@ -11,6 +11,13 @@ Take AFTERFALL as far as it will go: production quality in the spirit of a big o
 1. `CLAUDE.md` in the main checkout (kept out of git): binding rules for architecture, code and commits. In short: finished and verified work goes straight to `main`, never force-push, no attribution to an AI anywhere, no secrets, no assets with an unclear license, never claim something was seen or tested in Unity when it was not.
 2. The newest section of [PROGRESS.md](PROGRESS.md), then [ARCHITECTURE.md](ARCHITECTURE.md) and [TESTING.md](TESTING.md).
 3. `.claude/handover/` in the main checkout (kept out of git): the findings, tasks, reports and tools this page names.
+
+## January 1 · Night and load
+
+- [x] Combine contact shading with the air pass while keeping the separate-camera fallback. Compare the same native Metal player with the engine and game limits logged separately.
+- [x] Replace the furniture profiles, check all four orientations and test the original placement bounds. The [room replay](TESTING.md#interior-camera-timings) can now time both day and night under a bounded workload.
+- [x] Verify the universal Mac ZIP after extraction. The full tour, 1080p streets and 28 turns with six CPU workers logged [two late frames in 50,258](performance/BENCHMARKS.md#january-1-2027--night-and-load-on-metal). Neither hitch repeated in its seven-room group. Keep the 87 ms library spike and the shared GPU run in future comparisons.
+- [x] Record 42 walks on the original tracks and check the video. The package, viewer, video and raw timing reports are in `Builds/Lamplight/`. The diagnostic flag `-afterfall-engine-timer` restores the previous clock for a control.
 
 ## December 31 · Frame pacing and furniture
 

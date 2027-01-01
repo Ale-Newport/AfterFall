@@ -371,7 +371,7 @@ namespace Afterfall.Presentation
             if (sustained && System.Array.IndexOf(timingArgs, "-afterfall-tour-uncapped") >= 0)
             {
                 QualitySettings.vSyncCount = 0;
-                Application.targetFrameRate = -1;
+                GameCadence.Target = -1;
             }
             camera.transform.position = target + new Vector3(0, 2.1f, -16);
             camera.transform.LookAt(target + new Vector3(0, 16, 78));

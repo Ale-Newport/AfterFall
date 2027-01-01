@@ -13,7 +13,7 @@ namespace Afterfall.Presentation
             {
                 case "dining": case "desk": case "bench": case "sideboard": case "armchair":
                 case "sofa": case "kitchen": case "prep": case "shop_rack":
-                case "nightstand": case "whiteboard": case "bathtub": case "toilet": break;
+                case "nightstand": case "whiteboard": case "bathtub": break;
                 default: return;
             }
             PlanRoom room = p.RoomAt(d.Floor, d.X, d.Z);
@@ -101,6 +101,19 @@ namespace Afterfall.Presentation
                     Sprigs(0, .761f, 0, rushed || room.Household.Contains("Mechanic"));
                     break;
                 case "desk":
+                    WorkLight(kit, o, turn, dye);
+                    Part(Wood, Sail, -.43f, .375f, .012f, .322f, .659f, .562f);
+                    Part(Wood, Ink, -.43f, .026f, .012f, .27f, .052f, .507f);
+                    for (int drawer = 0; drawer < 3; drawer++)
+                    {
+                        float y = .166f + drawer * .209f;
+                        Part(Wood, Paper, -.43f, y, .297f, .309f, .20f, .019f, 0, .005f);
+                        Part(Steel, Color.gray, -.43f, y + .048f, .309f, .102f, .04f, .007f);
+                        Part(Porcelain, drawer == 0 ? dye : Paper, -.43f, y + .048f, .314f, .09f, .029f, .005f);
+                        Part(Steel, Ink, -.43f, y - .018f, .333f, .135f, .013f, .013f);
+                        for (int i = -1; i <= 1; i += 2)
+                            Part(Steel, Ink, -.43f + i * .061f, y - .018f, .319f, .013f, .013f, .031f);
+                    }
                     // A recessed screen, foot and keyboard. Leave the leading edge clear.
                     Part(Steel, Ink, 0, .985f, -.19f, .56f, .326f, .047f);
                     Part(Porcelain, Ink * .26f, 0, .986f, -.164f, .519f, .283f, .007f);
@@ -183,9 +196,7 @@ namespace Afterfall.Presentation
                     if ((id & 1) == 0 || rushed) Fold(d.Kind == "sofa" ? .92f : -.352f, .70f, d.Kind == "sofa" ? .434f : .411f, .146f, .306f);
                     break;
                 case "bench":
-                    for (int i = -1; i <= 1; i++)
-                        Part(Wood, Color.gray, 0, .47f, i * .111f, 1.599f, .004f, .009f);
-                    if (room.Name == "Waiting" || (id & 3) == 1) Papers(.536f, .473f, -.018f);
+                    if (room.Name == "Waiting" || (id & 3) == 1) Papers(.536f, .47f, -.018f);
                     if (room.Name == "Waiting")
                     {
                         for (int s = -1; s <= 1; s += 2)
@@ -224,14 +235,6 @@ namespace Afterfall.Presentation
                     {
                         Part(Fabric, Paper, .434f, .366f, .417f, .38f, .018f, .008f);
                         Part(Fabric, Paper, .434f, .405f, .417f, .38f, .011f, .008f);
-                    }
-                    break;
-                case "toilet":
-                    if (p.Hillside)
-                    {
-                        Rim(Paper, 0, .445f, .064f, .165f, .157f, .016f);
-                        Rim(Ink * .46f, 0, .461f, .064f, .118f, .114f, .002f);
-                        Part(Steel, Color.gray, 0, .451f, -.133f, .187f, .022f, .039f);
                     }
                     break;
                 case "nightstand":

@@ -35,7 +35,7 @@ namespace Afterfall.Presentation
             Camera camera = gc.CameraRig.Camera;
             var brain = camera.GetComponent<Unity.Cinemachine.CinemachineBrain>();
             float fov = camera.fieldOfView;
-            int sync = QualitySettings.vSyncCount, target = Application.targetFrameRate;
+            int sync = QualitySettings.vSyncCount, target = GameCadence.Target;
             Canvas[] overlays = FindObjectsByType<Canvas>(FindObjectsSortMode.None)
                 .Where(c => c.enabled && c.renderMode != RenderMode.WorldSpace).ToArray();
             var documents = FindObjectsByType<UnityEngine.UIElements.UIDocument>(FindObjectsSortMode.None)
@@ -45,10 +45,10 @@ namespace Afterfall.Presentation
             brain.enabled = false;
             // Frame costs only compare without the display's cap.
             QualitySettings.vSyncCount = 0;
-            Application.targetFrameRate = -1;
+            GameCadence.Target = -1;
             yield return scene;
             QualitySettings.vSyncCount = sync;
-            Application.targetFrameRate = target;
+            GameCadence.Target = target;
             camera.fieldOfView = fov;
             brain.enabled = true;
             foreach (var d in documents) d.Root.style.opacity = d.opacity;

@@ -1509,7 +1509,8 @@ namespace Afterfall.Presentation
             Light sun = RenderSettings.sun;
             Line($"Quality '{QualitySettings.names[QualitySettings.GetQualityLevel()]}', pipeline '{rp?.name}', main light shadows {Prop("supportsMainLightShadows")}, " +
                  $"shadow distance {Prop("shadowDistance")}, cascades {Prop("shadowCascadeCount")}, atlas {Prop("mainLightShadowmapResolution")}, " +
-                 $"render scale {Prop("renderScale")}, VSync {QualitySettings.vSyncCount}, target {Application.targetFrameRate}");
+                 $"render scale {Prop("renderScale")}, VSync {QualitySettings.vSyncCount}, target {GameCadence.Target}");
+            Line($"Engine timer target {Application.targetFrameRate}, gameplay limit {GameCadence.Target}");
             Line($"Adaptive 3D scaling active {_boot.AdaptiveScaleActive}, forced fixed {_boot.FixedTourScale}");
             Line($"Incremental GC {UnityEngine.Scripting.GarbageCollector.isIncremental}, slice " +
                  $"{UnityEngine.Scripting.GarbageCollector.incrementalTimeSliceNanoseconds} ns");
